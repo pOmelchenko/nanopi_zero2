@@ -2,7 +2,8 @@
 
 Все исполняемые скрипты находятся в `tools/target/` и работают в Linux
 самой NanoPi. Команды копирования выполняются с рабочей станции из корня
-репозитория. Python требует libgpiod v2, spidev, Pillow и DejaVu Sans для UTF-8.
+репозитория. Для тестов дисплея и тача нужны libgpiod v2, spidev, Pillow
+и DejaVu Sans для UTF-8.
 Установка runtime: [Ubuntu](../guides/ubuntu-spi.md#установить-runtime),
 [Armbian](../guides/armbian-spi.md#1-подготовить-чистый-armbian).
 
@@ -13,6 +14,10 @@
 для FPC14 в копию активного образа `resource`. Требуются этот репозиторий и
 Git-объекты закреплённого ядра. Команды сборки, установки и проверки событий
 даны в [руководстве по кнопке](../development/ubuntu-gpio-button.md).
+
+[`button_counter.py`](../../tools/target/button_counter.py) читает `KEY_PROG1`
+через Linux Input и считает нажатия. Для запуска достаточно системного Python 3.
+[Команда запуска и ожидаемый вывод](../development/ubuntu-gpio-button.md#пример-приложения-на-python).
 
 ## Установщик FriendlyElec
 

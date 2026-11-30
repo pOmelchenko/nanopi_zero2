@@ -114,6 +114,31 @@ sudo dmesg | grep -Ei 'gpio.keys|header button|pinctrl'
 выбрать именно раздел `resource` целевой eMMC и после восстановления сравнить
 его с этой копией.
 
+## Пример приложения на Python
+
+[Счётчик нажатий](../../tools/target/button_counter.py) читает события Linux
+Input на Ubuntu arm64. После загрузки DTB с кнопкой запустить из корня репозитория:
+
+```bash
+sudo python3 tools/target/button_counter.py
+```
+
+Приложение находит устройство по имени `NanoPi Zero2 header button` и использует
+только стандартную библиотеку Python 3. Оно увеличивает счётчик на каждом
+нажатии `KEY_PROG1` и выводит отдельную строку при отпускании. Например, два
+нажатия с отпусканием дадут такой вывод:
+
+```text
+Нажатий: 1
+Кнопка отпущена
+Нажатий: 2
+Кнопка отпущена
+```
+
+Удержание кнопки не увеличивает счётчик. За подавление дребезга отвечает
+`gpio-keys` с интервалом из DTS. Для своего действия при нажатии добавь вызов
+в ветку `value == 1` функции `count_presses`. Остановка — `Ctrl+C`.
+
 ## Исходники
 
 - [DTS платы в закреплённом ядре FriendlyELEC](https://github.com/friendlyarm/kernel-rockchip/blob/221af17f44d3b513b53b694d5b41614e53c5ab1b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-rev01.dts)
