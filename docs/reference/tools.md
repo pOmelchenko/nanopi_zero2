@@ -6,6 +6,14 @@
 Установка runtime: [Ubuntu](../guides/ubuntu-spi.md#установить-runtime),
 [Armbian](../guides/armbian-spi.md#1-подготовить-чистый-armbian).
 
+## Сборка образа с внешней кнопкой
+
+[`build_gpio_button.sh`](../../tools/target/build_gpio_button.sh) добавляет
+[фрагмент Device Tree](../../tools/dependencies/friendlyelec-kernel/nanopi-zero2-gpio-button.dtsi)
+для FPC14 в копию активного образа `resource`. Требуются этот репозиторий и
+Git-объекты закреплённого ядра. Команды сборки, установки и проверки событий
+даны в [руководстве по кнопке](../development/ubuntu-gpio-button.md).
+
 ## Установщик FriendlyElec
 
 [`enable_spi1.sh`](../../tools/target/enable_spi1.sh) — автономный Bash-скрипт

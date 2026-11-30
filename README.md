@@ -10,6 +10,7 @@
 | --- | --- |
 | Подключить дисплей и тачскрин, сверить 30-pin FPC | [Аппаратный справочник](docs/reference/hardware.md) |
 | Включить SPI1 и проверить дисплей/тач на официальной Ubuntu | [FriendlyElec Ubuntu 24.04](docs/guides/ubuntu-spi.md) |
+| Подключить физическую кнопку с подтяжкой и подавлением дребезга | [Кнопка на Ubuntu](docs/development/ubuntu-gpio-button.md) |
 | Подготовить resource.img вручную на NanoPi | [Нативная сборка DTB](docs/guides/resource-image.md) |
 | Проверить дисплей на указанной сборке Armbian | [Armbian SPI](docs/guides/armbian-spi.md) |
 | Найти причину сбоя или восстановить загрузку | [Диагностика и восстановление](docs/guides/troubleshooting.md) |
