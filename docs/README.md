@@ -26,5 +26,6 @@
 ## Разработка
 
 [Сборочные варианты и незавершённая квалификация](development/README.md):
+[кнопка с подавлением дребезга на Ubuntu](development/ubuntu-gpio-button.md),
 полные eFlasher Ubuntu/Debian, расширенные проверки тача, установщика,
 восстановления и Armbian.
