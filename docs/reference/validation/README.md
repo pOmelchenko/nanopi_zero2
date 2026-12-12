@@ -57,6 +57,80 @@ Device Tree и коэффициенты конкретного экземпля�
 FriendlyElec. Оригинальные образы и raw JSON измерений в репозитории
 не сохранены; результаты представлены описанием прогона.
 
+## FPC14 header button on FriendlyElec Ubuntu · 2026-12-13
+
+Follow [qualification issue #2](https://github.com/pOmelchenko/nanopi_zero2/issues/2)
+for the counted repeat with touch input and latency measurements.
+
+NanoPi Zero2, Ubuntu 24.04.3 arm64, kernel `6.1.141 #27`, 233 GiB eMMC.
+The [button build](../../guides/ubuntu-gpio-button.md) used
+[board tools at 46e8d2b](https://github.com/pOmelchenko/nanopi_zero2/tree/46e8d2be7de0fb450b07d9b818c3a7d3a40f16af)
+and FriendlyElec kernel `221af17f44d3b513b53b694d5b41614e53c5ab1b`.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Original 16 MiB `resource` on the board and backup on the workstation | `4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4` |
+| `resource.button.img` | `6e6e9f205501d6aed2f60615bd530041b0d778775fb14d019df622b376ef73e4` |
+| `rk3528-nanopi-rev01.dtb` with the button | `af01f4b303e450d3e355974642998c6531f1a8a793279234331b6e1ace7902db` |
+
+The native build matched the installed `spi1-touch` DTB byte for byte.
+Unpacking both images and comparing the 40 files showed only the board
+DTB changed. The new nodes select GPIO1 line 12, pull-up, active low,
+`KEY_PROG1` (148) and a 20 ms debounce interval. Rebuilding from the
+button image produced identical bytes. An existing output was rejected.
+
+The same build also matched the archived factory and display-only
+backups listed above. Those two variants were build-tested only.
+
+Only the `spi1-touch` variant was written to eMMC. Direct readback
+matched the new image before reboot. The partition still matched after
+boot. Linux registered `NanoPi Zero2 header button` at `event2` and
+`ADS7846 Touchscreen` at `event3`. The latter previously used `event2`.
+Select input devices by name. The display node `/dev/spidev1.0` was present.
+Touch coordinates were outside the scope of the button run.
+
+With the switch disconnected, pinctrl reported pull-up on GPIO1_B4 and
+debugfs showed an active-low IRQ input at high level. The live Device Tree
+specified 20 ms. The evdev capability bits included `KEY_PROG1` and excluded
+`EV_REP`. The key was released and the input stream and IRQ counter stayed
+idle for 10 seconds. A separate 30-second run of `button_counter.py`
+selected the button by name and reported no presses or releases.
+
+### Physical button and ILI9341 counter
+
+After shutdown and power removal, the operator connected a normally open
+switch between FPC14 and FPC16. The board booted with the same partition
+digest. The [color counter](../../guides/ubuntu-gpio-button.md#color-counter-demo)
+ran as a transient `nanopi-button-demo` service using the display environment
+with Pillow 10.2.0 and libgpiod 2.2.1. The three deployed scripts matched
+the [tool hashes](../../../tools/SHA256SUMS) for this change.
+
+The first 28 cycles in the service journal contained 28 alternating
+`KEY_PROG1` press/release pairs, zero repeat events and one completed
+display update per press. The first 27 holds lasted 97–181 ms. The 28th
+lasted 3.255 s and incremented the counter once. The operator confirmed
+that both the number and color changed. The service had no restarts and
+the kernel reported no SPI transfer errors.
+
+The following excerpt records the first 28 down-to-up intervals from
+`journalctl -b -u nanopi-button-demo -o cat`, in milliseconds rounded to
+the nearest millisecond. Frame completion counts ran from 1 through 28.
+
+```text
+  1–10   181 133  98 137 123 156 165 136 125 149
+ 11–20   129 129 139 105 100 131 124 145 115 113
+ 21–28   121  97 151 144 122 124 137 3255
+```
+
+The raw button IRQ count rose from 1170 to 1216 between the snapshots
+after cycles 27 and 28. Only one down/up pair reached evdev in that
+interval. Raw interrupts can include contact chatter. These samples do
+not isolate individual electrical edges. The intervals measure how long
+the button was held. They do not measure latency. The operator confirmed
+the long hold. No independent count of the first 27 presses was recorded.
+The touchscreen was registered throughout this run. No touches were
+recorded as part of this sample.
+
 ## Armbian — ограниченная физическая проверка
 
 Armbian 26.8 rolling, Debian 13 Trixie, Linux

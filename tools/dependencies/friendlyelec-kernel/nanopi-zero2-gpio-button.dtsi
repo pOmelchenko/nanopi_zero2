@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+// Included after the FriendlyELEC board DTS, which supplies the RK pin and key definitions.
+
+/ {
+	gpio-keys-header {
+		compatible = "gpio-keys";
+		label = "NanoPi Zero2 header button";
+		pinctrl-names = "default";
+		pinctrl-0 = <&header_button_pin>;
+
+		button-user {
+			label = "User button";
+			gpios = <&gpio1 RK_PB4 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_PROG1>;
+			debounce-interval = <20>;
+		};
+	};
+};
+
+&pinctrl {
+	header-button {
+		header_button_pin: header-button-pin {
+			rockchip,pins = <1 RK_PB4 RK_FUNC_GPIO &pcfg_pull_up>;
+		};
+	};
+};
