@@ -7,17 +7,20 @@
 Установка runtime: [Ubuntu](../guides/ubuntu-spi.md#установить-runtime),
 [Armbian](../guides/armbian-spi.md#1-подготовить-чистый-armbian).
 
-## Сборка образа с внешней кнопкой
+## FPC14 header button
 
-[`build_gpio_button.sh`](../../tools/target/build_gpio_button.sh) добавляет
-[фрагмент Device Tree](../../tools/dependencies/friendlyelec-kernel/nanopi-zero2-gpio-button.dtsi)
-для FPC14 в копию активного образа `resource`. Требуются этот репозиторий и
-Git-объекты закреплённого ядра. Команды сборки, установки и проверки событий
-даны в [руководстве по кнопке](../development/ubuntu-gpio-button.md).
+[`build_gpio_button.sh`](../../tools/target/build_gpio_button.sh) adds the
+[button DTSI](../../tools/dependencies/friendlyelec-kernel/nanopi-zero2-gpio-button.dtsi)
+to a copy of the active `resource` image. It needs the pinned kernel Git
+objects. See the [build and installation procedure](../guides/ubuntu-gpio-button.md).
 
-[`button_counter.py`](../../tools/target/button_counter.py) читает `KEY_PROG1`
-через Linux Input и считает нажатия. Для запуска достаточно системного Python 3.
-[Команда запуска и ожидаемый вывод](../development/ubuntu-gpio-button.md#пример-приложения-на-python).
+[`button_counter.py`](../../tools/target/button_counter.py) finds the input
+device by name and counts `KEY_PROG1` presses using the Python 3 standard
+library. See the [command and sample output](../guides/ubuntu-gpio-button.md#check-the-button).
+
+[`button_display.py`](../../tools/target/button_display.py) uses the same
+evdev decoder and the ILI9341 driver to show a [color counter](../guides/ubuntu-gpio-button.md#color-counter-demo).
+It sends only the changed regions after the first frame.
 
 ## Установщик FriendlyElec
 
@@ -75,8 +78,8 @@ Linux input-устройство `ADS7846 Touchscreen`, автоматическ
 
 ## Контроль целостности
 
-[`tools/SHA256SUMS`](../../tools/SHA256SUMS) содержит SHA-256 всех шести
-исполняемых/Device Tree файлов. Пути в нём разрешаются от корня репозитория:
+[`tools/SHA256SUMS`](../../tools/SHA256SUMS) covers the target scripts,
+Device Tree sources and patches. Run the check from the repository root.
 
 ```bash
 # Linux:

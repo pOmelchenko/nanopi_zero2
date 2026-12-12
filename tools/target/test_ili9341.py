@@ -169,18 +169,23 @@ class ILI9341:
         self.command(0x2C)
 
     def show(self, image: Image.Image) -> None:
-        image = image.convert("RGB")
         if image.size != (self.width, self.height):
             raise ValueError(
                 f"expected {self.width}x{self.height}, got {image.width}x{image.height}"
             )
+        self.show_region(image, 0, 0)
 
-        self.set_window(0, 0, self.width - 1, self.height - 1)
+    def show_region(self, image: Image.Image, left: int, top: int) -> None:
+        right, bottom = left + image.width, top + image.height
+        if not (0 <= left < right <= self.width and 0 <= top < bottom <= self.height):
+            raise ValueError("image region outside display")
+        image = image.convert("RGB")
+        self.set_window(left, top, right - 1, bottom - 1)
         pixels = image.load()
         self.gpio(self.dc, True)
-        for y in range(self.height):
+        for y in range(image.height):
             row: list[int] = []
-            for x in range(self.width):
+            for x in range(image.width):
                 red, green, blue = pixels[x, y]
                 value = ((red & 0xF8) << 8) | ((green & 0xFC) << 3) | (blue >> 3)
                 row.extend((value >> 8, value & 0xFF))

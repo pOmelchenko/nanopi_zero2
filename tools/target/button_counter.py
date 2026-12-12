@@ -4,6 +4,7 @@
 import argparse
 import struct
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from typing import BinaryIO
 
@@ -32,21 +33,26 @@ def find_button() -> Path:
     return matches[0]
 
 
+def button_events(data: bytes) -> Iterator[tuple[int, int]]:
+    """Yield the evdev timestamp in microseconds and raw KEY_PROG1 value."""
+    if len(data) % INPUT_EVENT.size:
+        raise RuntimeError("Поток оборвался посреди события ввода.")
+    for seconds, micros, event_type, code, value in INPUT_EVENT.iter_unpack(data):
+        if event_type == EV_SYN and code == SYN_DROPPED:
+            raise RuntimeError("Ядро сообщило о потере событий. Счётчик прерван.")
+        if event_type == EV_KEY and code == KEY_PROG1:
+            yield seconds * 1_000_000 + micros, value
+
+
 def count_presses(stream: BinaryIO) -> None:
     presses = 0
     while record := stream.read(INPUT_EVENT.size):
-        if len(record) != INPUT_EVENT.size:
-            raise RuntimeError("Поток оборвался посреди события ввода.")
-        _, _, event_type, code, value = INPUT_EVENT.unpack(record)
-        if event_type == EV_SYN and code == SYN_DROPPED:
-            raise RuntimeError("Ядро сообщило о потере событий. Счётчик прерван.")
-        if event_type != EV_KEY or code != KEY_PROG1:
-            continue
-        if value == 1:
-            presses += 1
-            print(f"Нажатий: {presses}", flush=True)
-        elif value == 0:
-            print("Кнопка отпущена", flush=True)
+        for _, value in button_events(record):
+            if value == 1:
+                presses += 1
+                print(f"Нажатий: {presses}", flush=True)
+            elif value == 0:
+                print("Кнопка отпущена", flush=True)
 
 
 def main() -> int:
