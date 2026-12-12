@@ -40,3 +40,13 @@ commit исходников, команды, входные и выходные 
 После аппаратной проверки оформить руководство в `docs/guides/` и добавить
 результат в `docs/reference/validation/`. Крупные образы, бэкапы и логи
 сохранять вне Git; в документации оставлять компактное описание и хеши.
+
+## Qualification issues
+
+- Ubuntu display and input · [#3](https://github.com/pOmelchenko/nanopi_zero2/issues/3) · [#4](https://github.com/pOmelchenko/nanopi_zero2/issues/4) · [#5](https://github.com/pOmelchenko/nanopi_zero2/issues/5)
+- Header button · [#2](https://github.com/pOmelchenko/nanopi_zero2/issues/2)
+- Alternative images · [#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6) · [#7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [#8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) · [#9](https://github.com/pOmelchenko/nanopi_zero2/issues/9)
+- Unattended startup · [#10](https://github.com/pOmelchenko/nanopi_zero2/issues/10)
+
+Check the linked issues for scope, prerequisites and current decisions.
+Only the documented test configuration carries a hardware result.
