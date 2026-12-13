@@ -1,7 +1,10 @@
 # Документация NanoPi Zero2
 
 [Сравнить четыре варианта ОС](reference/os-matrix.md) по результатам загрузки,
-установки на eMMC, проверки периферии и восстановления.
+установки на eMMC и проверки периферии.
+[План четырёх чистых установок](development/clean-images/README.md) включает
+[USB-C](development/clean-images/usb.md), [проверку карты](development/clean-images/card.md),
+[тесты на плате](development/clean-images/checks.md) и [бланк отчёта](development/clean-images/README.md#record).
 
 ## Руководства
 
@@ -28,7 +31,7 @@
 
 ## Официальные источники
 
-[Каталог FriendlyElec](vendor/README.md) содержит ссылки на wiki и схему;
+[Каталог FriendlyElec и Armbian](vendor/README.md) содержит ссылки на wiki и схему;
 оригиналы локально не сохранены. [Версии исходников и патчи](../tools/dependencies/friendlyelec-kernel/README.md)
 находятся рядом с материалами программной зависимости.
 

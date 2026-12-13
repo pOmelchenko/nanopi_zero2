@@ -1,5 +1,8 @@
 # Полный eFlasher-образ FriendlyElec Ubuntu
 
+Для проверки штатного образа с нуля выберите [прямую установку Ubuntu по USB-C](clean-images/friendlyelec-ubuntu.md).
+Сборка своего образа — отдельный опыт.
+
 **Стадия разработки.** Для `ubuntu-noble-core-arm64` описан порядок сборки.
 Полный комплект ещё не собирали и не устанавливали на плату.
 Испытания отслеживает [№8](https://github.com/pOmelchenko/nanopi_zero2/issues/8).
