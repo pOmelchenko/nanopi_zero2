@@ -183,6 +183,54 @@ logind timeout. The second used the systemd poweroff target directly.
 This exercise covered two known images on one healthy board. A corrupt
 bootloader, damaged partition table and full OS recovery remain untested.
 
+## Ubuntu installer on microSD
+
+On 2026-12-13 [#4](https://github.com/pOmelchenko/nanopi_zero2/issues/4)
+tested the [packaged installer](https://github.com/pOmelchenko/nanopi_zero2/blob/a6ce3d5006ba9d6e6b8aee2b6ae21f383a9f3217/tools/target/enable_spi1.sh)
+on the [recovery fixture](#resource-recovery-from-microsd). Both modes used
+Ubuntu 24.04.3 arm64, kernel `6.1.141 #27` and the same ILI9341/XPT2046
+[SPI1 harness](../display-and-touch.md). The card retained its rescue marker
+and SSH configuration. Each mode started with the same factory resource,
+a fresh writable OS layer and a clean checkout of the pinned kernel from
+cached Git objects. The installer ran apt and its native build each time.
+
+The [preflight](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7670838243)
+tested the ambiguous case with both resources write-protected. The installer
+refused two targets and left both hashes unchanged. For the actual writes,
+the fixture booted from the card with its own userdata. The unused eMMC
+controller was temporarily detached after verifying the physical devices
+and checking for mounts, swap and active holders. The card was the sole
+visible target. Keep the [recovery procedure](../../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd)
+available before installing.
+
+| Run | Partition SHA-256 | Result after repeat and reboot |
+| --- | --- | --- |
+| [Display only](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671007602) | `0fa020c4b3d754efd39ad543dbf43a6a1c5cd9eb719408c65faf03caae021df1` | SPI1 CS0 and `/dev/spidev1.0`, no CS1 touch node or autoload file |
+| [Display and touch](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671426232) | `4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4` | CS0 display, one `ADS7846 Touchscreen` on CS1 and one `ads7846` autoload entry |
+
+Both backups matched the factory digest above. Direct readback matched
+each generated image, and all 39 other payloads were unchanged. Each
+[mode](../../guides/ubuntu-spi.md#choose-the-installation-mode-before-writing)
+used `bash enable_spi1.sh --install --work-dir "$PWD"` in its own work
+directory, adding `--touch` for the second mode. After a separate reboot,
+the same command returned without another run or backup. The resource and autoload contents
+were unchanged. A second reboot confirmed the same devices by name. Neither
+installer mode adds the FPC14 button. A separate attempt to add `--touch`
+to the display-only image stopped at the factory DTB comparison.
+
+The operator verified a full display-only pattern at 500 kHz. At 1 MHz,
+two transfers showed green and purple areas in the lower checkerboard.
+One diagnostic with a separate address window for each row removed the
+large patches. [Issue #13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
+tracks the cause and repeatability.
+
+After the touch repeat, `test_xpt2046.py --bus 1 --reset 0 --speed 500000`
+completed five press/release pairs. The operator saw the green success
+screen. Maximum absolute residuals on the five fitted points were 4.536 px
+on X and 4.393 px on Y. A 10.201 s idle check recorded zero extra IRQs and
+input events. The test excluded the initial remote Git fetch, the combined
+`--reboot` flag and installer writes to eMMC.
+
 ## Armbian — ограниченная физическая проверка
 
 Armbian 26.8 rolling, Debian 13 Trixie, Linux
@@ -207,7 +255,7 @@ Armbian Ubuntu с venv описан как вариант; отдельной а
 
 The full Ubuntu eFlasher image has yet to be built. The
 [development list](../../development/README.md) tracks alternative images
-and the clean installer test. The partition recovery result above covers
+and the 1 MHz display issue. The partition recovery result above covers
 only the specified Ubuntu fixture.
 
 ## Артефакты и источники

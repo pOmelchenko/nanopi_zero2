@@ -5,6 +5,7 @@
 | Задача | Инструкция | Граница проверки |
 | --- | --- | --- |
 | Включить SPI1, запустить ILI9341 и XPT2046 | [FriendlyElec Ubuntu](guides/ubuntu-spi.md) | Совместная работа на Ubuntu 24.04.3 / kernel `6.1.141 #27` |
+| Choose an Ubuntu installer mode | [Installation modes](guides/ubuntu-spi.md#choose-the-installation-mode-before-writing) | [Clean and repeat tests](reference/validation/README.md#ubuntu-installer-on-microsd) on microSD with 500 kHz display checks |
 | Count FPC14 button presses on the ILI9341 | [Ubuntu button guide](guides/ubuntu-gpio-button.md) | 28 physical press/release pairs including a 3.255 s hold on the display and touch build |
 | Подготовить DTB и resource.img вручную на плате | [Нативная сборка](guides/resource-image.md) | Сборка, запись/readback и загрузка проверены для указанного заводского образа |
 | Запустить дисплей через пользовательский overlay | [Armbian SPI](guides/armbian-spi.md) | Только дисплей на указанной сборке Armbian 26.8 / Debian 13 |
@@ -27,4 +28,4 @@
 ## Разработка
 
 See [development](development/README.md) for alternative OS images,
-installer checks and remaining hardware qualification.
+the 1 MHz display issue and remaining hardware qualification.
