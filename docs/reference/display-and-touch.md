@@ -84,5 +84,10 @@ Hash относится только к обследованному завод�
 Проекция относится к конкретному экземпляру модуля и портретной ориентации.
 UI применяет либо эту evdev-проекцию, либо калибровку своего input-стека.
 Одновременное применение обоих преобразований даёт повторную коррекцию.
-Длительная совместная работа и повторная расширенная калибровка требуют
-[отдельной проверки](../development/README.md).
+
+The [Ubuntu nine-point repeat and five-minute test](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165)
+used a separate portrait fit. The independent pass had 4.83 px maximum
+error. Retain the raw samples for diagnosis and bound the projected
+position to the display. Two Y values in the stress run exceeded the
+advertised maximum. The [Armbian cardless check](validation/README.md#armbian-on-emmc)
+did not establish a new calibration.

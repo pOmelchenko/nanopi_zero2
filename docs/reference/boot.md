@@ -137,6 +137,12 @@ and a single SPI overlay in `user_overlays`. On this kernel SPI1 appears
 as `spi0`. The two options in the [guide](../guides/armbian-spi.md)
 share CS0. Only `rk3528-spidev-touch` also enables CS1 and GPIO4_A4.
 
+The [eMMC installation](../guides/armbian-emmc.md) of that build uses
+GPT with a 16 MiB loader area and one ext4 partition. The card used
+a separate boot partition. On eMMC, `findmnt -T /boot` and `findmnt -T /`
+resolve to the same filesystem. The Ubuntu `resource` layout above no
+longer exists after migration.
+
 The [earlier 26.8 run](validation/README.md#earlier-armbian-display-check)
 also used `/dev/spidev0.0` with a different overlay prefix.
 

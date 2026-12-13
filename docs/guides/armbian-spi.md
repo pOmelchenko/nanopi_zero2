@@ -11,7 +11,8 @@ Keep a working recovery path. Write the verified [Armbian image](https://github.
 to a spare microSD, finish first boot over Ethernet and confirm that
 both `/` and `/boot` come from that card. The [FriendlyElec Ubuntu procedure](ubuntu-spi.md)
 uses a different boot layout. Leave its `resource` partition alone.
-Installing Armbian to internal storage is outside this test.
+After testing the card, follow the separate [eMMC procedure](armbian-emmc.md)
+only if you intend to replace the entire installed system.
 
 Power down before wiring. Follow the [shared harness](../reference/display-and-touch.md).
 Leave display SDO open. Connect T_DO to FPC20 and T_IRQ to FPC4.
