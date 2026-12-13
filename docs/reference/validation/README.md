@@ -377,9 +377,9 @@ the high active interrupt count remains open.
 Reversing the overlay token reproduced the saved display-only
 configuration byte for byte in a comparison. The last boot retained
 the combined overlay. See [rollback](../../guides/armbian-spi.md#roll-back).
-This run leaves independent calibration accuracy, sustained throughput,
-eMMC installation and later rolling images unverified. The FPC14 check
-below used an additional overlay in a separate boot.
+This run leaves independent calibration accuracy, sustained throughput
+and later rolling images unverified. The FPC14 check below used an
+additional overlay in a separate boot.
 
 ## FPC14 on Armbian microSD
 
@@ -434,8 +434,80 @@ The third release occurred during a draw and reached the log about
 | Sixth key cycle, stylus contact and idle window | `5ea8b4ee7e4dce36666dcfb52d8ea406ade70b4fb432145cff6cb93718df9763` |
 
 This result covers a manually started demo on the specified microSD
-image. No startup service was enabled. Installing to eMMC remains
-outside this check.
+image. No startup service was enabled.
+
+## Armbian on eMMC
+
+On 2026-12-13 [#19](https://github.com/pOmelchenko/nanopi_zero2/issues/19)
+used the [eMMC procedure](../../guides/armbian-emmc.md) on the same
+NanoPi Zero2, V1.1 panel and SS-5GLC switch as [the microSD run](#fpc14-on-armbian-microsd).
+The [source image and DTB](#tested-inputs) were Armbian Community
+`26.11.0-trunk.137`, Debian 13 Trixie Minimal, kernel
+`6.18.64-current-rockchip64`. The two active overlays and manual demo
+matched [board revision 5e7f656](https://github.com/pOmelchenko/nanopi_zero2/tree/5e7f656ac3ac46d2c1cb0a4ebcfd0f9a0e6744b7/tools).
+The PCB revision was not recorded.
+
+### Backup and installation checks
+
+The 31.3 GB card provided root and boot. The 250 GB eMMC held the
+[Ubuntu layout](../boot.md). The card and workstation held separate
+copies of the recovery set with matching SHA-256 manifests. The checks
+covered both GPT headers and table CRCs, all nine extents, the 2,380 MiB
+prefix through partition 8, the final 40 sectors and both hardware boot
+areas. A fresh read of partitions 1–8 matched the saved digests.
+
+The original `userdata` needed journal replay and free counter repairs.
+Only a device-mapper snapshot received those changes. Its origin was
+read-only and its copy-on-write storage was on the card. The repaired
+snapshot passed read-only `e2fsck`. Partclone saved allocated blocks
+and `partclone.chkimg` verified the stream. Free space was excluded.
+Full Ubuntu restoration remains untested.
+
+The `emmc` scenario inherited GPT from the card. It created a single
+ext4 partition starting at 16 MiB. The following SHA-256 values identify
+the installer components and additional boot files on this build.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| armbian-install | `e43a9f416b8f66b37a260074474e5bb627565ab2d9863f60a068858b097ea746` |
+| armbian-config/config.functions.sh | `a51e1d5042fffcc85ab29230fbf4911e286aa77aabdcef25d0dcc3862169e78a` |
+| armbian-config/config.system.sh | `37687a0c71fe254cc5155f2ab4b1416a04067acbda5d551dabf4a155eeb191ae` |
+| u-boot/platform_install.sh | `973db8bb19ccf0320da4b5c1b1b4bdc99390c0e0b35a3b3caa08312ccf16b0d1` |
+| idbloader.img | `71f9407dc18a5a9f6afca54bc1d4bd5237deb78ba7a7bf92c4380bbd3c1c0a27` |
+| u-boot.itb | `0641ee200ea68740fc2d96978d896401d23868ef7c3dc3556785418e874925f7` |
+| boot.scr | `55177699a93e70ba341d3b2756458c8a954c86cf700d0311265fc23a405b09b3` |
+| uInitrd | `ccd3fa42bd72e24685d1e14ec30c612bf5ab627f05d7a4c9a12a6387eadb8770` |
+
+Both loaders matched byte for byte at 32 KiB and 8 MiB respectively.
+The two hardware boot regions stayed unchanged. GPT verification and
+read-only `e2fsck` passed. The new root UUID differed from both card UUIDs.
+The active boot file and fstab selected eMMC. We corrected the root UUID
+in the three saved boot variants on eMMC and repeated verification.
+The original card retained its own settings. The installed root excluded
+the backup, card marker and temporary test directory. Both overlays
+applied offline to the installed DTB.
+
+### Cold boot and manual counter
+
+After shutdown and removal of the card, Ethernet SSH connected with
+the expected host key. Linux saw no SD device. The kernel root argument,
+`/` and `/boot` matched the eMMC filesystem. It reported 215 GiB available.
+The boot files, overlays and demo hashes matched again. The failed unit
+list was empty. The counter was inactive until manually started.
+
+Linux bound `spidev` on `spi0.0` and `ads7846` on `spi0.1`. Discovery by
+name found `ADS7846 Touchscreen` and `NanoPi Zero2 header button`.
+GPIO1_B4 retained the pull-up, active-low input and 20 ms debounce.
+At 500 kHz the operator saw mint 0 change to coral 1. One 3.560 s
+`KEY_PROG1` down/up pair produced one update, 70,102 additional TX
+bytes and no repeats. The touch controller exchanged data. Both SPI
+devices reported zero errors and timeouts.
+
+The input observer expired before the action. Only the
+[microSD test](#fpc14-on-armbian-microsd) timed a button hold inside a
+touch. In a separate 12 s window on eMMC, both inputs were released at
+both ends, with no input events, interrupt increments or SPI transfers.
+This check does not measure storage throughput or qualify a recorder.
 
 ## Earlier Armbian display check
 

@@ -13,6 +13,7 @@
 | Connect the FPC14 button and change the ILI9341 color on each press | [Ubuntu button guide](docs/guides/ubuntu-gpio-button.md) · [Counter demo](docs/guides/ubuntu-gpio-button.md#color-counter-demo) |
 | Подготовить resource.img вручную на NanoPi | [Нативная сборка DTB](docs/guides/resource-image.md) |
 | Check display, touch and the FPC14 counter on Armbian microSD | [Armbian SPI](docs/guides/armbian-spi.md) · [Button demo](docs/guides/armbian-spi.md#add-the-fpc14-button) |
+| Migrate Armbian to internal storage | [Backup and installation](docs/guides/armbian-emmc.md) · [Check a cardless boot](docs/guides/armbian-emmc.md#check-the-cardless-boot) |
 | Найти причину сбоя или восстановить загрузку | [Диагностика и восстановление](docs/guides/troubleshooting.md) |
 | Сверить ОС, ядро, диапазоны тача и результаты | [Проверенные конфигурации](docs/reference/validation/README.md) |
 
@@ -28,6 +29,7 @@
 | FriendlyElec Ubuntu 24.04.3, kernel `6.1.141 #27`, eMMC | Основной маршрут: ILI9341 на `/dev/spidev1.0`, XPT2046 через `ads7846`, совместная работа после перезагрузки |
 | [eMMC recovery from microSD](docs/guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd) | Restored the factory and working 16 MiB `resource` images, compared every byte and booted each from eMMC on the Ubuntu fixture |
 | [Armbian 26.11.0-trunk.137 on microSD](docs/reference/validation/README.md#armbian-on-microsd), Debian 13, kernel `6.18.64-current-rockchip64` | ILI9341 at 500 kHz on `/dev/spidev0.0`, XPT2046 via `ads7846` on CS1 and a repeat under display traffic after reboot |
+| [Same Armbian build on eMMC](docs/reference/validation/README.md#armbian-on-emmc) | Cold boot without a card, Ethernet SSH, display update from the FPC14 counter and touchscreen traffic. Full Ubuntu rollback remains untested. |
 | Armbian 26.8 rolling, Debian 13, kernel `6.18.41-current-rockchip64` | Earlier display-only check on `/dev/spidev0.0` |
 | Полные eFlasher-образы Ubuntu / Debian 13 FriendlyElec | Сборочные процедуры описаны в [разработке](docs/development/README.md); сборка полного Ubuntu-образа и аппаратный запуск Debian не выполнены |
 

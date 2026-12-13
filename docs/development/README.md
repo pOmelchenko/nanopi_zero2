@@ -15,6 +15,9 @@ the 500 kHz operating point and the limits of the 1 MHz observations.
 The [Armbian microSD record](../reference/validation/README.md#armbian-on-microsd)
 for [#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6) covers the
 Debian 13 build, both overlays and touch during display updates after reboot.
+The [eMMC record](../reference/validation/README.md#armbian-on-emmc)
+for [#19](https://github.com/pOmelchenko/nanopi_zero2/issues/19) covers a
+cold boot without the card. Full restoration of Ubuntu remains untested.
 
 ## Сборочные варианты
 
@@ -25,8 +28,8 @@ Debian 13 build, both overlays and touch during display updates after reboot.
 
 | Направление | Следующий проверяемый результат |
 | --- | --- |
-| XPT2046 на Ubuntu | Повторная девятиточечная калибровка, края, давление и отпускание; длительная работа одновременно с выводом ILI9341 |
-| Armbian | Measure interrupt load during extended use and repeat the hardware checks before claiming another build or boot medium |
+| XPT2046 on FriendlyElec Ubuntu | [Nine-point and five-minute results](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165) include split contacts and two out-of-range Y samples. Account for these before using gestures. |
+| Armbian | Measure interrupt load during extended use. Repeat calibration and sustained tests on the selected Armbian system before transferring Ubuntu accuracy or timing claims. |
 | Armbian Ubuntu | Проверка libgpiod v2 в venv и полного маршрута дисплея на указанной версии |
 | Права и автозапуск | Проверенные ограниченные udev-правила либо отдельный systemd service, без общего passwordless sudo |
 
