@@ -131,10 +131,14 @@ OverlayFS. К Device Tree overlay из Armbian они отношения не и
 
 ## Armbian
 
-Для проверенной сборки Armbian 26.8 rolling / Debian 13 / kernel
-`6.18.41-current-rockchip64` аппаратный SPI1 зарегистрирован как `spi0`,
-userspace-путь — `/dev/spidev0.0`. Overlay и процедура относятся к этой
-конфигурации: [Armbian SPI](../guides/armbian-spi.md).
+The [26.11 microSD check](validation/README.md#armbian-on-microsd) used
+`overlay_prefix=rockchip-rk3528`, `fdtfile=rockchip/rk3528-nanopi-zero2.dtb`
+and a single SPI overlay in `user_overlays`. On this kernel SPI1 appears
+as `spi0`. The two options in the [guide](../guides/armbian-spi.md)
+share CS0. Only `rk3528-spidev-touch` also enables CS1 and GPIO4_A4.
+
+The [earlier 26.8 run](validation/README.md#earlier-armbian-display-check)
+also used `/dev/spidev0.0` with a different overlay prefix.
 
 ## Источники
 

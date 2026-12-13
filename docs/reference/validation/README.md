@@ -301,15 +301,93 @@ byte. Row windows change both addressing and timing. Boot medium and
 device tree also differed. The tests establish a working setting on this
 harness. The electrical cause and maximum reliable speed remain unknown.
 
-## Armbian — ограниченная физическая проверка
+## Armbian on microSD
 
-Armbian 26.8 rolling, Debian 13 Trixie, Linux
-`6.18.41-current-rockchip64`, пакетный python3-libgpiod 2.2.1.
-Подтверждены SPI1 как `/dev/spidev0.0`, тестовая таблица ILI9341 и UTF-8.
-Точная дата прогона не зафиксирована в исходном описании. Touch и повторное
-сквозное развёртывание на обновлённом rolling-образе не квалифицированы.
-Armbian Ubuntu с venv описан как вариант; отдельной актуальной аппаратной
-проверки нет. Процедура: [Armbian SPI](../../guides/armbian-spi.md).
+On 2026-12-13 the NanoPi Zero2 (RK3528) ran the
+[display and touch procedure](../../guides/armbian-spi.md) for
+[#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6).
+The board PCB revision and separate touch chip revision were not recorded.
+The `2.8" TFT 240xRGBx320 V1.1` panel used the unchanged
+[shared SPI1 harness](../display-and-touch.md). ILI9341 CS0 was on FPC21,
+XPT2046 CS1 on FPC22 and IRQ on FPC4. Display SDO stayed disconnected.
+
+### Tested inputs
+
+The [NanoPi Zero2 Community rolling build](https://armbian.com/boards/nanopi-zero2)
+was [Debian 13 Trixie Minimal, 26.11.0-trunk.137](https://github.com/armbian/community/releases/download/26.11.0-trunk.137/Armbian_community_26.11.0-trunk.137_Nanopi-zero2_trixie_current_6.18.64_minimal.img.xz)
+from 2026-11-20. The running image reported build commit `1ce67c259`
+and kernel `6.18.64-current-rockchip64`. Both overlay sources and the
+two Python tests are pinned at
+[`027f3bb`](https://github.com/pOmelchenko/nanopi_zero2/tree/027f3bbf3b288f5d1d654ee3022a640ce00866ee/tools/target)
+with [source hashes](../../../tools/SHA256SUMS). The test used
+`dtc` 1.7.2, python3-libgpiod 2.2.1, python3-spidev 3.6 and Pillow 11.1.0.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Signed release archive (.img.xz) | `928d70d6b4286900a67b7384c47ab7340353a9c8e9bdd699dd5586af82b5cbcd` |
+| Unmodified .img | `0264cd6f61f983c4511fb7ff5653f8100e55949c0fc089149015e49fa03b724e` |
+| Kernel Image | `870b44c523ae58c50f9ec58b06842c6a323e95794bb4c0f1339366bc1ebb5604` |
+| rk3528-nanopi-zero2.dtb | `b0689857d0898231b75be2e2d6ee87a33566ae0f7ba3638d36fe3526839dc573` |
+| rk3528-spidev.dtbo | `179555e3fa1ec7a69018ed3a9b06715e805a33892541187bc5310f0dffbb3913` |
+| rk3528-spidev-touch.dtbo | `cbf834dc7ab143b9f04e1be9f41ef2d5783cc9acc46d42ff5937f36f89383478` |
+| ads7846.ko | `24db4001615428b3205196882c16ddfda81ca183f0b2561ed14a32104562524b` |
+
+The archive matched the published digest and detached signature.
+The bench copy included first-boot SSH provisioning, a card marker and
+the CS0 overlay before the first boot. All 2,596,274,176 staged bytes
+matched on readback. The board used the card for both root and boot
+across three boots. The eMMC partitions stayed unmounted under Armbian.
+Both overlays compiled on the board and applied independently to the
+stock DTB with `fdtoverlay`.
+
+### Physical checks
+
+1. **Display alone.** Only `spi0.0` bound to `spidev`. At 500 kHz the
+   operator confirmed seven bars, readable text, orange diagonals and an
+   aligned gray checkerboard. CS0 recorded 153,698 TX bytes including
+   initialization and zero RX bytes.
+2. **Display and touch.** Replacing the overlay and rebooting brought up
+   `ads7846` automatically on `spi0.1` with active-low `pendown` on
+   GPIO4_A4. Five stylus contacts produced five `BTN_TOUCH` press/release
+   pairs and the operator saw the green `EVDEV TOUCH OK` screen. The
+   advertised X, Y and pressure ranges were 0–3550, 350–3650 and 0–2000.
+   Active pressure across the five contacts was 881–1539 and returned
+   to zero each time. Maximum fit residuals on those same five points
+   were 3.61 px on X and 1.22 px on Y.
+3. **Repeat after reboot.** The same drivers bound again. A passive evdev
+   reader used monotonic timestamps while CS0 repeatedly updated a 160 × 32
+   region at (40, 232) at 500 kHz. One 4.067 s hold produced one press,
+   331 held reports and one release. Twenty complete updates fell inside
+   the contact interval, taking 188.84–193.96 ms each. The operator saw
+   the marker move during contact and a green `TOUCH OK` checkmark after
+   release. Pressure ranged from 867 to 1552 and returned to zero.
+
+Both shared-bus runs had zero SPI errors and timeouts on both devices.
+The Linux IRQ changed from 56 to 63. Its count increased by 5,339 for
+the five taps and 10,385 for the hold. Each 10.2 s idle window after
+release had zero new interrupts and zero input events. The reason for
+the high active interrupt count remains open.
+
+| Local evidence | SHA-256 |
+| --- | --- |
+| Five targets | `fc5662e37862cd3066ebb0667f6f120232d66926012d8f32e63c3cc6c695ed1a` |
+| Passive evdev and IRQ log | `26e0e3add7bad1d9f645a9263a7895df1daeec89c95032efc7acab8a1c83ac30` |
+| Post-reboot contact and display timings | `5feb46a0d558b6ed75c3901be010b83d75fde9bccd9643f8fa2b3f42ddc41667` |
+
+Reversing the overlay token reproduced the saved display-only
+configuration byte for byte in a comparison. The last boot retained
+the combined overlay. See [rollback](../../guides/armbian-spi.md#roll-back).
+This run leaves independent calibration accuracy, sustained throughput,
+the FPC14 button on Armbian, eMMC installation and later rolling images
+unverified.
+
+## Earlier Armbian display check
+
+The earlier undated Armbian 26.8 rolling run used Debian 13 Trixie,
+Linux `6.18.41-current-rockchip64` and python3-libgpiod 2.2.1. It
+confirmed the ILI9341 pattern and UTF-8 output on `/dev/spidev0.0`
+with `overlay_prefix=rk35xx`. See the
+[current Armbian guide](../../guides/armbian-spi.md) for the separate 26.11 test.
 
 ## Сборочные варианты без аппаратного результата
 
