@@ -209,11 +209,84 @@ grep ads7846 /proc/interrupts
 grep . /sys/bus/spi/devices/spi0.*/statistics/{errors,timedout}
 ```
 
+## Add the FPC14 button
+
+Use the [normally open switch wiring](ubuntu-gpio-button.md#connect-the-switch)
+between FPC14 (GPIO1_B4) and FPC16 (ground). Disconnect power before
+changing wires. The [button overlay](../../tools/target/overlays/rk3528-fpc14-button.dts)
+adds a pulled-up, active-low input with 20 ms debounce. It leaves the
+SPI nodes untouched. The [hardware test for #17](../reference/validation/README.md#fpc14-on-armbian-microsd)
+used the display and touch overlay from the previous section.
+
+From the NanoPi repository on the workstation, copy the following files
+to the board selected in [Prepare the board](#prepare-the-board).
+
+```bash
+ssh root@"$BOARD" 'mkdir -p /root/nanopi-button-demo'
+scp tools/target/overlays/rk3528-fpc14-button.dts \
+  tools/target/button_counter.py tools/target/button_display.py \
+  tools/target/test_ili9341.py root@"$BOARD":/root/nanopi-button-demo/
+```
+
+As root on the board, check that both `/` and `/boot` come from the
+intended card, GPIO bank 1 line 12 is free and the combined tree builds.
+Stop if a command fails. Preserve the boot file for rollback.
+
+```bash
+cd /root/nanopi-button-demo
+findmnt -no SOURCE /
+findmnt -no SOURCE /boot
+gpioinfo -c gpiochip1 12
+dtc -@ -I dts -O dtb -o rk3528-fpc14-button.dtbo rk3528-fpc14-button.dts
+fdtoverlay -i /boot/dtb/rockchip/rk3528-nanopi-zero2.dtb \
+  -o combined.test.dtb /boot/overlay-user/rk3528-spidev-touch.dtbo rk3528-fpc14-button.dtbo
+fdtget -t u combined.test.dtb /gpio-keys-header/button-user linux,code
+cp -an /boot/armbianEnv.txt /boot/armbianEnv.txt.before-fpc14
+cmp /boot/armbianEnv.txt /boot/armbianEnv.txt.before-fpc14
+install -m 0644 rk3528-fpc14-button.dtbo /boot/overlay-user/
+```
+
+Expect key code 148. Append `rk3528-fpc14-button` once to the existing
+`user_overlays` line in `/boot/armbianEnv.txt`. Preserve the other entries.
+Use this setting on the tested configuration.
+
+```ini
+user_overlays=rk3528-spidev-touch rk3528-fpc14-button
+```
+
+Reboot. Look for both `NanoPi Zero2 header button` and `ADS7846 Touchscreen`
+by name. Event numbers may change. Leave GPIO1_B4 under driver control.
+Stop any other display client before starting the counter.
+
+```bash
+cd /root/nanopi-button-demo
+grep -H . /sys/class/input/event*/device/name
+gpioinfo -c gpiochip1 12
+systemd-run --collect --unit=nanopi-button-demo --working-directory="$PWD" \
+  /usr/bin/python3 -Bu "$PWD/button_display.py" --bus 0 --speed 500000
+journalctl -b -u nanopi-button-demo -o cat -f
+```
+
+Wait for the mint zero. Press and release five times, allowing each
+update to finish. Expect a mint 5. Hold the stylus on the screen,
+press the button for at least three seconds, release the button and
+lift the stylus. Expect a coral 6, one `KEY_PROG1` down/up pair per
+press and no further counts in ten idle seconds.
+
+The transient service survives SSH disconnects and stops at reboot.
+Start it manually after boot with the same `systemd-run` command.
+Ctrl+C exits the journal viewer. Use `systemctl stop nanopi-button-demo`
+to free the display.
+
+To roll back the button, remove only `rk3528-fpc14-button` from the
+overlay list and reboot. Compare the edited file with the saved copy.
+Keep the SPI overlay and any subsequent unrelated boot changes.
+
 ## Roll back
 
 To return to display only, replace the exact `rk3528-spidev-touch`
 token with `rk3528-spidev`. Compare with the saved display configuration
-and account for any later changes. To disable both, remove only the
+and account for any later changes. To disable SPI, remove only the
 selected SPI token and drop the key if empty. Keep the current root
 device, DTB and unrelated boot options. Reboot and check the SPI devices
 again. If the card cannot boot, edit the card's boot filesystem from
