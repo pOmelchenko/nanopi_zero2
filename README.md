@@ -26,12 +26,13 @@
 | Вариант | Результат и границы проверки |
 | --- | --- |
 | FriendlyElec Ubuntu 24.04.3, kernel `6.1.141 #27`, eMMC | Основной маршрут: ILI9341 на `/dev/spidev1.0`, XPT2046 через `ads7846`, совместная работа после перезагрузки |
+| [eMMC recovery from microSD](docs/guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd) | Restored the factory and working 16 MiB `resource` images, compared every byte and booted each from eMMC on the Ubuntu fixture |
 | Armbian 26.8 rolling, Debian 13, kernel `6.18.41-current-rockchip64` | SPI и ILI9341 на `/dev/spidev0.0` проверены для этой сборки; тач и актуальное сквозное развёртывание не квалифицированы |
 | Полные eFlasher-образы Ubuntu / Debian 13 FriendlyElec | Сборочные процедуры описаны в [разработке](docs/development/README.md); сборка полного Ubuntu-образа и аппаратный запуск Debian не выполнены |
 
-Дисплей — `2.8" TFT 240xRGBx320 V1.1`. Результаты относятся к указанным
-версиям и экземпляру панели. Отдельные проверки установщика, восстановления
-и длительной работы с тачем перечислены в разделе разработки.
+These results apply to the specified builds and the tested
+`2.8" TFT 240xRGBx320 V1.1` panel. See the [validation log](docs/reference/validation/README.md)
+for the measured results and [development](docs/development/README.md) for open checks.
 
 ## Структура репозитория
 

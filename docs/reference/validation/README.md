@@ -131,6 +131,58 @@ the long hold. No independent count of the first 27 presses was recorded.
 The touchscreen was registered throughout this run. No touches were
 recorded as part of this sample.
 
+## Resource recovery from microSD
+
+On 2026-12-13 the [recovery test](https://github.com/pOmelchenko/nanopi_zero2/issues/5)
+used an isolated NanoPi Zero2 with the same Ubuntu 24.04.3 arm64 base,
+FriendlyElec kernel `6.1.141 #27` and 233 GiB eMMC as the FPC14 test.
+The [ILI9341 and XPT2046](../display-and-touch.md) shared SPI1. The
+SS-5GLC switch connected FPC14 to FPC16. The [board package](https://github.com/pOmelchenko/nanopi_zero2/tree/578f471a5631d0d78da043128377c51986d25fcc)
+pins kernel source `221af17f44d3b513b53b694d5b41614e53c5ab1b`.
+The [microSD procedure](../../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd)
+used [FriendlyElec sd-fuse_rk3528](https://github.com/friendlyarm/sd-fuse_rk3528/tree/b35de9f870e0a0702ea33369154c9ec12494bcd1).
+
+| Partition | SHA-256 |
+| --- | --- |
+| Factory `resource` | `553d5b6b97512e00c2ab9d671ba30ae07324d3b1c1b52ea0b82ef3e961561297` |
+| Working display, touch and button `resource` | `6e6e9f205501d6aed2f60615bd530041b0d778775fb14d019df622b376ef73e4` |
+| eMMC `kernel` | `349fbd72d020d72bdef925f8b03e76b4614f4c8bf35290d42461796b73df48a5` |
+
+The [backup check](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669606424)
+verified all 40 entries. Only `rk3528-nanopi-rev01.dtb` differed.
+The [recovery card](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669966736)
+booted from its own rootfs on `/dev/mmcblk0p8` with Ethernet SSH and no eMMC
+mounts. The SD and eMMC each had a `resource` label. The matched eMMC target
+was `/dev/mmcblk2p4` at sector 40960.
+
+The factory write passed direct readback of all 16,777,216 bytes. With the
+card removed, SSH returned on eMMC and both factory and kernel digests
+matched. SPI1 was disabled. Only `adc-keys` and `adc2-keys` remained.
+
+A second SD boot confirmed the factory bytes before the return write.
+Direct readback then matched the working image byte for byte. The kernel
+partition and SD resource retained their recorded digests on both passes.
+After card removal, Ethernet SSH returned on eMMC. The running system
+reported `storagemedia=emmc`, `root=/dev/mmcblk2p8`, SPI1 enabled,
+`/dev/spidev1.0`, `ADS7846 Touchscreen` and `NanoPi Zero2 header button`.
+The working image and kernel hashes matched again.
+
+The operator confirmed the blue `TOUCH CENTER` prompt and green `TOUCH OK`
+after a single tap. The event stream contained one press and release.
+Pressure returned to zero. The next 10.202 s produced no extra event or
+IRQ increment. At 1 MHz the [button demo](../../guides/ubuntu-gpio-button.md#color-counter-demo)
+displayed 1, 2 and 3. The two short presses and hold lasted 0.499, 0.569
+and 3.701 s. The operator saw 3 on yellow. The service stayed active with
+zero restarts. The [test report](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7670657781)
+includes the checksums of the touch record and button event excerpt.
+
+The SD root was read-only with empty userdata. First-use, logind, time sync,
+rfkill and log saving failed on that system. Allow for slow SSH login and
+use the workstation clock for evidence. The first shutdown reported a
+logind timeout. The second used the systemd poweroff target directly.
+This exercise covered two known images on one healthy board. A corrupt
+bootloader, damaged partition table and full OS recovery remain untested.
+
 ## Armbian — ограниченная физическая проверка
 
 Armbian 26.8 rolling, Debian 13 Trixie, Linux
@@ -153,10 +205,10 @@ Armbian Ubuntu с venv описан как вариант; отдельной а
 | Загрузка изменённого официального Debian | Не выполнена |
 | Вывод картинки на официальном Debian | Не выполнен |
 
-Полный eFlasher-образ Ubuntu не собран. Отдельные прогоны установщика
-с тачем, recovery, повторной калибровки и длительной нагрузки остаются
-в [разработке](../../development/README.md). Статус готового маршрута
-на них не распространяется.
+The full Ubuntu eFlasher image has yet to be built. The
+[development list](../../development/README.md) tracks alternative images
+and the clean installer test. The partition recovery result above covers
+only the specified Ubuntu fixture.
 
 ## Артефакты и источники
 

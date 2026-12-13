@@ -68,18 +68,75 @@ python3 -m serial.tools.miniterm \
 
 ## Восстановление FriendlyElec Ubuntu
 
-Если новая `resource.img` не загрузилась:
+### Restore the eMMC resource partition from microSD
 
-1. загрузиться с recovery/microSD;
-2. проверить PARTLABEL целевого раздела;
-3. вернуть проверенный бэкап в раздел `resource`: `resource.img.before-spi`
-   для ручного маршрута или файл `resource.before-spi*.img` из
-   `/var/lib/nanopi-zero2-spi1/backups/` для установщика;
-4. при невозможности загрузки использовать eFlasher или loader mode;
-5. для диагностики подключить UART `1500000 8N1`.
+Use the [tested configuration](../reference/validation/README.md#resource-recovery-from-microsd)
+only with a matching NanoPi Zero2, kernel and partition layout. Keep stable
+power and Ethernet or a UART console (`1500000 8N1`) available. A full eFlasher
+installation can overwrite the system. Use a standalone SD boot image with
+no automatic installer. See the [media preparation record](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669966736).
 
-Полный eFlasher-образ остаётся наиболее надёжным способом повторной установки.
+1. Keep two independently verified 16 MiB partition images off the board.
+   Record the factory image and the current working image separately, with
+   the kernel digest and private media identities. A manual backup may be
+   named `resource.img.before-spi`. Installer backups live under
+   `/var/lib/nanopi-zero2-spi1/backups/`. Check their contents against
+   the saved manifest before selecting an image.
+2. With power disconnected, insert the prepared card and boot. Verify the
+   rescue marker, SSH host key, kernel and backing device. On this fixture
+   the command line reported `storagemedia=sd` and the mounted root came
+   from the SD card. Stop if the eMMC supplies any mount, swap or active
+   device mapping.
 
-Отдельный прогон восстановления и установщика с тачем остаётся
-в [списке квалификации](../development/README.md). Описание recovery-процедуры
-само по себе не является результатом её выполнения.
+   ```sh
+   cat /etc/nanopi-rescue /proc/cmdline
+   findmnt -rn -o SOURCE,FSTYPE,TARGET
+   lsblk -b -o NAME,PKNAME,PARTLABEL,START,SIZE,MOUNTPOINTS
+   cat /proc/swaps
+   ```
+
+3. Match both media by type, capacity and saved CID fingerprint in
+   `/sys/block/mmcblk*/device/`. **Both drives have a partition called
+   `resource`.** Require exactly one match on the verified MMC parent.
+   Check its holders in sysfs, start sector (40960 in 512-byte sectors),
+   size (16777216 bytes) and full current digest. Check the kernel partition
+   against the saved digest. Stop if any identity, extent or byte differs.
+4. Copy both images to a private directory on tmpfs. Verify sizes, RSCE
+   headers and SHA-256 there. Compare the current partition directly with
+   the expected starting image. Open only the verified partition exclusively,
+   recheck its device number, size and current bytes, then write the selected
+   image in 16 full 1 MiB blocks. Call `fsync` and close it. Stop on any
+   short transfer or I/O error. Stay in recovery until readback passes.
+5. In the RAM directory, set `target` to the verified partition, `image`
+   to the staged replacement and `expected` to its saved SHA-256. Run the
+   checks in the same shell. Use a fresh directory without an existing
+   `readback.img`. Any failure means stay in recovery.
+
+   ```sh
+   set -eu
+   test -b "$target"
+   test -f "$image"
+   test "$(blockdev --getsize64 "$target")" = 16777216
+   test "$(stat -c %s "$image")" = 16777216
+   dd if="$target" of=readback.img bs=1M count=16 iflag=direct,fullblock status=none
+   cmp "$image" readback.img
+   printf '%s  %s\n' "$expected" "$image" "$expected" readback.img "$expected" "$target" | sha256sum -c -
+   ```
+
+6. Require all three hashes to match the saved replacement digest. Recheck
+   the kernel and SD resource, inspect `dmesg` for storage errors, then sync
+   and shut down. On this read-only SD system, logind can time out. Use
+   `systemctl --no-block --job-mode=replace-irreversibly start poweroff.target`
+   and wait for shutdown. Disconnect power before removing the card.
+7. Boot without the card. Verify SSH, `storagemedia=emmc`, kernel and resource
+   hashes, SPI1 status and input names under `/sys/class/input/event*/device/name`.
+   The factory image disables SPI1 and lacks the header button. To return to
+   the working configuration, repeat from step 2 with the two roles reversed.
+   Test the [display and touch](ubuntu-spi.md) and [button](ubuntu-gpio-button.md)
+   physically. Unexpected initial bytes or a damaged boot chain require
+   separate diagnosis. The [installer test](https://github.com/pOmelchenko/nanopi_zero2/issues/4)
+   has its own acceptance criteria.
+
+If the board also fails to boot from independent media, capture UART output
+before considering loader mode or eFlasher. Both require a separate recovery
+plan with the appropriate backups and authorization.

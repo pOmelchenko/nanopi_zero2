@@ -3,6 +3,11 @@
 Основной рабочий маршрут — [заводская FriendlyElec Ubuntu с SPI1](../guides/ubuntu-spi.md).
 Результаты и конфигурации находятся в [справочнике проверок](../reference/validation/README.md).
 
+The [microSD recovery test](../reference/validation/README.md#resource-recovery-from-microsd)
+for [#5](https://github.com/pOmelchenko/nanopi_zero2/issues/5) covers the eMMC
+`resource` partition on the tested Ubuntu system. The clean installer run
+remains separate.
+
 ## Сборочные варианты
 
 - [Полный eFlasher-образ Ubuntu](ubuntu-image.md): сборка полного комплекта и его аппаратная установка не выполнены.
@@ -14,7 +19,6 @@
 | --- | --- |
 | XPT2046 на Ubuntu | Повторная девятиточечная калибровка, края, давление и отпускание; длительная работа одновременно с выводом ILI9341 |
 | Установщик с `--touch` | Полный прогон на чистом образе, повторный запуск, дисплей и тач после перезагрузки |
-| Восстановление | Отдельный прогон возврата бэкапа через recovery/microSD с сохранением версии и хеша |
 | Armbian | Повторное сквозное развёртывание на точно указанном rolling-образе, квалификация CS1/IRQ/ads7846 и собственного overlay для тача |
 | Armbian Ubuntu | Проверка libgpiod v2 в venv и полного маршрута дисплея на указанной версии |
 | Права и автозапуск | Проверенные ограниченные udev-правила либо отдельный systemd service, без общего passwordless sudo |
