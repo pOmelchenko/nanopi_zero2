@@ -1,0 +1,40 @@
+[Unit]
+Description=NanoPi Zero2 ILI9341 boot check
+After=systemd-udev-trigger.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=notify
+User=np-display
+DynamicUser=yes
+RuntimeDirectory=nanopi-display
+RuntimeDirectoryMode=0700
+# Open root-only devices, then drop to the allocated UID before display initialization.
+ExecStart=!/usr/bin/python3 -IBu /usr/local/lib/nanopi-display/display_service.py
+TimeoutStartSec=20
+Restart=on-failure
+RestartSec=2
+DevicePolicy=closed
+DeviceAllow=/dev/gpiochip4 rw
+DeviceAllow=/dev/spidev0.0 rw
+CapabilityBoundingSet=CAP_SETGID CAP_SETUID
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectKernelLogs=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

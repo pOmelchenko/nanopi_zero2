@@ -31,18 +31,6 @@ cold boot without the card. Full restoration of Ubuntu remains untested.
 | XPT2046 on FriendlyElec Ubuntu | [Nine-point and five-minute results](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165) include split contacts and two out-of-range Y samples. Account for these before using gestures. |
 | Armbian | Measure interrupt load during extended use. Repeat calibration and sustained tests on the selected Armbian system before transferring Ubuntu accuracy or timing claims. |
 | Armbian Ubuntu | Проверка libgpiod v2 в venv и полного маршрута дисплея на указанной версии |
-| Права и автозапуск | Проверенные ограниченные udev-правила либо отдельный systemd service, без общего passwordless sudo |
-
-## Доступ и автоматический запуск
-
-Пользователь `pi` входит в группу `sudo`, но на обследованной системе
-`sudo -n` не работает: требуется интерактивный пароль. Для ручного теста это
-нормально.
-
-Для production лучше запускать приложение как root через отдельный systemd
-service либо создать ограниченные udev rules и группы для `gpiochip` и
-`spidev`. Не выдавать пользователю общий passwordless sudo только ради
-дисплея.
 
 ## Как оформлять результат
 
@@ -60,7 +48,7 @@ commit исходников, команды, входные и выходные 
 - Ubuntu display and input · [#3](https://github.com/pOmelchenko/nanopi_zero2/issues/3) · [#4](https://github.com/pOmelchenko/nanopi_zero2/issues/4) · [#5](https://github.com/pOmelchenko/nanopi_zero2/issues/5) · [#13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
 - Header button · [Ubuntu #2](https://github.com/pOmelchenko/nanopi_zero2/issues/2) · [Armbian microSD #17](https://github.com/pOmelchenko/nanopi_zero2/issues/17) · [Armbian results](../reference/validation/README.md#fpc14-on-armbian-microsd)
 - Alternative images · [#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6) · [#7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [#8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) · [#9](https://github.com/pOmelchenko/nanopi_zero2/issues/9)
-- Unattended startup · [#10](https://github.com/pOmelchenko/nanopi_zero2/issues/10)
+- Unattended startup · [#10](https://github.com/pOmelchenko/nanopi_zero2/issues/10) · [Armbian service](../guides/armbian-display-service.md) · [eMMC results and limits](../reference/validation/README.md#unattended-display-on-armbian)
 
 Check the linked issues for scope, prerequisites and current decisions.
 Only the documented test configuration carries a hardware result.
