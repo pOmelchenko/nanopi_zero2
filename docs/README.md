@@ -11,6 +11,7 @@
 | Подготовить DTB и resource.img вручную на плате | [Нативная сборка](guides/resource-image.md) | Сборка, запись/readback и загрузка проверены для указанного заводского образа |
 | Check SPI1 and the button on Armbian microSD | [Armbian SPI](guides/armbian-spi.md) · [Button demo](guides/armbian-spi.md#add-the-fpc14-button) | Display, touch and the manual button counter on Debian 13 Minimal `26.11.0-trunk.137` |
 | Move that system to eMMC | [Armbian eMMC guide](guides/armbian-emmc.md) | [Loader readback and independent boot](reference/validation/README.md#armbian-on-emmc) with the card removed |
+| Start the display without a login | [Armbian display service](guides/armbian-display-service.md) | [Boot, read-only input check and rollback](reference/validation/README.md#unattended-display-on-armbian) on the same eMMC installation |
 | Diagnose GPIO, SPI, display or boot failures | [Troubleshooting and recovery](guides/troubleshooting.md) | [Factory and working resource recovery](reference/validation/README.md#resource-recovery-from-microsd) verified through microSD on Ubuntu 24.04.3 |
 
 ## Справочник

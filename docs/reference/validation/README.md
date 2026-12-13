@@ -509,6 +509,73 @@ touch. In a separate 12 s window on eMMC, both inputs were released at
 both ends, with no input events, interrupt increments or SPI transfers.
 This check does not measure storage throughput or qualify a recorder.
 
+## Unattended display on Armbian
+
+On 2026-12-13 [#10](https://github.com/pOmelchenko/nanopi_zero2/issues/10)
+used the [eMMC installation](#armbian-on-emmc) without a card. The same
+NanoPi Zero2, 2.8-inch V1.1 ILI9341/XPT2046 panel, SS-5GLC switch and
+[harness](../hardware.md) ran Armbian Community Debian 13 Minimal
+`26.11.0-trunk.137`, kernel `6.18.64-current-rockchip64`, systemd
+`257.13-1~deb13u1`, python3-libgpiod `2.2.1-2+deb13u1` and python3-spidev
+`3.6-1+b6`. The board PCB revision was not recorded. Both overlays
+remained active. SSH used Wi-Fi.
+
+The [tested files and SHA-256 manifest](https://github.com/pOmelchenko/nanopi_zero2/tree/983e6a8224ddc9a411be20df91a927740f52ad11/tools)
+identify the exact service, renderer and input probe. See the
+[commands and privilege model](../../guides/armbian-display-service.md).
+
+### Boot and access checks
+
+- The initial read-only GPIO allowance failed at libgpiod chip open.
+  The tested unit allows `rw` on `/dev/gpiochip4` and `/dev/spidev0.0`.
+  Both stayed `root:root 0600`. The setup path checked the controller
+  identities and requested only offsets 22 and 0.
+- `systemd-analyze verify` passed. A manual start preceded the reboot.
+  We replaced the table with `BOOT TEST`, enabled the unit and rebooted.
+  The boot ID changed. The service started at 19.562 s, before the SSH
+  daemon at 20.254 s. It reached ready at 24.552 s with zero retries.
+  The operator confirmed the full table, seven color bars, orange
+  diagonals and aligned gray grid without an interactive start.
+- Before and after reboot, the rendering process had a dynamic nonzero
+  UID and GID, no supplementary groups, zero inherited, permitted,
+  effective and ambient capabilities and `NoNewPrivs=1`. Its only hardware
+  handles were SPI CS0 and one GPIO line request. Offset 4 stayed with
+  `pendown`. Direct read-only and read/write opens of both display nodes
+  and both input nodes failed with `EACCES` for `nobody` and for the
+  display UID with cleared groups, 16 denials per boot.
+
+### Optional input observer
+
+The display held a static frame. A separate transient reader ran as a
+different dynamic UID with an empty capability bounding set. It received
+only the read-only descriptors for `NanoPi Zero2 header button` and
+`ADS7846 Touchscreen`. Both nodes stayed `root:input 0660`. The observer
+reported the following `KEY_PROG1` and `BTN_TOUCH` down/up pairs.
+
+| Trial | Button | Touch | Observations |
+| --- | ---: | ---: | --- |
+| Separate press and tap | 1 | 2 | The operator reported one physical tap. The two reported contacts were about 6 ms apart in the journal. |
+| First hold attempt | 1 | 1 | The operator reported stylus lift. The button released before touch began. |
+| Repeated hold | 1 | 1 | The entire 1.462 s button press fell inside a 5.403 s touch. The operator confirmed one continuous hold. |
+
+Durations use monotonic journal timestamps. Each run ended with ten
+seconds without another monitored key transition. No SPI errors or
+timeouts were reported. Pair counts describe the evdev stream. A raw
+pair is insufficient to identify a unique user action. This run covers
+input access with the table visible. It does not measure continuous
+redraw performance or qualify application controls.
+
+### Removal and independent reboot
+
+After disabling and stopping the unit, offsets 0 and 22 had no consumer
+but retained output direction. We removed the verified unit and three
+Python files, reloaded systemd and rebooted. Both offsets returned to
+input. Both units were absent, the runtime directory was gone and the
+manual demo stayed inactive. Device owners and modes matched the baseline.
+Checksums of the boot environment, account and group files, sudoers,
+local udev rules and manual demo files matched their pre-test values.
+All eight direct opens as `nobody` still failed. There were no failed units.
+
 ## Earlier Armbian display check
 
 The earlier undated Armbian 26.8 rolling run used Debian 13 Trixie,

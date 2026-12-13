@@ -14,6 +14,7 @@
 | Подготовить resource.img вручную на NanoPi | [Нативная сборка DTB](docs/guides/resource-image.md) |
 | Check display, touch and the FPC14 counter on Armbian microSD | [Armbian SPI](docs/guides/armbian-spi.md) · [Button demo](docs/guides/armbian-spi.md#add-the-fpc14-button) |
 | Migrate Armbian to internal storage | [Backup and installation](docs/guides/armbian-emmc.md) · [Check a cardless boot](docs/guides/armbian-emmc.md#check-the-cardless-boot) |
+| Draw a test pattern at boot on Armbian eMMC | [Restricted display service, optional input check and removal](docs/guides/armbian-display-service.md) |
 | Найти причину сбоя или восстановить загрузку | [Диагностика и восстановление](docs/guides/troubleshooting.md) |
 | Сверить ОС, ядро, диапазоны тача и результаты | [Проверенные конфигурации](docs/reference/validation/README.md) |
 

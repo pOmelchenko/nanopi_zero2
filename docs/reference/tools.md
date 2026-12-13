@@ -74,6 +74,16 @@ Linux input-устройство `ADS7846 Touchscreen`, автоматическ
 и параметры SPI/GPIO. Запуск — в [руководстве Ubuntu](../guides/ubuntu-spi.md#проверить-тачскрин),
 границы калибровки — в [справочнике тача](display-and-touch.md).
 
+## Restricted boot check on Armbian
+
+The [systemd unit](../../tools/target/nanopi-display.service) and
+[launcher](../../tools/target/display_service.py) use the existing
+`test_ili9341.py` display driver at 500 kHz. Setup opens the two device
+nodes as root and drops privileges before drawing. The
+[optional observer](../../tools/target/check_display_inputs.py) uses a
+separate temporary identity to read the named button and touch devices.
+See the [installation and rollback procedure](../guides/armbian-display-service.md).
+
 ## Device Tree
 
 - [Armbian FPC14 button](../../tools/target/overlays/rk3528-fpc14-button.dts)
@@ -87,7 +97,7 @@ Linux input-устройство `ADS7846 Touchscreen`, автоматическ
 ## Контроль целостности
 
 [`tools/SHA256SUMS`](../../tools/SHA256SUMS) covers the target scripts,
-Device Tree sources and patches. Run the check from the repository root.
+systemd unit, Device Tree sources and patches. Run the check from the repository root.
 
 ```bash
 # Linux:
