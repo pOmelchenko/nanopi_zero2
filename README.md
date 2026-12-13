@@ -17,6 +17,7 @@
 | Проверить дисплей, тачскрин и кнопку в Armbian с microSD | [SPI в Armbian](docs/guides/armbian-spi.md) · [Счётчик](docs/guides/armbian-spi.md#add-the-fpc14-button) |
 | Перенести Armbian на eMMC | [Резервная копия и установка](docs/guides/armbian-emmc.md) · [Загрузка без карты](docs/guides/armbian-emmc.md#check-the-cardless-boot) |
 | Вывести тестовую таблицу при загрузке Armbian с eMMC | [Служба дисплея, проверка ввода и удаление](docs/guides/armbian-display-service.md) |
+| Включить датчик температуры RK3528 | [Наложение TSADC в Armbian и откат](docs/guides/armbian-temperature.md) · [Проверка на eMMC](docs/reference/validation/README.md#armbian-soc-temperature) |
 | Найти причину сбоя или восстановить загрузку | [Диагностика и восстановление](docs/guides/troubleshooting.md) |
 | Сверить ОС, ядро, диапазоны координат и результаты | [Журнал испытаний](docs/reference/validation/README.md) |
 

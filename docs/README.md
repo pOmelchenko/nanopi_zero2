@@ -15,6 +15,7 @@
 | Проверить SPI1 и кнопку в Armbian с microSD | [SPI в Armbian](guides/armbian-spi.md) · [Счётчик](guides/armbian-spi.md#add-the-fpc14-button) | Дисплей, тачскрин и ручной запуск счётчика на Debian 13 Minimal `26.11.0-trunk.137` |
 | Перенести эту систему на eMMC | [Установка Armbian](guides/armbian-emmc.md) | [Проверка загрузчика после записи и запуск без карты](reference/validation/README.md#armbian-on-emmc) |
 | Запустить дисплей без входа пользователя | [Служба дисплея в Armbian](guides/armbian-display-service.md) | [Загрузка, чтение событий ввода и удаление службы](reference/validation/README.md#unattended-display-on-armbian) на той же системе на eMMC |
+| Читать температуру RK3528 | [Датчик в Armbian](guides/armbian-temperature.md) | [Загрузка с eMMC и измерения под нагрузкой](reference/validation/README.md#armbian-soc-temperature) |
 | Найти причину сбоя GPIO, SPI, дисплея или загрузки | [Диагностика и восстановление](guides/troubleshooting.md) | [Восстановление заводского и рабочего раздела `resource`](reference/validation/README.md#resource-recovery-from-microsd) с microSD в Ubuntu 24.04.3 |
 
 ## Справочник
