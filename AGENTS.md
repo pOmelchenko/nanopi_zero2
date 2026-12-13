@@ -1,24 +1,29 @@
-# NanoPi Zero2 board package
+<a name="nanopi-zero2-board-package"></a>
 
-Keep OS images, board tools and GPIO/SPI setup here. Use
-[development](docs/development/README.md) for incomplete routes. Record
-image, kernel, wiring and recovery evidence in the
-[validation log](docs/reference/validation/README.md). Check input devices
-by name after configuration changes. Keep application actions with consumers.
+# Пакет платы NanoPi Zero2
 
-## Tracking component work
+В этом репозитории ведите работу над образами ОС, инструментами платы
+и настройкой GPIO и SPI. Незавершённые процедуры описывайте в [разделе разработки](docs/development/README.md).
+В [журнале испытаний](docs/reference/validation/README.md) фиксируйте образ, ядро, проводку и результаты восстановления.
+После изменения конфигурации проверяйте устройства ввода по имени.
+Действия приложений остаются в проектах, использующих пакет.
 
-- Check the current default branch, open and closed issues, PRs and hardware
-  evidence before planning work. Reuse an existing outcome. For authorized
-  changes, track each independent result in this repository with context,
-  acceptance, prerequisites, a verification method and a source link. Link
-  the issue from the relevant record. Keep questions and local work read-only.
-- Use native sub-issues for independent parts and blocking links for required
-  inputs. Check for cycles. Keep implementation and test evidence here.
-  Applications that use this package manage their own integration and releases.
-- Target `main`. Use `Refs #N` for intermediate PRs. Use `Closes #N` only when
-  merging satisfies every criterion. After merge, check the linked issue.
-  If physical tests remain, keep it open and record the next procedure.
-  Distinguish offline checks from measurements on the named fixture. Link
-  the exact revision and results before closing. Keep private configurations,
-  raw logs and device identifiers out of public records.
+<a name="tracking-component-work"></a>
+
+## Учёт работы над пакетом
+
+- Перед планированием проверьте основную ветку, открытые и закрытые задачи,
+  запросы на слияние (PR) и результаты испытаний. Используйте существующую задачу
+  с тем же результатом. Для согласованных изменений ведите каждый самостоятельный
+  результат в этом репозитории. Укажите контекст, критерии приёмки, условия,
+  способ проверки и ссылку на источник. Добавьте обратную ссылку из документации.
+  При ответах на вопросы и локальной работе не изменяйте GitHub.
+- Для независимых частей используйте подзадачи GitHub, для обязательных условий —
+  связи блокировки. Проверяйте отсутствие циклов. Реализацию и результаты
+  испытаний храните здесь. Проекты, использующие пакет, сами ведут интеграцию и выпуски.
+- Направляйте PR в `main`. Для промежуточных изменений используйте `Refs #N`.
+  Пишите `Closes #N`, только если слияние выполнит все критерии. После слияния
+  проверьте связанную задачу. Если остались проверки на плате, оставьте её открытой
+  и запишите следующую процедуру. Различайте автономные проверки и измерения
+  на указанном стенде. До закрытия добавьте ссылки на точную ревизию и результаты.
+  Не публикуйте частные конфигурации, исходные журналы и идентификаторы устройств.

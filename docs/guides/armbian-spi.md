@@ -1,27 +1,28 @@
-# Armbian on microSD with ILI9341 and XPT2046
+<a name="armbian-on-microsd-with-ili9341-and-xpt2046"></a>
 
-Use the [pinned Debian 13 Minimal image and checksums](../reference/validation/README.md#armbian-on-microsd)
-for [#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6).
-This procedure covers NanoPi Zero2, Armbian Community `26.11.0-trunk.137`
-and `6.18.64-current-rockchip64`. A rolling download can change. Recheck
-the DTB, bindings and physical results after updates. The previous
-26.8 display result has a different kernel and overlay prefix.
+# Дисплей ILI9341 и тачскрин XPT2046 в Armbian с microSD
 
-Keep a working recovery path. Write the verified [Armbian image](https://github.com/armbian/community/releases/download/26.11.0-trunk.137/Armbian_community_26.11.0-trunk.137_Nanopi-zero2_trixie_current_6.18.64_minimal.img.xz)
-to a spare microSD, finish first boot over Ethernet and confirm that
-both `/` and `/boot` come from that card. The [FriendlyElec Ubuntu procedure](ubuntu-spi.md)
-uses a different boot layout. Leave its `resource` partition alone.
-After testing the card, follow the separate [eMMC procedure](armbian-emmc.md)
-only if you intend to replace the entire installed system.
+Используйте [проверенный образ Debian 13 Minimal и контрольные суммы](../reference/validation/README.md#armbian-on-microsd) из [№6](https://github.com/pOmelchenko/nanopi_zero2/issues/6).
+Инструкция относится к NanoPi Zero2, Armbian Community `26.11.0-trunk.137`
+и ядру `6.18.64-current-rockchip64`. Образ непрерывной сборки меняется.
+После обновления заново проверьте DTB, привязку драйверов и работу на плате.
+В ранней проверке дисплея на 26.8 отличались ядро и префикс наложений.
 
-Power down before wiring. Follow the [shared harness](../reference/display-and-touch.md).
-Leave display SDO open. Connect T_DO to FPC20 and T_IRQ to FPC4.
-RESET goes to FPC23, DC to FPC25. **Keep FPC24 and GPIO4 lines 19, 20
-and 21 free. Requesting those lines can halt the board.**
+Подготовьте способ восстановления. Запишите проверенный [образ Armbian](https://github.com/armbian/community/releases/download/26.11.0-trunk.137/Armbian_community_26.11.0-trunk.137_Nanopi-zero2_trixie_current_6.18.64_minimal.img.xz)
+на запасную microSD, завершите первый запуск по Ethernet и убедитесь, что
+`/` и `/boot` находятся на этой карте. В [FriendlyElec Ubuntu](ubuntu-spi.md) другая схема
+загрузки. Оставьте её раздел `resource` без изменений. После проверки карты
+переходите к [переносу на eMMC](armbian-emmc.md), только если готовы заменить всю установленную систему.
 
-## Prepare the board
+Отключите питание и следуйте [схеме подключения](../reference/display-and-touch.md). Оставьте SDO дисплея свободным.
+Подключите T_DO к FPC20, T_IRQ к FPC4, RESET к FPC23, DC к FPC25.
+**Не занимайте FPC24 и линии 19, 20 и 21 GPIO4. Их запрос может остановить плату.**
 
-As root on the board, inspect the running system before selecting any pins.
+<a name="prepare-the-board"></a>
+
+## Подготовка платы
+
+Перед выбором выводов проверьте запущенную систему от root на плате.
 
 ```bash
 uname -r
@@ -33,9 +34,9 @@ grep -E '^(overlay_prefix|fdtfile|user_overlays)=' /boot/armbianEnv.txt
 sha256sum /boot/dtb/rockchip/rk3528-nanopi-zero2.dtb
 ```
 
-On this build `overlay_prefix=rockchip-rk3528` and
-`fdtfile=rockchip/rk3528-nanopi-zero2.dtb`. Keep both settings. The
-card was `mmcblk1` under Armbian. Always identify it again after changing OS.
+Эта сборка использует `overlay_prefix=rockchip-rk3528` и
+`fdtfile=rockchip/rk3528-nanopi-zero2.dtb`. Сохраните оба параметра.
+В Armbian карта определялась как `mmcblk1`. После смены ОС определяйте её заново.
 
 ```bash
 apt-get update
@@ -46,13 +47,13 @@ readlink -f /sys/bus/gpio/devices/gpiochip4
 gpioinfo -c gpiochip4 0 4 22
 ```
 
-Verify that `gpiochip4` is bank `gpio4` at `ffb20000.gpio`, and that
-offsets 0 and 22 are free. The display script needs the libgpiod v2 API.
-For an Armbian Ubuntu 24.04 userspace with libgpiod 1.x, the alternative
-is a virtual environment with `gpiod==2.2.1`. That variant remains untested.
+Убедитесь, что `gpiochip4` соответствует банку `gpio4` по адресу `ffb20000.gpio`
+и линии 0 и 22 свободны. Скрипту дисплея нужен API libgpiod v2. Для Armbian
+на базе Ubuntu 24.04 с libgpiod 1.x можно подготовить виртуальное окружение
+с `gpiod==2.2.1`. На плате этот вариант пока не проверяли.
 
 <details>
-<summary>Optional Python setup for Ubuntu 24.04</summary>
+<summary>Дополнительная настройка Python для Ubuntu 24.04</summary>
 
 ```bash
 apt-get install -y python3-dev python3-pip python3-venv
@@ -61,12 +62,12 @@ python3 -m venv --system-site-packages /opt/ili9341
 /opt/ili9341/bin/python -c 'from gpiod.line import Direction, Value'
 ```
 
-Use `/opt/ili9341/bin/python` for the display and touch tests in that environment.
+В этом окружении запускайте тесты дисплея и тачскрина через `/opt/ili9341/bin/python`.
 
 </details>
 
-From the workstation, set `BOARD` to the board's SSH host. Run from the
-NanoPi repository root.
+На рабочей станции укажите адрес платы для SSH в `BOARD`. Выполните команды
+из корня репозитория NanoPi.
 
 ```bash
 ssh root@"$BOARD" 'mkdir -p /root/qualification6'
@@ -75,10 +76,13 @@ scp tools/target/overlays/rk3528-spidev*.dts \
   root@"$BOARD":/root/qualification6/
 ```
 
-## Check the display alone
+<a name="check-the-display-alone"></a>
 
-On the board compile both alternatives and test each against the original
-DTB. Install only the display overlay first. Keep the two Python files together.
+## Проверка дисплея без тачскрина
+
+Соберите на плате оба варианта наложения на дерево устройств и проверьте каждый
+на исходном DTB. Сначала установите только вариант для дисплея.
+Держите оба файла Python вместе.
 
 ```bash
 cd /root/qualification6
@@ -93,14 +97,15 @@ install -m 0644 rk3528-spidev.dtbo /boot/overlay-user/
 cp -an /boot/armbianEnv.txt /boot/armbianEnv.txt.before-spi
 ```
 
-Edit `/boot/armbianEnv.txt`. On a fresh image add a single line.
+В `/boot/armbianEnv.txt` нового образа добавьте одну строку.
 
 ```ini
 user_overlays=rk3528-spidev
 ```
 
-If the key already exists, preserve unrelated names on that line. Choose
-**one** of the two SPI overlays. Both own CS0. Reboot, then run as root.
+Если ключ уже есть, сохраните посторонние имена в этой строке. Выберите
+**одно** из двух наложений SPI, поскольку оба занимают CS0.
+Перезагрузите плату и выполните команды от root.
 
 ```bash
 cd /root/qualification6
@@ -110,18 +115,20 @@ spi-config -d /dev/spidev0.0 -q
 python3 test_ili9341.py --bus 0 --device 0 --speed 500000 --hold
 ```
 
-Hardware SPI1 appeared as Linux `spi0`. Expect only `spi0.0` with
-`spidev`. The overlay's 10 MHz ceiling is independent of the requested
-500 kHz test speed. Use the TX-only path and leave `--read-id` off.
-Inspect all seven color bars, `ILI9341 OK`, orange diagonals and the
-aligned gray checkerboard. Stop with Ctrl+C. For an optional UTF-8 test
-use `python3 test_ili9341.py --bus 0 --speed 500000 --text 'Привет!'`
-with the DejaVu font installed.
+Аппаратная шина SPI1 в Linux получила имя `spi0`. Должно быть только
+устройство `spi0.0` с драйвером `spidev`. Верхний предел 10 МГц в наложении
+не задаёт частоту проверки 500 кГц. Используйте только передачу без `--read-id`.
+Проверьте семь цветных полос, надпись `ILI9341 OK`, оранжевые диагонали
+и ровную серую шахматную сетку. Остановите тест сочетанием Ctrl+C.
+Для проверки UTF-8 со шрифтом DejaVu можно выполнить
+`python3 test_ili9341.py --bus 0 --speed 500000 --text 'Привет!'`.
 
-## Enable touch
+<a name="enable-touch"></a>
 
-Only continue after the complete pattern is visible. Save the working
-**post-first-boot** configuration on the same card.
+## Включение тачскрина
+
+Продолжайте, только если видна вся таблица. Сохраните рабочую конфигурацию
+**после первого запуска** на той же карте.
 
 ```bash
 cd /root/qualification6
@@ -130,10 +137,10 @@ cmp /boot/armbianEnv.txt /boot/armbianEnv.txt.display-only
 install -m 0644 rk3528-spidev-touch.dtbo /boot/overlay-user/
 ```
 
-If the comparison fails, preserve the current working file separately.
-Replace the exact `rk3528-spidev` token in `user_overlays` with
-`rk3528-spidev-touch`. On the fixture the resulting line was
-`user_overlays=rk3528-spidev-touch`. Reboot, then check both drivers.
+Если сравнение выявило отличия, отдельно сохраните текущий рабочий файл.
+В `user_overlays` замените целое имя `rk3528-spidev` на `rk3528-spidev-touch`.
+На стенде получилась строка `user_overlays=rk3528-spidev-touch`.
+Перезагрузите плату и проверьте оба драйвера.
 
 ```bash
 for d in /sys/bus/spi/devices/spi0.*; do
@@ -148,29 +155,30 @@ python3 test_xpt2046.py --bus 0 --device 0 --speed 500000 \
   --timeout 420 --output guided.json
 ```
 
-Expect `spidev` on CS0, `ads7846` on CS1 and an active-low `pendown`
-consumer on GPIO4_A4. Only CS0 exposes a spidev node. The touch script
-locates the evdev device by name. Its default display bus is 1, so pass
-`--bus 0` explicitly here.
+Ожидаются `spidev` на CS0, `ads7846` на CS1 и потребитель `pendown` с активным
+низким уровнем на GPIO4_A4. Только для CS0 появляется узел spidev. Скрипт
+тачскрина находит устройство evdev по имени. По умолчанию он использует шину
+дисплея 1, поэтому здесь явно передайте `--bus 0`.
 
-Touch and release each yellow target once with a stylus. Allow several
-seconds for the green acknowledgement and next target. Check for
-`EVDEV TOUCH OK`, five samples in `guided.json` and an increasing
-`ads7846` count. The fitted errors describe these samples only.
+Коснитесь стилусом каждой жёлтой мишени один раз и поднимите его. Дайте
+несколько секунд на зелёное подтверждение и появление следующей мишени.
+Проверьте надпись `EVDEV TOUCH OK`, пять отсчётов в `guided.json` и рост
+счётчика `ads7846`. Ошибки подгонки относятся только к этим точкам.
 
-## Repeat with display traffic
+<a name="repeat-with-display-traffic"></a>
 
-Reboot again with the same combined overlay. Recheck the drivers and
-identify the input by name each time. The IRQ number changed between
-boots on this board. Use the event stream to count contacts. The IRQ
-counter can advance many times per contact.
+## Повторная проверка при обновлении дисплея
 
-The following shorter visual check uses the same 160 × 32 update area
-as the [measured run](../reference/validation/README.md#armbian-on-microsd).
-Wait for the moving marker, hold the center cross with a stylus for a
-few seconds, then release it. Expect continued motion and a green target.
-Compare the IRQ count before and after the contact and during ten quiet
-seconds. Check both SPI error counters.
+Перезагрузите плату с тем же совместным наложением. Каждый раз заново
+проверяйте драйверы и ищите устройство ввода по имени. На этой плате номер IRQ
+менялся между загрузками. Считайте касания по событиям ввода. За одно касание
+счётчик IRQ может увеличиться много раз.
+
+В короткой визуальной проверке ниже обновляется та же область 160 × 32, что
+и в [испытании с измерениями](../reference/validation/README.md#armbian-on-microsd). Дождитесь движения метки, удерживайте стилус
+на центральном кресте несколько секунд и поднимите его. Движение должно
+продолжаться, мишень должна стать зелёной. Сравните число IRQ до и после
+касания и за десять секунд покоя. Проверьте оба счётчика ошибок SPI.
 
 ```bash
 cd /root/qualification6
@@ -210,17 +218,18 @@ grep ads7846 /proc/interrupts
 grep . /sys/bus/spi/devices/spi0.*/statistics/{errors,timedout}
 ```
 
-## Add the FPC14 button
+<a name="add-the-fpc14-button"></a>
 
-Use the [normally open switch wiring](ubuntu-gpio-button.md#connect-the-switch)
-between FPC14 (GPIO1_B4) and FPC16 (ground). Disconnect power before
-changing wires. The [button overlay](../../tools/target/overlays/rk3528-fpc14-button.dts)
-adds a pulled-up, active-low input with 20 ms debounce. It leaves the
-SPI nodes untouched. The [hardware test for #17](../reference/validation/README.md#fpc14-on-armbian-microsd)
-used the display and touch overlay from the previous section.
+## Подключение кнопки FPC14
 
-From the NanoPi repository on the workstation, copy the following files
-to the board selected in [Prepare the board](#prepare-the-board).
+Подключите [нормально разомкнутый выключатель](ubuntu-gpio-button.md#connect-the-switch) между FPC14 (GPIO1_B4)
+и FPC16 (земля). Перед изменением проводки отключите питание. [Наложение кнопки](../../tools/target/overlays/rk3528-fpc14-button.dts)
+добавляет вход с подтяжкой вверх, активным низким уровнем и подавлением
+дребезга 20 мс. Узлы SPI сохраняются. В [испытании №17](../reference/validation/README.md#fpc14-on-armbian-microsd) использовали наложение
+для дисплея и тачскрина из предыдущего раздела.
+
+Из репозитория NanoPi на рабочей станции скопируйте файлы на плату,
+выбранную [при подготовке](#prepare-the-board).
 
 ```bash
 ssh root@"$BOARD" 'mkdir -p /root/nanopi-button-demo'
@@ -229,9 +238,9 @@ scp tools/target/overlays/rk3528-fpc14-button.dts \
   tools/target/test_ili9341.py root@"$BOARD":/root/nanopi-button-demo/
 ```
 
-As root on the board, check that both `/` and `/boot` come from the
-intended card, GPIO bank 1 line 12 is free and the combined tree builds.
-Stop if a command fails. Preserve the boot file for rollback.
+На плате от root проверьте, что `/` и `/boot` расположены на нужной карте,
+линия 12 банка GPIO 1 свободна и совместное дерево собирается. При ошибке
+остановитесь. Сохраните загрузочный файл для отката.
 
 ```bash
 cd /root/nanopi-button-demo
@@ -247,17 +256,18 @@ cmp /boot/armbianEnv.txt /boot/armbianEnv.txt.before-fpc14
 install -m 0644 rk3528-fpc14-button.dtbo /boot/overlay-user/
 ```
 
-Expect key code 148. Append `rk3528-fpc14-button` once to the existing
-`user_overlays` line in `/boot/armbianEnv.txt`. Preserve the other entries.
-Use this setting on the tested configuration.
+Ожидается код клавиши 148. В `/boot/armbianEnv.txt` добавьте `rk3528-fpc14-button`
+один раз в существующую строку `user_overlays`. Сохраните остальные записи.
+На стенде использовалась следующая настройка.
 
 ```ini
 user_overlays=rk3528-spidev-touch rk3528-fpc14-button
 ```
 
-Reboot. Look for both `NanoPi Zero2 header button` and `ADS7846 Touchscreen`
-by name. Event numbers may change. Leave GPIO1_B4 under driver control.
-Stop any other display client before starting the counter.
+Перезагрузите плату. Найдите по имени `NanoPi Zero2 header button`
+и `ADS7846 Touchscreen`. Номера событий могут измениться. Оставьте GPIO1_B4
+под управлением драйвера. Перед запуском счётчика остановите другие программы
+вывода на дисплей.
 
 ```bash
 cd /root/nanopi-button-demo
@@ -268,29 +278,31 @@ systemd-run --collect --unit=nanopi-button-demo --working-directory="$PWD" \
 journalctl -b -u nanopi-button-demo -o cat -f
 ```
 
-Wait for the mint zero. Press and release five times, allowing each
-update to finish. Expect a mint 5. Hold the stylus on the screen,
-press the button for at least three seconds, release the button and
-lift the stylus. Expect a coral 6, one `KEY_PROG1` down/up pair per
-press and no further counts in ten idle seconds.
+Дождитесь мятного нуля. Пять раз нажмите и отпустите кнопку, каждый раз дожидаясь
+обновления экрана. Должна появиться мятная цифра 5. Удерживая стилус на экране,
+нажмите кнопку минимум на три секунды, отпустите её и поднимите стилус.
+Проверьте коралловую цифру 6, одну пару событий `KEY_PROG1` на каждое нажатие
+и отсутствие новых срабатываний за десять секунд покоя.
 
-The transient service survives SSH disconnects and stops at reboot.
-Start it manually after boot with the same `systemd-run` command.
-Ctrl+C exits the journal viewer. Use `systemctl stop nanopi-button-demo`
-to free the display.
+Временная служба переживает разрыв SSH и завершает работу при перезагрузке.
+После загрузки запускайте её вручную той же командой `systemd-run`.
+Ctrl+C закрывает просмотр журнала. Чтобы освободить дисплей, выполните
+`systemctl stop nanopi-button-demo`.
 
-To roll back the button, remove only `rk3528-fpc14-button` from the
-overlay list and reboot. Compare the edited file with the saved copy.
-Keep the SPI overlay and any subsequent unrelated boot changes.
+Для отключения кнопки удалите из списка наложений только `rk3528-fpc14-button`
+и перезагрузите плату. Сравните файл с сохранённой копией. Сохраните наложение
+SPI и последующие изменения других параметров загрузки.
 
-## Roll back
+<a name="roll-back"></a>
 
-To return to display only, replace the exact `rk3528-spidev-touch`
-token with `rk3528-spidev`. Compare with the saved display configuration
-and account for any later changes. To disable SPI, remove only the
-selected SPI token and drop the key if empty. Keep the current root
-device, DTB and unrelated boot options. Reboot and check the SPI devices
-again. If the card cannot boot, edit the card's boot filesystem from
-another Linux system. For a board with a known working eMMC system, power down, remove
-the card and power on to return to that system. See
-[hardware diagnostics](troubleshooting.md) for wiring and UART checks.
+## Возврат к предыдущей конфигурации
+
+Чтобы оставить только дисплей, замените целое имя `rk3528-spidev-touch`
+на `rk3528-spidev`. Сравните результат с сохранённой конфигурацией дисплея
+с учётом последующих изменений. Для отключения SPI удалите только выбранное
+наложение SPI. Пустой ключ удалите. Сохраните текущее корневое устройство,
+DTB и остальные параметры загрузки. Перезагрузитесь и проверьте устройства SPI.
+Если карта не загружается, отредактируйте её загрузочную файловую систему
+в другой системе Linux. При наличии рабочей системы на eMMC отключите питание,
+извлеките карту и включите плату. Проверки проводки и UART описаны
+в [руководстве по диагностике](troubleshooting.md).

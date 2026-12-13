@@ -1,42 +1,42 @@
 # NanoPi Zero2
 
-Практическая документация для NanoPi Zero2 / RK3528: подготовка ОС,
-аппаратные интерфейсы, подключение SPI-дисплея ILI9341 и тачскрина XPT2046,
-диагностика и восстановление. Репозиторий работает самостоятельно.
+Подготовка ОС, подключение дисплея ILI9341 и тачскрина XPT2046,
+диагностика и восстановление NanoPi Zero2 (RK3528).
+
+**[Матрица четырёх вариантов ОС](docs/reference/os-matrix.md)** — загрузка с microSD
+и eMMC, установка через eFlasher и `armbian-install`, периферия и восстановление.
 
 ## Начать работу
 
 | Задача | Документ |
 | --- | --- |
-| Подключить дисплей и тачскрин, сверить 30-pin FPC | [Аппаратный справочник](docs/reference/hardware.md) |
-| Включить SPI1 и проверить дисплей/тач на официальной Ubuntu | [FriendlyElec Ubuntu 24.04](docs/guides/ubuntu-spi.md) |
-| Connect the FPC14 button and change the ILI9341 color on each press | [Ubuntu button guide](docs/guides/ubuntu-gpio-button.md) · [Counter demo](docs/guides/ubuntu-gpio-button.md#color-counter-demo) |
-| Подготовить resource.img вручную на NanoPi | [Нативная сборка DTB](docs/guides/resource-image.md) |
-| Check display, touch and the FPC14 counter on Armbian microSD | [Armbian SPI](docs/guides/armbian-spi.md) · [Button demo](docs/guides/armbian-spi.md#add-the-fpc14-button) |
-| Migrate Armbian to internal storage | [Backup and installation](docs/guides/armbian-emmc.md) · [Check a cardless boot](docs/guides/armbian-emmc.md#check-the-cardless-boot) |
-| Draw a test pattern at boot on Armbian eMMC | [Restricted display service, optional input check and removal](docs/guides/armbian-display-service.md) |
+| Подключить дисплей и тачскрин, сверить контакты 30-контактного разъёма FPC | [Аппаратный справочник](docs/reference/hardware.md) |
+| Включить SPI1 и проверить дисплей с тачскрином на официальной Ubuntu | [FriendlyElec Ubuntu 24.04](docs/guides/ubuntu-spi.md) |
+| Менять цвет экрана при каждом нажатии кнопки FPC14 | [Кнопка в Ubuntu](docs/guides/ubuntu-gpio-button.md) · [Счётчик](docs/guides/ubuntu-gpio-button.md#color-counter-demo) |
+| Подготовить `resource.img` вручную на NanoPi | [Сборка DTB на плате](docs/guides/resource-image.md) |
+| Проверить дисплей, тачскрин и кнопку в Armbian с microSD | [SPI в Armbian](docs/guides/armbian-spi.md) · [Счётчик](docs/guides/armbian-spi.md#add-the-fpc14-button) |
+| Перенести Armbian на eMMC | [Резервная копия и установка](docs/guides/armbian-emmc.md) · [Загрузка без карты](docs/guides/armbian-emmc.md#check-the-cardless-boot) |
+| Вывести тестовую таблицу при загрузке Armbian с eMMC | [Служба дисплея, проверка ввода и удаление](docs/guides/armbian-display-service.md) |
 | Найти причину сбоя или восстановить загрузку | [Диагностика и восстановление](docs/guides/troubleshooting.md) |
-| Сверить ОС, ядро, диапазоны тача и результаты | [Проверенные конфигурации](docs/reference/validation/README.md) |
+| Сверить ОС, ядро, диапазоны координат и результаты | [Журнал испытаний](docs/reference/validation/README.md) |
 
-**Перед подключением:** сигнальные линии — 3.3 V; провода переставлять при
-отключённом питании. RESET — FPC23, DC — FPC25. FPC24 и линии 19/20/21
-`gpiochip4` заняты регуляторами питания: запрос этих GPIO может остановить плату.
-Полная схема и предупреждения находятся в аппаратном справочнике.
+**Меняйте подключение только при отключённом питании.** Сигнальные линии
+работают при 3,3 В. RESET — FPC23, DC — FPC25. FPC24 и линии 19, 20 и 21
+`gpiochip4` заняты регуляторами питания. Запрос этих GPIO может остановить плату.
 
 ## Проверенная конфигурация
 
 | Вариант | Результат и границы проверки |
 | --- | --- |
-| FriendlyElec Ubuntu 24.04.3, kernel `6.1.141 #27`, eMMC | Основной маршрут: ILI9341 на `/dev/spidev1.0`, XPT2046 через `ads7846`, совместная работа после перезагрузки |
-| [eMMC recovery from microSD](docs/guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd) | Restored the factory and working 16 MiB `resource` images, compared every byte and booted each from eMMC on the Ubuntu fixture |
-| [Armbian 26.11.0-trunk.137 on microSD](docs/reference/validation/README.md#armbian-on-microsd), Debian 13, kernel `6.18.64-current-rockchip64` | ILI9341 at 500 kHz on `/dev/spidev0.0`, XPT2046 via `ads7846` on CS1 and a repeat under display traffic after reboot |
-| [Same Armbian build on eMMC](docs/reference/validation/README.md#armbian-on-emmc) | Cold boot without a card, Ethernet SSH, display update from the FPC14 counter and touchscreen traffic. Full Ubuntu rollback remains untested. |
-| Armbian 26.8 rolling, Debian 13, kernel `6.18.41-current-rockchip64` | Earlier display-only check on `/dev/spidev0.0` |
-| Полные eFlasher-образы Ubuntu / Debian 13 FriendlyElec | Сборочные процедуры описаны в [разработке](docs/development/README.md); сборка полного Ubuntu-образа и аппаратный запуск Debian не выполнены |
+| FriendlyElec Ubuntu 24.04.3, ядро `6.1.141 #27`, eMMC | ILI9341 на `/dev/spidev1.0` и XPT2046 через `ads7846` вместе работают после перезагрузки |
+| [Восстановление раздела eMMC с microSD](docs/guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd) | Заводской и рабочий образы `resource` по 16 МиБ восстановили, побайтно сверили и с каждым загрузили Ubuntu с eMMC |
+| [Armbian 26.11.0-trunk.137 на microSD](docs/reference/validation/README.md#armbian-on-microsd), Debian 13, ядро `6.18.64-current-rockchip64` | ILI9341 на `/dev/spidev0.0` при 500 кГц, XPT2046 через `ads7846` на CS1, повторная проверка при обновлении экрана после перезагрузки |
+| [Та же сборка Armbian на eMMC](docs/reference/validation/README.md#armbian-on-emmc) | Холодный старт без карты, SSH по Ethernet, обновление счётчика FPC14 и обмен с тачскрином. Полный возврат на Ubuntu не проверен |
+| Armbian 26.8, Debian 13, ядро `6.18.41-current-rockchip64` | Ранняя проверка только дисплея на `/dev/spidev0.0` |
+| eFlasher для FriendlyElec Ubuntu и Debian 13 | В [разработке](docs/development/README.md) описана сборка. Полный образ Ubuntu ещё не собран, Debian на плате не проверен |
 
-These results apply to the specified builds and the tested
-`2.8" TFT 240xRGBx320 V1.1` panel. See the [validation log](docs/reference/validation/README.md)
-for the measured results and [development](docs/development/README.md) for open checks.
+Результаты относятся к указанным сборкам и панели `2.8" TFT 240xRGBx320 V1.1`.
+Измерения собраны в [журнале испытаний](docs/reference/validation/README.md), открытые вопросы — в [разделе разработки](docs/development/README.md).
 
 ## Структура репозитория
 
@@ -47,19 +47,19 @@ docs/
   vendor/                          каталог официальных источников
   development/                     незавершённые сборки и квалификация
 tools/
-  target/                          Linux-скрипты и overlay для самой NanoPi
-  dependencies/friendlyelec-kernel/ версии исходников и патчи vendor DTS
-  SHA256SUMS                       контрольные суммы скриптов, overlay и патчей
+  target/                          скрипты Linux и наложения для NanoPi
+  dependencies/friendlyelec-kernel/ версии исходников и патчи DTS производителя
+  SHA256SUMS                       контрольные суммы скриптов, наложений и патчей
 ```
 
 [Каталог документации](docs/README.md) связывает руководства со справочником,
-официальными источниками и работами в разработке. Образы ОС, бэкапы и результаты
+официальными источниками и работами в разработке. Образы ОС, резервные копии и результаты
 прогонов хранятся вне отслеживаемых файлов.
 
 ## Инструменты
 
-Локальные пути в командах разрешаются от корня репозитория. Для подготовленной
-официальной Ubuntu и подключённого по схеме дисплея с тачем:
+Пути в командах отсчитываются от корня репозитория. На подготовленной
+официальной Ubuntu с подключёнными дисплеем и тачскрином выполните команды ниже.
 
 ```bash
 scp tools/target/enable_spi1.sh pi@192.168.1.88:/home/pi/
@@ -67,9 +67,9 @@ ssh -t pi@192.168.1.88 \
   'sudo bash /home/pi/enable_spi1.sh --touch --install --reboot'
 ```
 
-Без `--touch` устанавливается только дисплей. Перед записью подготовить UART
-или recovery/microSD по [руководству Ubuntu](docs/guides/ubuntu-spi.md).
-Требования, режимы и проверка целостности: [справочник инструментов](docs/reference/tools.md).
+Без `--touch` настраивается только дисплей. Перед записью подготовьте UART
+или карту восстановления по [руководству Ubuntu](docs/guides/ubuntu-spi.md). Режимы работы и проверка
+целостности описаны в [справочнике инструментов](docs/reference/tools.md).
 
 ```bash
 git clone https://github.com/pOmelchenko/nanopi_zero2.git

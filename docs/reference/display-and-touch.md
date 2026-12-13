@@ -1,29 +1,28 @@
 # ILI9341 и XPT2046
 
-Дисплей `2.8" TFT 240xRGBx320 V1.1`, ILI9341-compatible, RGB565.
-XPT2046 подключён к той же SPI1-шине на отдельном CS1. Полная разводка —
-в [аппаратном справочнике](hardware.md), процедуры — в [руководстве Ubuntu](../guides/ubuntu-spi.md).
+Дисплей `2.8" TFT 240xRGBx320 V1.1` совместим с ILI9341 и использует RGB565.
+XPT2046 подключён к той же шине SPI1 на отдельной линии CS1. Сверьтесь
+с [аппаратным справочником](hardware.md) и [руководством Ubuntu](../guides/ubuntu-spi.md).
 
 ## Аппаратно проверенный XPT2046
 
 Проверенная общая SPI1-схема:
 
 - дисплей: CS0/FPC21, RESET/FPC23, DC/FPC25;
-- touch `T_CLK` разделяет FPC17 с SCK дисплея;
-- touch `T_DIN` разделяет FPC19 с MOSI дисплея;
-- touch `T_CS` идёт отдельно на CS1/FPC22;
-- touch `T_DO` идёт на MISO/FPC20; SDO самого дисплея не подключён;
-- touch `T_IRQ` идёт на FPC4/GPIO4_A4/gpiochip4 line 4.
+- `T_CLK` разделяет FPC17 с SCK дисплея;
+- `T_DIN` разделяет FPC19 с MOSI дисплея;
+- `T_CS` идёт отдельно на CS1/FPC22;
+- `T_DO` идёт на MISO/FPC20; SDO самого дисплея не подключён;
+- `T_IRQ` идёт на FPC4/GPIO4_A4/линия 4 контроллера gpiochip4.
 
-Все сигналы имеют уровень 3.3 V. Жгут переставлять только при полностью
-отключённом питании. FPC24 и gpiochip4 lines 19/20/21 не использовать.
+Все сигналы имеют уровень 3,3 В. Меняйте проводку только при отключённом
+питании. Не используйте FPC24 и линии 19, 20 и 21 контроллера `gpiochip4`.
 
-The [Armbian microSD check](validation/README.md#armbian-on-microsd)
-uses the same harness with `vcc_3v3` and `pendown-gpios` in a
-[standalone overlay](../../tools/target/overlays/rk3528-spidev-touch.dts).
-Use [bus 0 on that build](../guides/armbian-spi.md#enable-touch).
+При [проверке Armbian с microSD](validation/README.md#armbian-on-microsd) применяли ту же проводку. Параметры `vcc_3v3`
+и `pendown-gpios` заданы в [отдельном наложении](../../tools/target/overlays/rk3528-spidev-touch.dts). В этой сборке используйте
+[шину 0](../guides/armbian-spi.md#enable-touch).
 
-The following fragment and calibration describe FriendlyElec Ubuntu.
+Следующий фрагмент и калибровка относятся к FriendlyElec Ubuntu.
 
 ```dts
 num-cs = <2>;
@@ -49,45 +48,43 @@ touchscreen@1 {
 };
 ```
 
-Raw-калибровка проведена экранными мишенями, а не угадана: X уменьшался слева
+При калибровке исходных координат по мишеням на экране X уменьшался слева
 направо (`~3520 -> ~514`), Y увеличивался сверху вниз (`~500 -> ~3490`). Поэтому
 оси не меняются местами, X инвертируется в DT ровно один раз. После драйвера
-ядро объявило диапазоны X `0..3550`, Y `350..3650`, pressure `0..2000`.
+ядро объявило диапазоны X `0..3550`, Y `350..3650`, давления `0..2000`.
 Точный прогон стилусом для этого экземпляра дал диагностическую проекцию
 `pixel_x = 0.0663308 * event_x + 4.3834` и
 `pixel_y = 0.0891104 * event_y - 17.605`, с максимальной ошибкой `2.1 px`.
 Эти коэффициенты не следует слепо переносить на другой экземпляр панели.
 
-[Guided-проверка в руководстве Ubuntu](../guides/ubuntu-spi.md#проверить-тачскрин)
-записывает диапазоны, samples, pressure и линейную ошибку в
-`/tmp/xpt2046-guided-samples.json`.
+[Проверка по мишеням в Ubuntu](../guides/ubuntu-spi.md#проверить-тачскрин) сохраняет диапазоны, отсчёты, давление
+и ошибку линейной подгонки в `/tmp/xpt2046-guided-samples.json`.
 
-Vendor kernel при загрузке модуля печатает сообщения вида
-`SPI driver ads7846 has no spi_device_id for ti,tsc2046`. Это известная
-особенность его неполной SPI ID-таблицы: OF binding и input device после этого
-успешно создаются. Ошибками считаются отсутствие `ADS7846 Touchscreen`, IRQ
-storm, зависший `BTN_TOUCH`, SPI transfer errors или потеря SSH.
-В проверенном прогоне IRQ-счётчик не изменился за пять секунд без касаний
-(`delta=0`), то есть активного idle storm не было.
+При загрузке модуля ядро производителя выводит сообщение
+`SPI driver ads7846 has no spi_device_id for ti,tsc2046` из-за неполной таблицы
+идентификаторов SPI. Привязка через OF и создание устройства ввода проходят
+успешно. Признаки сбоя — отсутствие `ADS7846 Touchscreen`, непрерывный поток
+прерываний без касания, зависшее состояние `BTN_TOUCH`, ошибки передачи SPI
+или потеря SSH. На стенде число IRQ за пять секунд без касаний не изменилось
+(`delta=0`).
 
-Проверенный `resource.img` с дисплеем и тачем имел SHA-256:
+Проверенный `resource.img` с дисплеем и тачскрином имел SHA-256:
 
 ```text
 4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4
 ```
 
-Hash относится только к обследованному заводскому образу и служит для аудита,
-а не как универсальная проверка других релизов.
+Хеш идентифицирует только проверенный заводской образ. У других выпусков он может отличаться.
 
 ## Применение калибровки
 
-Проекция относится к конкретному экземпляру модуля и портретной ориентации.
-UI применяет либо эту evdev-проекцию, либо калибровку своего input-стека.
-Одновременное применение обоих преобразований даёт повторную коррекцию.
+Проекция относится к конкретному экземпляру и портретной ориентации.
+В интерфейсе выберите одно преобразование — эту проекцию evdev или калибровку
+подсистемы ввода. Применение обоих приведёт к двойной коррекции.
 
-The [Ubuntu nine-point repeat and five-minute test](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165)
-used a separate portrait fit. The independent pass had 4.83 px maximum
-error. Retain the raw samples for diagnosis and bound the projected
-position to the display. Two Y values in the stress run exceeded the
-advertised maximum. The [Armbian cardless check](validation/README.md#armbian-on-emmc)
-did not establish a new calibration.
+В [повторной проверке по девяти точкам и пятиминутном тесте Ubuntu](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165)
+использовали отдельную подгонку для портретной ориентации. Максимальная ошибка
+независимого прохода составила 4,83 пикселя. Сохраните исходные отсчёты для
+диагностики и ограничьте результат проекции границами экрана. В нагрузочном
+тесте два значения Y превысили объявленный максимум. При [загрузке Armbian без карты](validation/README.md#armbian-on-emmc)
+новую калибровку не определяли.

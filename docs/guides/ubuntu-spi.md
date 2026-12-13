@@ -1,44 +1,45 @@
 # FriendlyElec Ubuntu 24.04: ILI9341 и XPT2046
 
-Основной аппаратно проверенный маршрут для официального
-`ubuntu-noble-core-arm64`: Ubuntu 24.04.3, kernel `6.1.141 #27`, eMMC,
-Python 3.12.3. Он включает SPI1 в заводской системе, запускает ILI9341 и
-опциональный XPT2046. Дисплей и тач проверены вместе после перезагрузки
-2026-08-01; подробные результаты — в [справочнике проверок](../reference/validation/README.md).
-The [installer test](../reference/validation/README.md#ubuntu-installer-on-microsd)
-covered clean display-only and `--touch` runs on microSD, repeat invocations
-and reboots. The eMMC observations above come from a different procedure.
+Для официального `ubuntu-noble-core-arm64` проверены Ubuntu 24.04.3, ядро
+`6.1.141 #27`, eMMC и Python 3.12.3. Процедура включает SPI1 в заводской системе
+для ILI9341 и при необходимости XPT2046. Совместную работу после перезагрузки
+проверили 01.08.2026. Подробности есть в [журнале испытаний](../reference/validation/README.md). В отдельной
+[проверке установщика](../reference/validation/README.md#ubuntu-installer-on-microsd) на microSD испытали два режима на чистой системе
+(только дисплей и `--touch`), повторные запуски и перезагрузки.
 
-Перед началом сверить [проводку и GPIO](../reference/hardware.md), подготовить
-UART или recovery/microSD. Команды с путями `tools/` выполнять от корня
-репозитория. Скрипты запускаются в Linux самой NanoPi.
+Сверьте [проводку и GPIO](../reference/hardware.md), подготовьте UART или карту восстановления.
+Пути `tools/` отсчитываются от корня репозитория. Скрипты запускайте в Linux на NanoPi.
 
-[Загрузочная схема](../reference/boot.md) задаёт применимость этой процедуры.
-[Справочник инструментов](../reference/tools.md) описывает режимы установщика,
-Python runtime и диагностические скрипты.
+Сравните свою конфигурацию со [схемой загрузки](../reference/boot.md). В [справочнике инструментов](../reference/tools.md)
+описаны режимы установщика, окружение Python и диагностика.
 
-## Автоматическая установка
+<a name="автоматическая-установка"></a>
 
-### Choose the installation mode before writing
+## Автоматическая настройка SPI
 
-- Use a matching factory image for either first installation. Decide between
-  display-only and `--touch` before using `--install`. A display-only image
-  already has a modified DTB. On this image a later `--touch --install`
-  fails the factory comparison. To change modes, first restore the matching
-  [factory backup](troubleshooting.md#restore-the-emmc-resource-partition-from-microsd)
-  and boot it. Preserve any custom DTB, including the FPC14 button build.
-- Confirm the active boot medium and its parent with `/proc/cmdline` and
-  `lsblk -o NAME,TYPE,SIZE,PARTLABEL,MOUNTPOINTS`. When building from a
-  factory image, the script requires exactly one visible `resource` partition.
-  A second bootable device can make selection ambiguous. Stop and identify
-  both media before changing anything.
-- On a live configuration with SPI1 and `/dev/spidev1.0`, a display-only
-  repeat returns immediately. It leaves an existing touch configuration in
-  place. When the touch DT node is already present, the `--touch` path
-  ensures a single `ads7846` autoload file and returns. These early exits
-  skip the build and partition write. Reboot separately to verify a repeat.
+<a name="choose-the-installation-mode-before-writing"></a>
 
-### Run the installer
+### Выбор режима перед записью
+
+- Для первой установки любого варианта нужен соответствующий заводской образ.
+  Выберите режим только для дисплея или `--touch` **до** запуска с `--install`.
+  В варианте для дисплея DTB уже изменён. Последующий `--touch --install`
+  остановится при сравнении с заводским DTB. Для смены режима сначала восстановите
+  [заводскую копию](troubleshooting.md#restore-the-emmc-resource-partition-from-microsd) и загрузитесь с неё. Сохраните все доработанные DTB,
+  в том числе сборку с кнопкой FPC14.
+- Проверьте носитель загрузки и родительское устройство через `/proc/cmdline`
+  и `lsblk -o NAME,TYPE,SIZE,PARTLABEL,MOUNTPOINTS`. При сборке из заводского
+  образа скрипт должен видеть ровно один раздел `resource`. При наличии второго
+  носителя остановитесь и до любых изменений определите оба устройства.
+- При активном SPI1 и `/dev/spidev1.0` повторный запуск для дисплея завершается
+  сразу и сохраняет действующую конфигурацию тачскрина. Если узел тачскрина
+  уже есть, режим `--touch` обеспечивает наличие одного файла автозагрузки
+  `ads7846` и завершает работу. В обоих случаях сборка и запись пропускаются.
+  Для проверки повторного запуска перезагрузите плату отдельно.
+
+<a name="run-the-installer"></a>
+
+### Запуск установщика
 
 Для обследованного официального образа достаточно скопировать один автономный
 скрипт. По умолчанию он устанавливает зависимости, собирает и полностью
@@ -62,42 +63,42 @@ ssh -t pi@192.168.1.88 \
   'sudo bash /home/pi/enable_spi1.sh --install --reboot'
 ```
 
-Это display-only режим и безопасное значение по умолчанию. Если общий
-CLK/MOSI-жгут, CS1, MISO и T_IRQ уже подключены по таблице в
-[аппаратном справочнике](../reference/hardware.md), включить оба устройства одной командой:
+Предыдущая команда включает только дисплей. Если общие линии CLK и MOSI,
+CS1, MISO и T_IRQ подключены по [схеме](../reference/hardware.md), для первой установки обоих устройств
+используйте следующую команду.
 
 ```bash
 ssh -t pi@192.168.1.88 \
   'sudo bash /home/pi/enable_spi1.sh --touch --install --reboot'
 ```
 
-`--touch` добавляет второй chip select и узел `ti,tsc2046`, но не пересобирает
-kernel: модуль `ads7846.ko` уже входит в заводской kernel. Скрипт устанавливает
-`/etc/modules-load.d/nanopi-xpt2046.conf`, потому что в kernel `6.1.141 #27`
-OF-таблица знает `ti,tsc2046`, но SPI module alias автоматически загружается
-только как `ads7846`.
+`--touch` добавляет вторую линию выбора устройства и узел `ti,tsc2046`.
+Пересборка ядра не требуется, поскольку модуль `ads7846.ko` уже есть.
+Скрипт устанавливает `/etc/modules-load.d/nanopi-xpt2046.conf`. В ядре
+`6.1.141 #27` таблица OF содержит `ti,tsc2046`, но для автозагрузки модуля
+по SPI подходит только имя `ads7846`.
 
-Флаг `--install` является явным разрешением на запись eMMC. Скрипт прекращает
-работу до записи при любом из условий:
+**Флаг `--install` разрешает запись раздела `resource`.** Скрипт проверяет
+следующие условия до записи и сверяет данные после неё.
 
-- модель платы или vendor-образ не совпали;
-- найдено не ровно одно устройство с `PARTLABEL=resource`;
-- commit kernel source отличается от проверенного;
-- чисто собранный DTB не совпал побайтно с заводским DTB текущего образа;
-- после упаковки изменился любой файл, кроме целевого DTB;
-- итоговый образ не содержит `spi1=okay` и `spidev@0`;
-- в `--touch`-режиме отсутствуют CS1, `touchscreen@1`, IRQ, regulator или
-  измеренные raw-range свойства;
-- записанный раздел не совпал с образом при чтении обратно.
+- Модель платы и образ производителя совпадают с ожидаемыми.
+- Найдено ровно одно устройство с `PARTLABEL=resource`.
+- Коммит исходников ядра совпадает с проверенным.
+- DTB из неизменённых исходников побайтно совпадает с заводским DTB текущего образа.
+- После упаковки изменился только целевой DTB.
+- Итоговый образ содержит `spi1=okay` и `spidev@0`.
+- В режиме `--touch` присутствуют CS1, `touchscreen@1`, IRQ, регулятор
+  питания и свойства измеренных диапазонов исходных координат.
+- Обратное чтение после записи подтверждает совпадение раздела с образом.
 
-После перезагрузки проверить:
+После перезагрузки проверьте состояние SPI1 и наличие устройства.
 
 ```bash
 od -An -tc /proc/device-tree/spi@ff9d0000/status
 ls -l /dev/spidev1.0
 ```
 
-После `--touch` дополнительно проверить:
+После `--touch` дополнительно проверьте драйвер и устройства ввода.
 
 ```bash
 lsmod | grep ads7846
@@ -105,8 +106,8 @@ grep -A8 -B2 'ADS7846 Touchscreen' /proc/bus/input/devices
 ls -l /dev/input/event*
 ```
 
-Скрипт включает Linux SPI-устройство. Python runtime и тест дисплея
-устанавливаются отдельным разделом ниже.
+Скрипт включает устройство SPI в Linux. Окружение Python и тест дисплея
+устанавливаются отдельно по инструкции ниже.
 
 ## Проверить SPI после загрузки
 
@@ -126,11 +127,13 @@ okay\0
 Если появилось другое имя, номер между `spidev` и точкой передавать скрипту как
 `--bus`, а число после точки — как `--device`.
 
-## Установить runtime
+<a name="установить-runtime"></a>
 
-В Ubuntu 24.04 пакет `python3-libgpiod` имеет версию 1.6.3 и несовместим с
-`gpiod.request_lines`, используемым тестом. Официальные bindings 2.2.1 нужно
-изолировать в venv.
+## Установка зависимостей Python
+
+В Ubuntu 24.04 версия пакета `python3-libgpiod` (1.6.3) несовместима с
+`gpiod.request_lines` в тесте. Установите официальный модуль версии 2.2.1
+в отдельное виртуальное окружение.
 
 ```bash
 sudo apt-get update
@@ -150,11 +153,11 @@ sudo /opt/ili9341/bin/pip install 'gpiod==2.2.1'
   'from gpiod.line import Direction, Value; print("libgpiod v2 API: OK")'
 ```
 
-Голый образ уже содержал `fonts-dejavu-core`, но пакет оставлен в команде для
-повторяемости после смены версии rootfs.
+Исходный образ уже содержал `fonts-dejavu-core`, но пакет оставлен в команде для
+повторяемости после смены версии корневой файловой системы.
 
 Обследованный `/etc/apt/sources.list` включает `noble-proposed`, поэтому версии
-пакетов могут отличаться от стабильного Noble. После установки сохранить:
+пакетов могут отличаться от стабильного Noble. После установки сохраните версии пакетов.
 
 ```bash
 apt-cache policy python3-pil python3-spidev
@@ -163,18 +166,20 @@ apt-cache policy python3-pil python3-spidev
 
 ## Скопировать и запустить тест
 
-С рабочей станции:
+Скопируйте тест с рабочей станции.
 
 ```bash
 scp tools/target/test_ili9341.py \
   pi@192.168.1.88:/home/pi/
 ```
 
-### Check the full pattern at 500 kHz
+<a name="check-the-full-pattern-at-500-khz"></a>
 
-Stop other users of the display, including the button demo. The stock
-image restricts `/dev/gpiochip4` to root. Keep the GPIO handles open with
-`--hold` until inspection is complete. Press Ctrl+C between tests.
+### Проверка полной таблицы при 500 кГц
+
+Остановите другие программы вывода на дисплей, включая счётчик. В заводском
+образе доступ к `/dev/gpiochip4` есть только у root. Флаг `--hold` удерживает
+дескрипторы GPIO до окончания осмотра. Между тестами нажимайте Ctrl+C.
 
 ```bash
 sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
@@ -186,14 +191,14 @@ sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
   --speed 500000 --hold
 ```
 
-Wait for the bottom border to finish drawing. Check all seven bars, both
-text lines, the two continuous orange diagonals and the aligned gray
-checkerboard. Green or purple patches, shifted cells or blue diagonals
-are failures even if Linux reports success. See the [transfer comparison](troubleshooting.md#compare-ili9341-address-windows)
-for the 1 MHz diagnostic. Pass the speed explicitly. The standalone
-display test defaults to 4 MHz and the touch test defaults to 1 MHz.
+Дождитесь отрисовки нижней границы. Проверьте все семь полос, обе строки
+текста, две непрерывные оранжевые диагонали и ровную серую шахматную сетку.
+Зелёные или фиолетовые пятна, сдвинутые клетки или синие диагонали означают
+сбой даже при успешной передаче в Linux. Проверка при 1 МГц описана
+в [сравнении режимов](troubleshooting.md#compare-ili9341-address-windows). Задавайте частоту явно. По умолчанию тест дисплея
+использует 4 МГц, а тест тачскрина — 1 МГц.
 
-После появления тестовой таблицы вывести русский текст:
+После появления тестовой таблицы выведите русский текст.
 
 ```bash
 sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
@@ -206,14 +211,14 @@ sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
   --text 'Привет чат! Чо как?'
 ```
 
-Не менять `DC` и `RESET` на линии 19/20/21. В vendor DTS PWM0, PWM1 и PWM2
-управляют питанием GPU, CPU и logic. Запрос линии 19 переключает `vdd_gpu` из
-PWM в GPIO и вызывает kernel warning; запрос линий 20/21 может полностью
-остановить SoC.
+Не назначайте `DC` или `RESET` на линии 19, 20 и 21. В DTS производителя
+PWM0, PWM1 и PWM2 управляют питанием GPU, CPU и логики. Запрос линии 19
+переключает `vdd_gpu` из PWM в GPIO и вызывает предупреждение ядра.
+Запрос линий 20 или 21 может полностью остановить плату.
 
 ## Проверить тачскрин
 
-Для guided-проверки скопировать оба файла в один каталог:
+Для проверки по мишеням скопируйте оба файла в один каталог.
 
 ```bash
 scp tools/target/test_ili9341.py tools/target/test_xpt2046.py \
@@ -223,31 +228,30 @@ ssh -t pi@192.168.1.88 \
   'sudo /opt/ili9341/bin/python /home/pi/test_xpt2046.py --speed 500000'
 ```
 
-For the [post-install check](../reference/validation/README.md#ubuntu-installer-on-microsd),
-pass `--speed 500000` to `test_xpt2046.py`. This sets the display transfer
-rate on CS0. The kernel manages the touch controller on CS1. Wait for
-each new yellow target before pressing and releasing the stylus.
+При [проверке после установки](../reference/validation/README.md#ubuntu-installer-on-microsd) передайте `--speed 500000` в `test_xpt2046.py`.
+Этот параметр задаёт частоту передачи на дисплей по CS0. Контроллером касания на CS1
+управляет ядро. Перед каждым касанием дождитесь новой жёлтой мишени.
 
-Скрипт сам находит handler по имени `ADS7846 Touchscreen`. На дисплее
-последовательно появляются пять жёлтых мишеней; каждую нужно нажать и полностью
-отпустить. Принятая мишень кратко становится зелёной. Результат с evdev
-диапазонами, pressure, samples и линейной ошибкой сохраняется в
-`/tmp/xpt2046-guided-samples.json`.
+Скрипт находит устройство по имени `ADS7846 Touchscreen`. На экране
+по очереди появятся пять мишеней. Нажмите на каждую и полностью отпустите.
+При успешном касании мишень ненадолго станет зелёной. Диапазоны evdev,
+давление, отсчёты и ошибка линейной подгонки сохраняются
+в `/tmp/xpt2046-guided-samples.json`.
 
 Диапазоны координат, калибровка и сообщения драйвера описаны в
-[справочнике дисплея и тача](../reference/display-and-touch.md).
+[справочнике дисплея и тачскрина](../reference/display-and-touch.md).
 
 ## Дополнительные процедуры
 
 - [Ручная сборка и проверка resource.img](resource-image.md) — нативный маршрут для того же заводского образа.
-- [Диагностика и восстановление](troubleshooting.md) — SPI, GPIO, UART и возврат бэкапа.
+- [Диагностика и восстановление](troubleshooting.md) — SPI, GPIO, UART и возврат резервной копии.
 - [Полный eFlasher-образ Ubuntu](../development/ubuntu-image.md) — сборочный маршрут в разработке.
 - [Официальный Debian 13](../development/friendlyelec-debian.md) — отдельный неподтверждённый на плате вариант.
 
 ## Источники
 
-- [FriendlyELEC NanoPi Zero2 Wiki](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2)
-- [FriendlyElec kernel 6.1](https://github.com/friendlyarm/kernel-rockchip/tree/nanopi6-v6.1.y)
+- [Справочник FriendlyElec по NanoPi Zero2](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2)
+- [Ядро FriendlyElec 6.1](https://github.com/friendlyarm/kernel-rockchip/tree/nanopi6-v6.1.y)
 - [FriendlyElec sd-fuse RK3528](https://github.com/friendlyarm/sd-fuse_rk3528/tree/kernel-6.1.y)
 - [Ubuntu 24.04 python3-libgpiod](https://packages.ubuntu.com/noble/python3-libgpiod)
 - [Python gpiod 2.2.1](https://pypi.org/project/gpiod/2.2.1/)

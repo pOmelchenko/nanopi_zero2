@@ -5,15 +5,15 @@
 **Не использовать `/dev/gpiochip4` линии 19, 20 и 21.** Это GPIO4_C3/C4/C5.
 В официальном FriendlyElec DTS они заняты PWM-регуляторами `vdd_gpu`,
 `vdd_cpu` и `vdd_logic`. GPIO4_C3 выведен на FPC24, но запрос линии 19 породил
-kernel warning и переключил управляющий питанием GPU пин из PWM в GPIO.
-Запрос линий 20/21 полностью останавливал NanoPi: замирал heartbeat LED,
+предупреждение ядра и переключил управляющий питанием GPU пин из PWM в GPIO.
+Запрос линий 20/21 полностью останавливал NanoPi: замирал индикатор активности,
 пропадали SSH и UART.
 
 Безопасные линии управления дисплеем:
 
 ```text
-RESET = FPC 23 = GPIO4_A0 = gpiochip4 line 0
-DC    = FPC 25 = GPIO4_C6 = gpiochip4 line 22
+RESET = FPC 23 = GPIO4_A0 = gpiochip4 линия 0
+DC    = FPC 25 = GPIO4_C6 = gpiochip4 линия 22
 ```
 
 Все сигнальные линии имеют уровень 3.3 V. Переставлять провода следует только
@@ -25,7 +25,7 @@ DC    = FPC 25 = GPIO4_C6 = gpiochip4 line 22
 
 ```mermaid
 flowchart LR
-  subgraph TFT["ILI9341 2.8-inch TFT"]
+  subgraph TFT["ILI9341 TFT 2,8 дюйма"]
     VCC["VCC"]
     GND["GND"]
     CS["CS"]
@@ -34,10 +34,10 @@ flowchart LR
     MOSI["SDI / MOSI"]
     SCK["SCK"]
     LED["LED"]
-    MISO["SDO / MISO (optional)"]
+    MISO["SDO / MISO (без тачскрина)"]
   end
 
-  subgraph TOUCH["XPT2046 touch header"]
+  subgraph TOUCH["XPT2046 разъём тачскрина"]
     TCLK["T_CLK"]
     TCS["T_CS"]
     TDIN["T_DIN"]
@@ -45,19 +45,19 @@ flowchart LR
     TIRQ["T_IRQ"]
   end
 
-  subgraph FPC["NanoPi Zero2 · 30-pin FPC"]
+  subgraph FPC["NanoPi Zero2 · FPC на 30 контактов"]
     P1["1 · 5 V"]
     P9["9 · GND"]
     P21["21 · SPI1 CS0"]
-    P23["23 · GPIO4_A0 · line 0"]
-    P25["25 · GPIO4_C6 · line 22"]
+    P23["23 · GPIO4_A0 · линия 0"]
+    P25["25 · GPIO4_C6 · линия 22"]
     P19["19 · SPI1 MOSI"]
     P17["17 · SPI1 CLK"]
     P10["10 · 3.3 V"]
-    P4["4 · GPIO4_A4 · line 4"]
+    P4["4 · GPIO4_A4 · линия 4"]
     P22["22 · SPI1 CS1"]
     P20["20 · SPI1 MISO"]
-    P24["24 · GPIO4_C3 / PWM0 / vdd_gpu<br/>DO NOT USE"]
+    P24["24 · GPIO4_C3 / PWM0 / vdd_gpu<br/>НЕ ИСПОЛЬЗОВАТЬ"]
   end
 
   VCC --- P1
@@ -68,7 +68,7 @@ flowchart LR
   MOSI --- P19
   SCK --- P17
   LED --- P10
-  MISO -. optional .-> P20
+  MISO -. без тачскрина .-> P20
   TCLK --- P17
   TCS --- P22
   TDIN --- P19
@@ -91,29 +91,31 @@ flowchart LR
 | `VCC` | 1 | 5 V; также доступны FPC 2 и 3 |
 | `GND` | 9 | GND; также 16, 18, 26, 28 и 30 |
 | `CS` | 21 | SPI1 CS0 / GPIO1_C1 |
-| `RESET` | 23 | GPIO4_A0, gpiochip4 line 0 |
-| `DC` | 25 | GPIO4_C6, gpiochip4 line 22 |
+| `RESET` | 23 | GPIO4_A0, gpiochip4 линия 0 |
+| `DC` | 25 | GPIO4_C6, gpiochip4 линия 22 |
 | `SDI (MOSI)` | 19 | SPI1 MOSI / GPIO1_B7 |
 | `SCK` | 17 | SPI1 CLK / GPIO1_B6 |
 | `LED` | 10 | 3.3 V; также доступен FPC 11 |
-| `SDO (MISO)` | 20 | SPI1 MISO / GPIO1_C0; для вывода необязателен |
+| `SDO (MISO)` | 20 | SPI1 MISO / GPIO1_C0; при подключении тачскрина оставить отключённым |
 
 Тачскрин использует ту же SPI-шину и отдельный CS1. `CLK` и `MOSI` нужно
-разветвить на дисплей и пятиштырьковый touch header:
+разветвить на дисплей и пятиштырьковый разъём тачскрина:
 
-| Touch header | FPC NanoPi | Назначение |
+| Разъём тачскрина | FPC NanoPi | Назначение |
 |---|---:|---|
 | `T_CLK` | 17 | SPI1 CLK |
 | `T_CS` | 22 | SPI1 CS1 / GPIO1_C2 |
 | `T_DIN` | 19 | SPI1 MOSI |
 | `T_DO` | 20 | SPI1 MISO |
-| `T_IRQ` | 4 | GPIO4_A4, gpiochip4 line 4, active low |
+| `T_IRQ` | 4 | GPIO4_A4, gpiochip4 линия 4, активный низкий уровень |
 
 `SDO/MISO` самого дисплея оставлять отключённым: FPC20 нужен `T_DO`, а вывод
 кадра идёт только по TX. Совместная работа проверена на Ubuntu: дисплей на
 SPI1 CS0 (`/dev/spidev1.0`), XPT2046 на CS1 через `ads7846`, IRQ на FPC4.
 
-## Полная распиновка 30-pin FPC
+<a name="полная-распиновка-30-pin-fpc"></a>
+
+## Полная распиновка 30-контактного разъёма FPC
 
 | FPC | Сигнал | FPC | Сигнал |
 |---:|---|---:|---|

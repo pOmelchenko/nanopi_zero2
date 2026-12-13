@@ -1,42 +1,45 @@
-# NanoPi Zero2 header button on FriendlyElec Ubuntu
+<a name="nanopi-zero2-header-button-on-friendlyelec-ubuntu"></a>
 
-The button produces Linux input events named `KEY_PROG1` (148). Applications
-choose what a press does. The [Device Tree fragment](../../tools/dependencies/friendlyelec-kernel/nanopi-zero2-gpio-button.dtsi)
-works with the factory DTS, the ILI9341 variant and the ILI9341 plus XPT2046
-variant. All three passed the native build. The ILI9341 plus XPT2046 variant passed
-[eMMC readback, boot and physical button checks](../reference/validation/README.md#fpc14-header-button-on-friendlyelec-ubuntu--2026-12-13)
-on Ubuntu 24.04.3 arm64, kernel `6.1.141 #27`.
-If the button and display are already configured, skip to the
-[color counter demo](#color-counter-demo).
+# Кнопка на разъёме NanoPi Zero2 в FriendlyElec Ubuntu
 
-## Connect the switch
+Кнопка передаёт в Linux события `KEY_PROG1` (148). Действие при нажатии
+выбирает приложение. [Фрагмент дерева устройств](../../tools/dependencies/friendlyelec-kernel/nanopi-zero2-gpio-button.dtsi) подходит к заводскому DTS,
+варианту с ILI9341 и варианту с ILI9341 и XPT2046. Все три собрали на плате.
+Для последнего проверили [чтение записанного раздела eMMC, загрузку и физическую кнопку](../reference/validation/README.md#fpc14-header-button-on-friendlyelec-ubuntu--2026-12-13)
+на Ubuntu 24.04.3 arm64 с ядром `6.1.141 #27`. Если кнопка и экран уже настроены,
+перейдите к [цветному счётчику](#color-counter-demo).
 
-Shut down the board and disconnect power before wiring. Use a normally
-open momentary switch. On a four-leg switch, choose two terminals that
-connect only while pressed.
+<a name="connect-the-switch"></a>
 
-| Switch terminal | 30-pin FPC |
+## Подключение кнопки
+
+Выключите плату и отключите питание. Используйте нормально разомкнутую кнопку
+без фиксации. У кнопки с четырьмя выводами выберите пару, которая замыкается
+только при нажатии.
+
+| Вывод кнопки | 30-контактный разъём FPC |
 | --- | --- |
-| Signal | **14** · GPIO1_B4, bank 1 line 12 |
-| Ground | **16** · GND |
+| Сигнал | **14** · GPIO1_B4, банк 1, линия 12 |
+| Земля | **16** · GND |
 
-The internal pull-up holds the released input high at 3.3 V. Pressing the
-switch grounds the input. Leave the power pins disconnected. **Avoid FPC24**.
-It controls the GPU supply through PWM0. See the [pinout](../reference/hardware.md).
+При отпущенной кнопке внутренняя подтяжка удерживает на входе 3,3 В.
+При нажатии вход замыкается на землю. Контакты питания оставьте свободными.
+**Не используйте FPC24** — он управляет питанием GPU через PWM0. См. [распиновку](../reference/hardware.md).
 
-The `gpio-keys` driver uses `GPIO_ACTIVE_LOW`. The pin group selects
-`<1 RK_PB4 RK_FUNC_GPIO &pcfg_pull_up>`. The debounce interval is 20 ms.
-The driver falls back to software debounce when the controller rejects
-the request. A pulse shorter than the interval can disappear entirely.
-To tune the interval, change `debounce-interval` in the DTSI and rebuild
-from the original backup.
+Драйвер `gpio-keys` использует `GPIO_ACTIVE_LOW`. Группа выводов задаёт
+`<1 RK_PB4 RK_FUNC_GPIO &pcfg_pull_up>`. Интервал подавления дребезга равен 20 мс.
+Если контроллер отклоняет запрос, драйвер переходит на программное подавление.
+Импульс короче интервала может пропасть полностью. Для настройки измените
+`debounce-interval` в DTSI и пересоберите образ из исходной копии.
 
-## Build from the installed image
+<a name="build-from-the-installed-image"></a>
 
-Use Bash from this repository's root on the NanoPi. The following commands
-assume the verified [eMMC layout](../reference/boot.md). Confirm the boot
-medium, parent device and partition label before continuing. Keep a recovery
-microSD available. The backup includes the current display and touch setup.
+## Сборка из установленного образа
+
+Выполняйте команды в Bash из корня репозитория на NanoPi. Они рассчитаны
+на проверенную [разметку eMMC](../reference/boot.md). Сначала сверьте загрузочный носитель,
+родительское устройство и метку раздела. Держите под рукой карту восстановления.
+Копия сохранит текущие настройки дисплея и тачскрина.
 
 ```bash
 sudo apt update
@@ -55,10 +58,10 @@ resource=$(lsblk -lnpo PATH,PARTLABEL /dev/mmcblk2 | awk '$2 == "resource" {prin
 )
 ```
 
-Copy `resource.before-button.img` to a separate workstation and verify its
-SHA-256 there. Keep the same shell open on the board. If you have the
-[existing kernel checkout](resource-image.md), set `kernel` to
-its absolute path and skip the fetch. Otherwise fetch the pinned commit.
+Скопируйте `resource.before-button.img` на отдельную рабочую станцию и там
+проверьте SHA-256. На плате оставьте ту же оболочку открытой. Если у вас уже есть
+[исходники ядра](resource-image.md), укажите их абсолютный путь в `kernel` и пропустите загрузку.
+В ином случае получите зафиксированный коммит.
 
 ```bash
 kernel="$run/kernel-rockchip"
@@ -67,25 +70,27 @@ git -C "$kernel" fetch --depth=1 https://github.com/friendlyarm/kernel-rockchip.
   221af17f44d3b513b53b694d5b41614e53c5ab1b
 ```
 
-Build a new image from the verified backup.
+Соберите новый образ из проверенной копии.
 
 ```bash
 tools/target/build_gpio_button.sh "$kernel" \
   "$run/resource.before-button.img" "$run/resource.button.img"
 ```
 
-The builder reads the pinned Git objects and prefers the vendor `dtc`
-when present. It compares the rebuilt DTB with the installed one byte
-for byte and checks every entry after repacking. If the comparison fails,
-investigate the local DTB before proceeding. If the builder reports that
-the button is already present, skip installation.
+Скрипт читает зафиксированные объекты Git и при наличии выбирает `dtc`
+производителя. Он побайтно сравнивает собранный DTB с установленным и проверяет
+все записи после переупаковки. При расхождении сначала изучите местный DTB.
+Если скрипт сообщает, что кнопка уже есть, пропустите установку.
 
-## Install on eMMC
+<a name="install-on-emmc"></a>
 
-**This block writes the resource partition and reboots the board.** Run it
-only after verifying the off-board backup. Run the subshell as a standalone
-command so that Bash stops on any failed check. If readback fails, keep
-the board powered on and restore the verified backup before rebooting.
+## Установка на eMMC
+
+**Команды перезапишут раздел `resource` и перезагрузят плату.** Сначала
+проверьте резервную копию вне платы. Запускайте вложенную оболочку отдельной
+командой, чтобы Bash остановился при любой ошибке проверки. Если обратное
+чтение не прошло, оставьте питание включённым и до перезагрузки восстановите
+проверенную копию.
 
 ```bash
 (
@@ -104,21 +109,23 @@ the board powered on and restore the verified backup before rebooting.
 )
 ```
 
-## Check the button
+<a name="check-the-button"></a>
 
-After boot, return to the repository root. Discover devices by name because
-adding the button can change the touchscreen event number. Start the
-[Python counter](../../tools/target/button_counter.py) with the switch
-released. It needs only the Python 3 standard library.
+## Проверка кнопки
+
+После загрузки вернитесь в корень репозитория. Ищите устройства по имени,
+поскольку после добавления кнопки номер события тачскрина может измениться.
+При отпущенной кнопке запустите [счётчик на Python](../../tools/target/button_counter.py). Ему достаточно стандартной
+библиотеки Python 3.
 
 ```bash
 grep -H . /sys/class/input/event*/device/name
 sudo python3 tools/target/button_counter.py
 ```
 
-Expect no events while idle. Press and release four times, then hold for
-at least two seconds and release. Expect five counts and five releases.
-The output starts with these lines.
+В покое событий быть не должно. Четыре раза нажмите и отпустите кнопку,
+затем удерживайте минимум две секунды и отпустите. Ожидаются пять срабатываний
+и пять отпусканий. Первые строки вывода приведены ниже.
 
 ```text
 Нажатий: 1
@@ -127,42 +134,43 @@ The output starts with these lines.
 Кнопка отпущена
 ```
 
-Stop with Ctrl+C. The counter ignores autorepeat. To check for duplicates
-and repeats, run `sudo evtest`, select **NanoPi Zero2 header button** and
-repeat the sequence. Each cycle should give exactly this pair of key
-events, with no `value 2` during the hold. `EV_SYN` ends each input packet.
+Остановите счётчик сочетанием Ctrl+C. Он игнорирует автоповтор. Для проверки
+дубликатов и повторов запустите `sudo evtest`, выберите **NanoPi Zero2 header button**
+и повторите последовательность. Каждый цикл должен дать ровно следующую пару
+событий без `value 2` во время удержания. `EV_SYN` завершает каждый пакет ввода.
 
 ```text
 EV_KEY  KEY_PROG1  value 1
 EV_KEY  KEY_PROG1  value 0
 ```
 
-The driver owns the line. Read evdev instead of requesting the GPIO.
-For a custom action, handle `value == 1` in `count_presses`.
+Линию занимает драйвер. Читайте события evdev, не запрашивая GPIO.
+Для своего действия обработайте `value == 1` в `count_presses`.
 
-## Color counter demo
+<a name="color-counter-demo"></a>
 
-Use the [ILI9341 wiring](../reference/hardware.md) and
-[Ubuntu display environment](ubuntu-spi.md#установить-runtime). The demo
-uses SPI1 CS0 at 1 MHz, RESET on FPC23 and DC on FPC25. Stop other display
-clients first. Keep `button_display.py`, `button_counter.py` and
-`test_ili9341.py` in the same directory.
+## Цветной счётчик
 
-Run from the board repository root. Press Ctrl+C to exit.
+Проверьте [подключение ILI9341](../reference/hardware.md) и [окружение дисплея в Ubuntu](ubuntu-spi.md#установить-runtime).
+Демонстрационная программа использует SPI1 CS0 на 1 МГц, RESET на FPC23
+и DC на FPC25. Остановите другие программы вывода. Держите `button_display.py`,
+`button_counter.py` и `test_ili9341.py` в одном каталоге.
+
+Запускайте из корня репозитория платы. Для выхода нажмите Ctrl+C.
 
 ```bash
 sudo /opt/ili9341/bin/python tools/target/button_display.py
 ```
 
-The display starts at zero on mint. Each press advances the counter and
-cycles through coral, blue, yellow, violet and mint. Holding or releasing
-the switch leaves the count unchanged. Only the number panel and palette
-are redrawn. Multiple presses in one input batch share a final frame.
-The log records the evdev timestamp in microseconds, key value and count.
-The demo exits on event loss. Restarting resets the counter.
+Сначала на мятном фоне отображается ноль. Каждое нажатие увеличивает счётчик
+и меняет цвет по кругу — коралловый, синий, жёлтый, фиолетовый и мятный.
+Удержание и отпускание не меняют число. Обновляются только панель числа и палитра.
+При нескольких нажатиях в одном пакете ввода выводится общий итоговый кадр.
+В журнал записываются метка времени evdev в микросекундах, значение клавиши
+и счётчик. При потере событий программа завершается. Перезапуск обнуляет счётчик.
 
-To keep the demo running after disconnecting SSH, use a transient service
-instead of the foreground command. It stops on reboot.
+Для продолжения работы после разрыва SSH запустите временную службу.
+Она остановится при перезагрузке.
 
 ```bash
 sudo systemd-run --collect --unit=nanopi-button-demo \
@@ -170,25 +178,29 @@ sudo systemd-run --collect --unit=nanopi-button-demo \
 sudo journalctl -b -u nanopi-button-demo -n 12 -o cat
 ```
 
-Stop the service with `sudo systemctl stop nanopi-button-demo` before
-using another display client.
+Перед запуском другой программы вывода остановите службу командой
+`sudo systemctl stop nanopi-button-demo`.
 
-## Troubleshooting and recovery
+<a name="troubleshooting-and-recovery"></a>
 
-If the input device is missing, check the loaded DTB and driver messages.
+## Диагностика и восстановление
+
+Если устройство ввода отсутствует, проверьте загруженный DTB и сообщения драйвера.
 
 ```bash
 tr -d '\0' < /proc/device-tree/gpio-keys-header/label
 sudo dmesg | grep -Ei 'gpio.keys|header button|pinctrl'
 ```
 
-If the board fails to boot, follow the [microSD recovery procedure](troubleshooting.md#восстановление-friendlyelec-ubuntu).
-Locate the target eMMC by its boot layout. Restore the **pre-button**
-`resource.before-button.img` to its `resource` partition and compare the
-partition with that backup before booting from eMMC again.
+Если плата не загружается, используйте [восстановление с microSD](troubleshooting.md#восстановление-friendlyelec-ubuntu). Найдите
+нужную eMMC по загрузочной разметке. Восстановите в раздел `resource` образ
+`resource.before-button.img`, сохранённый **до добавления кнопки**.
+До следующего запуска с eMMC сравните раздел с копией.
 
-## Sources
+<a name="sources"></a>
 
-- [Pinned FriendlyElec board DTS](https://github.com/friendlyarm/kernel-rockchip/blob/221af17f44d3b513b53b694d5b41614e53c5ab1b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-rev01.dts)
-- [Debounce in gpio_keys](https://github.com/friendlyarm/kernel-rockchip/blob/221af17f44d3b513b53b694d5b41614e53c5ab1b/drivers/input/keyboard/gpio_keys.c)
-- [NanoPi Zero2 schematic, sheet 16](https://wiki.friendlyelec.com/wiki/images/3/37/NanoPi_Zero2_2407_SCH.pdf#page=16)
+## Источники
+
+- [Зафиксированный DTS платы FriendlyElec](https://github.com/friendlyarm/kernel-rockchip/blob/221af17f44d3b513b53b694d5b41614e53c5ab1b/arch/arm64/boot/dts/rockchip/rk3528-nanopi-rev01.dts)
+- [Подавление дребезга в gpio_keys](https://github.com/friendlyarm/kernel-rockchip/blob/221af17f44d3b513b53b694d5b41614e53c5ab1b/drivers/input/keyboard/gpio_keys.c)
+- [Схема NanoPi Zero2, лист 16](https://wiki.friendlyelec.com/wiki/images/3/37/NanoPi_Zero2_2407_SCH.pdf#page=16)

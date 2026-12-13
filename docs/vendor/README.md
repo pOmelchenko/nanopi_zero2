@@ -2,8 +2,8 @@
 
 | Материал | Источник | Назначение |
 | --- | --- | --- |
-| NanoPi Zero2 Wiki | [FriendlyElec](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2) | Плата, интерфейсы, образы ОС и штатная установка |
-| Электрическая схема `NanoPi_Zero2_2407_SCH.pdf` | [PDF FriendlyElec](https://wiki.friendlyelec.com/wiki/images/3/37/NanoPi_Zero2_2407_SCH.pdf) | 30-pin FPC и сигналы платы |
+| Справочник NanoPi Zero2 | [FriendlyElec](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2) | Плата, интерфейсы, образы ОС и штатная установка |
+| Электрическая схема `NanoPi_Zero2_2407_SCH.pdf` | [PDF FriendlyElec](https://wiki.friendlyelec.com/wiki/images/3/37/NanoPi_Zero2_2407_SCH.pdf) | разъём FPC на 30 контактов и сигналы платы |
 
 Оригиналы производителя локально не сохранены: этот каталог содержит ссылки
 на источники. Даты получения и контрольные суммы отсутствующих файлов

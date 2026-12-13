@@ -1,58 +1,57 @@
 # Диагностика и восстановление NanoPi Zero2
 
 Применимо к конфигурациям из [справочника проверок](../reference/validation/README.md).
-Сначала сверить [распиновку и запрет GPIO регуляторов](../reference/hardware.md).
+Сначала сверьте [распиновку и запрет GPIO регуляторов](../reference/hardware.md).
 
 ## Дисплей и GPIO
 
 ### Плата зависает сразу после запуска скрипта
 
-1. Отключить питание.
-2. Убедиться, что `DC` идёт на FPC 25, а `RESET` — на FPC 23.
-3. Никогда не передавать скрипту `--dc 19`, `--dc 20`, `--dc 21`,
+1. Отключите питание.
+2. Убедитесь, что `DC` подключён к FPC25, а `RESET` — к FPC23.
+3. Никогда не передавайте скрипту `--dc 19`, `--dc 20`, `--dc 21`,
    `--reset 19`, `--reset 20` или `--reset 21` для `/dev/gpiochip4`.
-4. On FriendlyElec Ubuntu start with the [500 kHz pattern](ubuntu-spi.md#check-the-full-pattern-at-500-khz).
-   Leave `--read-id` off. The display SDO line is disconnected on the shared harness.
+4. На FriendlyElec Ubuntu начните с [таблицы на 500 кГц](ubuntu-spi.md#check-the-full-pattern-at-500-khz).
+   Не включайте `--read-id`. В общей схеме SDO дисплея отключён.
 
 ### Подсветка есть, изображения нет
 
-Проверить `CS`, `DC`, `RESET`, MOSI и SCK, затем наличие `/dev/spidev1.0`
+Проверьте `CS`, `DC`, `RESET`, MOSI и SCK, затем наличие `/dev/spidev1.0`
 в FriendlyElec Ubuntu или `/dev/spidev0.0` в указанной сборке Armbian.
 `LED` управляет только подсветкой и сам по себе не подтверждает работу SPI.
 MISO для первой проверки можно не подключать.
 
 ### Изображение искажено или нестабильно
 
-Check the entire pattern at 500 kHz before changing the harness. Power
-off before checking the common ground or shortening wires. Repeat on the
-same image after each change.
+До изменения проводки проверьте всю таблицу на 500 кГц. Перед проверкой
+общей земли и укорачиванием проводов отключите питание. После каждого
+изменения повторяйте проверку на том же образе.
 
 ```bash
 # Armbian Debian с пакетным libgpiod v2:
 python3 /root/test_ili9341.py --speed 500000
 
-# FriendlyElec Ubuntu с подготовленным venv:
+# FriendlyElec Ubuntu с подготовленным виртуальным окружением:
 sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py --bus 1 --speed 500000 --hold
 ```
 
-### Compare ILI9341 address windows
+<a name="compare-ili9341-address-windows"></a>
 
-On the [Ubuntu fixture](../reference/validation/README.md#ili9341-transfer-comparison)
-stop the previous test with Ctrl+C. Leave the harness in place. Compare
-the 500 kHz result above with the same pattern at 1 MHz. Run each test
-separately. Inspect the finished image before pressing Ctrl+C.
+### Сравнение адресных окон ILI9341
+
+На [стенде с Ubuntu](../reference/validation/README.md#ili9341-transfer-comparison) завершите предыдущий тест сочетанием Ctrl+C.
+Не меняйте проводку. Сравните результат при 500 кГц с той же таблицей при 1 МГц.
+Запускайте тесты по отдельности. Перед нажатием Ctrl+C осмотрите готовый кадр.
 
 ```bash
 cd /home/pi
 sudo /opt/ili9341/bin/python test_ili9341.py --bus 1 --speed 1000000 --hold
 ```
 
-The standard path sets one address window, then sends one TX-only
-`writebytes2()` call per row. To repeat the diagnostic from
-[#13](https://github.com/pOmelchenko/nanopi_zero2/issues/13), reset the
-address window for every row at the same requested clock. This changes
-the command sequence and the spacing between rows. Keep image data,
-orientation and SPI mode unchanged.
+Обычно скрипт задаёт одно адресное окно и для каждой строки вызывает
+`writebytes2()` только на передачу. Чтобы повторить опыт из [№13](https://github.com/pOmelchenko/nanopi_zero2/issues/13), задавайте окно
+заново для каждой строки при той же частоте. При этом меняются последовательность
+команд и паузы между строками. Сохраните данные изображения, ориентацию и режим SPI.
 
 ```bash
 cd /home/pi
@@ -74,11 +73,11 @@ with closing(t.ILI9341("/dev/gpiochip4", 22, 0, 1, 0, 1_000_000, 0)) as display:
 PY
 ```
 
-Count good and bad frames separately for each configuration. Exclude
-frames interrupted by a reboot or reset. Record the first affected row
-and whether the diagonals also change color. A complete SPI write only
-confirms completion on the host. The display has no readback path on
-this [harness](../reference/display-and-touch.md).
+Для каждого режима отдельно считайте правильные и искажённые кадры.
+Исключите кадры, прерванные перезагрузкой или сбросом. Запишите первую
+искажённую строку и изменение цвета диагоналей. Завершение записи SPI
+подтверждает передачу только на стороне платы. В этой [схеме подключения](../reference/display-and-touch.md)
+обратного чтения с дисплея нет.
 
 ### Вместо кириллицы квадраты
 
@@ -89,10 +88,9 @@ ls -l /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 
 ## Тачскрин
 
-Проверить подключение CS1/FPC22, MISO/FPC20 и IRQ/FPC4, загрузку `ads7846`
-и наличие `ADS7846 Touchscreen`. Имя `/dev/input/eventX` определять по устройству,
-а не фиксировать по номеру. Проверка, сообщения vendor-драйвера и признаки
-сбоя описаны в [справочнике дисплея и тача](../reference/display-and-touch.md).
+Проверьте подключение CS1/FPC22, MISO/FPC20 и IRQ/FPC4, загрузку `ads7846`
+и наличие `ADS7846 Touchscreen`. Определяйте `/dev/input/eventX` по имени устройства. Проверка, сообщения драйвера производителя и признаки
+сбоя описаны в [справочнике дисплея и тачскрина](../reference/display-and-touch.md).
 
 ## UART
 
@@ -112,29 +110,30 @@ python3 -m serial.tools.miniterm \
   --raw
 ```
 
-Если зависла вся SoC, UART также перестаёт отвечать — тогда нужен power cycle.
+Если вся система на кристалле зависла и UART не отвечает, выключите и снова включите питание.
 
 ## Восстановление FriendlyElec Ubuntu
 
-### Restore the eMMC resource partition from microSD
+<a name="restore-the-emmc-resource-partition-from-microsd"></a>
 
-Use the [tested configuration](../reference/validation/README.md#resource-recovery-from-microsd)
-only with a matching NanoPi Zero2, kernel and partition layout. Keep stable
-power and Ethernet or a UART console (`1500000 8N1`) available. A full eFlasher
-installation can overwrite the system. Use a standalone SD boot image with
-no automatic installer. See the [media preparation record](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669966736).
+### Восстановление раздела resource на eMMC с microSD
 
-1. Keep two independently verified 16 MiB partition images off the board.
-   Record the factory image and the current working image separately, with
-   the kernel digest and private media identities. A manual backup may be
-   named `resource.img.before-spi`. Installer backups live under
-   `/var/lib/nanopi-zero2-spi1/backups/`. Check their contents against
-   the saved manifest before selecting an image.
-2. With power disconnected, insert the prepared card and boot. Verify the
-   rescue marker, SSH host key, kernel and backing device. On this fixture
-   the command line reported `storagemedia=sd` and the mounted root came
-   from the SD card. Stop if the eMMC supplies any mount, swap or active
-   device mapping.
+Используйте [проверенную конфигурацию](../reference/validation/README.md#resource-recovery-from-microsd) только при совпадении модели NanoPi Zero2,
+ядра и разметки. Обеспечьте стабильное питание и доступ по Ethernet или через
+консоль UART (`1500000 8N1`). **Полная установка eFlasher может перезаписать ОС.**
+Для восстановления нужен самостоятельный загрузочный образ SD без автоматической
+установки. См. [подготовку носителей](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669966736).
+
+1. Вне платы храните два независимо проверенных образа раздела по 16 МиБ.
+   Отдельно запишите заводской и текущий рабочий образы, хеш ядра и непубличные
+   идентификаторы носителей. Ручная копия может называться `resource.img.before-spi`.
+   Копии установщика находятся в `/var/lib/nanopi-zero2-spi1/backups/`.
+   Перед выбором образа сверьте их содержимое с сохранённой описью.
+2. При отключённом питании вставьте подготовленную карту и загрузитесь.
+   Проверьте метку восстановления, ключ узла SSH, ядро и устройство загрузки.
+   На стенде в командной строке было `storagemedia=sd`, корень находился на карте.
+   Остановитесь, если eMMC используется для монтирования, подкачки или активного
+   отображения устройства.
 
    ```sh
    cat /etc/nanopi-rescue /proc/cmdline
@@ -143,22 +142,23 @@ no automatic installer. See the [media preparation record](https://github.com/pO
    cat /proc/swaps
    ```
 
-3. Match both media by type, capacity and saved CID fingerprint in
-   `/sys/block/mmcblk*/device/`. **Both drives have a partition called
-   `resource`.** Require exactly one match on the verified MMC parent.
-   Check its holders in sysfs, start sector (40960 in 512-byte sectors),
-   size (16777216 bytes) and full current digest. Check the kernel partition
-   against the saved digest. Stop if any identity, extent or byte differs.
-4. Copy both images to a private directory on tmpfs. Verify sizes, RSCE
-   headers and SHA-256 there. Compare the current partition directly with
-   the expected starting image. Open only the verified partition exclusively,
-   recheck its device number, size and current bytes, then write the selected
-   image in 16 full 1 MiB blocks. Call `fsync` and close it. Stop on any
-   short transfer or I/O error. Stay in recovery until readback passes.
-5. In the RAM directory, set `target` to the verified partition, `image`
-   to the staged replacement and `expected` to its saved SHA-256. Run the
-   checks in the same shell. Use a fresh directory without an existing
-   `readback.img`. Any failure means stay in recovery.
+3. Сверьте оба носителя по типу, ёмкости и сохранённому отпечатку CID
+   из `/sys/block/mmcblk*/device/`. **На обоих носителях есть раздел `resource`.**
+   На проверенном родительском устройстве MMC должен быть ровно один такой раздел.
+   Проверьте потребителей в sysfs, начальный сектор (40960 по 512 байт),
+   размер (16777216 байт) и хеш всего раздела. Сверьте хеш раздела ядра
+   с сохранённым. При любом расхождении в идентификаторах, границах или данных остановитесь.
+4. Скопируйте оба образа в закрытый каталог на tmpfs. Проверьте там размеры,
+   заголовки RSCE и SHA-256. Сравните текущий раздел с ожидаемым исходным образом
+   напрямую. Откройте только проверенный раздел в монопольном режиме, ещё раз
+   сверьте номер устройства, размер и содержимое. Запишите выбранный образ
+   16 полными блоками по 1 МиБ, вызовите `fsync` и закройте раздел. При неполной
+   передаче или ошибке ввода-вывода остановитесь. До успешного обратного чтения
+   оставайтесь в системе восстановления.
+5. В каталоге в памяти задайте `target` как проверенный раздел, `image` как
+   подготовленный образ для замены, `expected` как его сохранённую сумму SHA-256.
+   Выполните проверки в той же оболочке. Используйте новый каталог без `readback.img`.
+   При любой ошибке оставайтесь в системе восстановления.
 
    ```sh
    set -eu
@@ -171,20 +171,20 @@ no automatic installer. See the [media preparation record](https://github.com/pO
    printf '%s  %s\n' "$expected" "$image" "$expected" readback.img "$expected" "$target" | sha256sum -c -
    ```
 
-6. Require all three hashes to match the saved replacement digest. Recheck
-   the kernel and SD resource, inspect `dmesg` for storage errors, then sync
-   and shut down. On this read-only SD system, logind can time out. Use
+6. Все три хеша должны совпасть с сохранённым хешем нового образа. Снова проверьте
+   ядро и `resource` на SD, просмотрите `dmesg` на наличие ошибок накопителя,
+   синхронизируйте запись и выключите плату. На этой SD с файловой системой
+   только для чтения возможен тайм-аут logind. Выполните
    `systemctl --no-block --job-mode=replace-irreversibly start poweroff.target`
-   and wait for shutdown. Disconnect power before removing the card.
-7. Boot without the card. Verify SSH, `storagemedia=emmc`, kernel and resource
-   hashes, SPI1 status and input names under `/sys/class/input/event*/device/name`.
-   The factory image disables SPI1 and lacks the header button. To return to
-   the working configuration, repeat from step 2 with the two roles reversed.
-   Test the [display and touch](ubuntu-spi.md) and [button](ubuntu-gpio-button.md)
-   physically. Unexpected initial bytes or a damaged boot chain require
-   separate diagnosis. The [installer test](https://github.com/pOmelchenko/nanopi_zero2/issues/4)
-   has its own acceptance criteria.
+   и дождитесь выключения. Отключите питание перед извлечением карты.
+7. Загрузитесь без карты. Проверьте SSH, `storagemedia=emmc`, хеши ядра
+   и `resource`, состояние SPI1 и имена устройств в `/sys/class/input/event*/device/name`.
+   В заводском образе SPI1 отключён и кнопки нет. Для возврата к рабочей
+   конфигурации повторите процедуру с шага 2, поменяв образы ролями.
+   На плате проверьте [дисплей с тачскрином](ubuntu-spi.md) и [кнопку](ubuntu-gpio-button.md). Неожиданное исходное
+   содержимое или повреждение цепочки загрузки требуют отдельной диагностики.
+   У [проверки установщика](https://github.com/pOmelchenko/nanopi_zero2/issues/4) отдельные критерии приёмки.
 
-If the board also fails to boot from independent media, capture UART output
-before considering loader mode or eFlasher. Both require a separate recovery
-plan with the appropriate backups and authorization.
+Если плата не загружается даже с независимого носителя, сохраните вывод UART.
+Переход в режим загрузчика или использование eFlasher требуют отдельного
+плана восстановления, соответствующих резервных копий и разрешения на запись.
