@@ -1,7 +1,7 @@
 # Разработка и квалификация NanoPi Zero2
 
 Начните с [настройки SPI1 на заводской Ubuntu](../guides/ubuntu-spi.md) или сверьте
-[результаты испытаний](../reference/validation/README.md).
+[результаты испытаний](../reference/validation/README.md) с [матрицей ОС](../reference/os-matrix.md).
 
 - [Восстановление с microSD](../reference/validation/README.md#resource-recovery-from-microsd) ([№5](https://github.com/pOmelchenko/nanopi_zero2/issues/5)) проверено только для раздела `resource` на eMMC в Ubuntu.
 - [Установка SPI в Ubuntu](../reference/validation/README.md#ubuntu-installer-on-microsd) ([№4](https://github.com/pOmelchenko/nanopi_zero2/issues/4)) проверена на чистых системах на microSD и при повторном запуске.
@@ -29,7 +29,7 @@
 восстановления. Укажите по отдельности подготовку команд, сборку и запуск на плате.
 
 После проверки на плате оформите руководство в `docs/guides/`, запишите результат
-в `docs/reference/validation/`. Храните образы, резервные
+в `docs/reference/validation/` и обновите матрицу ОС. Храните образы, резервные
 копии и журналы вне Git. В документации оставьте описание и контрольные суммы.
 
 <a name="qualification-issues"></a>
