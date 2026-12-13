@@ -1,22 +1,22 @@
 # Полный eFlasher-образ FriendlyElec Ubuntu
 
-**Статус: разработка.** Описан сборочный маршрут официального
-`ubuntu-noble-core-arm64`; сборка полного Ubuntu eFlasher и аппаратная установка
-этого комплекта не выполнены. Проверенный маршрут для заводской Ubuntu —
-[нативная сборка resource.img](../guides/resource-image.md).
-Исходники и patch зафиксированы в [описании зависимости](../../tools/dependencies/friendlyelec-kernel/README.md).
-Локальные пути `tools/` разрешаются от корня репозитория.
+**Стадия разработки.** Для `ubuntu-noble-core-arm64` описан порядок сборки.
+Полный комплект ещё не собирали и не устанавливали на плату.
+Испытания отслеживает [№8](https://github.com/pOmelchenko/nanopi_zero2/issues/8).
+На заводской Ubuntu проверена [сборка resource.img на плате](../guides/resource-image.md).
+Версии исходников и патчи указаны в [описании зависимости](../../tools/dependencies/friendlyelec-kernel/README.md).
+Пути `tools/` отсчитываются от корня репозитория.
 
 ## Собрать полный образ
 
-В этом сборочном маршруте kernel, `resource.img`, модули и rootfs
-формируются одним комплектом. Полная сборка eFlasher-образа Ubuntu
-и его аппаратная установка не выполнены.
+Ядро, `resource.img`, модули и корневая файловая система образуют единый комплект.
 
-Сборку выполнять на Linux x86_64 или ARM64. FriendlyElec рекомендует Ubuntu
+Собирайте образ в Linux x86_64 или ARM64. FriendlyElec рекомендует Ubuntu
 20.04 или новее.
 
-### 1. Получить официальный комплект и kernel
+<a name="1-получить-официальный-комплект-и-kernel"></a>
+
+### 1. Получить официальный комплект и ядро
 
 ```bash
 git clone --depth 1 --branch kernel-6.1.y \
@@ -32,7 +32,7 @@ git clone --depth 1 --branch nanopi6-v6.1.y \
   kernel-rk3528
 ```
 
-Исходники, на которых runbook проверялся 2026-08-01:
+При проверке 01.08.2026 использовали следующие версии исходников.
 
 ```text
 friendlyarm/kernel-rockchip
@@ -42,7 +42,7 @@ friendlyarm/sd-fuse_rk3528
 b35de9f870e0a0702ea33369154c9ec12494bcd1
 ```
 
-Если HEAD веток изменился, обязательно повторить `git apply --check` и проверить
+Если HEAD веток изменился, повторите `git apply --check` и проверьте
 SPI-разделы DTS.
 
 ### 2. Применить изменение DTS
@@ -50,7 +50,7 @@ SPI-разделы DTS.
 ```bash
 NANOPI_SPI_REPO=/path/to/nanopi-zero2-spi
 PATCH="$NANOPI_SPI_REPO/tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch"
-# Для подключённого XPT2046 использовать combined patch вместо display-only:
+# Для подключённого XPT2046 используйте общий патч вместо варианта только для дисплея:
 # PATCH="$NANOPI_SPI_REPO/tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1-touch.patch"
 
 git -C kernel-rk3528 apply --check \
@@ -64,13 +64,15 @@ git -C kernel-rk3528 diff -- \
   arch/arm64/boot/dts/rockchip/rk3528-nanopi-rev01.dts
 ```
 
-Patch изменяет только `rk3528-nanopi-rev01.dts`. В vendor kernel уже включены
-`CONFIG_SPI_ROCKCHIP=y` и `CONFIG_SPI_SPIDEV=y`; пересобирать конфигурацию
-драйверов специально для spidev не требуется. Для combined touch patch также
-уже доступны `CONFIG_TOUCHSCREEN_ADS7846=m` и установленный `ads7846.ko`; в
-готовой rootfs нужно добавить `ads7846` в `/etc/modules-load.d/`.
+Патч меняет только `rk3528-nanopi-rev01.dts`. В ядре производителя уже заданы
+`CONFIG_SPI_ROCKCHIP=y` и `CONFIG_SPI_SPIDEV=y`. Менять настройки драйверов
+для spidev не потребуется. Для варианта с тачскрином доступны
+`CONFIG_TOUCHSCREEN_ADS7846=m` и установленный `ads7846.ko`.
+В готовой корневой файловой системе добавьте `ads7846` в `/etc/modules-load.d/`.
 
-### 3. Собрать kernel и resource.img
+<a name="3-собрать-kernel-и-resourceimg"></a>
+
+### 3. Собрать ядро и resource.img
 
 ```bash
 BUILD_THIRD_PARTY_DRIVER=0 \
@@ -83,7 +85,7 @@ KERNEL_SRC="$PWD/kernel-rk3528" \
 ```text
 kernel.img
 resource.img
-rootfs.img с соответствующими kernel modules
+rootfs.img с соответствующими модулями ядра
 ```
 
 ### 4. Собрать установщик eMMC
@@ -102,24 +104,25 @@ tar xvzf emmc-flasher-images.tgz
 out/rk3528-eflasher-ubuntu-noble-core-6.1-arm64-YYYYMMDD.img
 ```
 
-Записать его на microSD и установить систему на eMMC по штатной процедуре
-FriendlyElec. Это уничтожает прежнее содержимое целевой eMMC, поэтому перед
-установкой сохранить необходимые данные.
+**При загрузке с такой карты `autostart=yes` автоматически запустит перезапись
+eMMC.** Сохраните данные и подготовьте способ восстановления. Запишите образ
+на microSD и установите систему на eMMC по инструкции FriendlyElec.
 
 ## Обновление только resource.img на тестовой плате
 
-Этот способ быстрее, но рискованнее полного eFlasher-образа. Использовать только
-для разработки при наличии UART и загрузочной recovery/microSD.
+Обновление одного раздела быстрее полной установки, но при ошибке плата может
+перестать загружаться. Используйте этот вариант только для разработки при наличии
+UART и загрузочной карты восстановления.
 
-Скопировать собранный файл на плату:
+Скопируйте собранный файл на плату.
 
 ```bash
 scp ubuntu-noble-core-arm64/resource.img \
   pi@192.168.1.88:/home/pi/resource.img.new
 ```
 
-На обследованной плате `resource` — `/dev/mmcblk2p4`. Перед записью проверить
-это повторно:
+На обследованной плате `resource` — `/dev/mmcblk2p4`. Перед записью проверьте
+это повторно.
 
 ```bash
 lsblk -o NAME,PATH,SIZE,PARTLABEL,FSTYPE,MOUNTPOINTS /dev/mmcblk2
@@ -132,7 +135,7 @@ lsblk -n -o PARTLABEL /dev/mmcblk2p4
 resource
 ```
 
-Сначала сохранить текущий раздел:
+Сначала сохраните текущий раздел.
 
 ```bash
 sudo dd \
@@ -144,7 +147,7 @@ sha256sum /home/pi/resource.img.before-spi
 sha256sum /home/pi/resource.img.new
 ```
 
-Только после проверки PARTLABEL и резервной копии записать новый ресурс:
+Только после проверки PARTLABEL и резервной копии запишите новый ресурс.
 
 ```bash
 sudo dd \
@@ -161,6 +164,6 @@ sudo reboot
 
 ## Проверка готового решения
 
-После сборки и установки пройти [проверки Ubuntu](../guides/ubuntu-spi.md),
-сохранить версии и хеши образов, результаты холодной загрузки, дисплея,
-тача и восстановления. До этого полный образ остаётся сборочным вариантом.
+После сборки и установки выполните [проверки Ubuntu](../guides/ubuntu-spi.md),
+сохраните версии и хеши образов, результаты холодной загрузки, дисплея,
+тачскрина и восстановления. До этого полный образ остаётся сборочным вариантом.

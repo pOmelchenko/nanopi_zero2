@@ -1,8 +1,8 @@
 # Проверенные конфигурации NanoPi Zero2
 
-Результаты относятся к указанным образам и дисплею
-`2.8" TFT 240xRGBx320 V1.1`. Они задают границы применимости руководств.
-Незавершённые проверки перечислены в [разработке](../../development/README.md).
+Результаты относятся к указанным образам и дисплею `2.8" TFT 240xRGBx320 V1.1`.
+По ним можно определить границы применимости руководств. Незавершённые проверки
+перечислены в [разделе разработки](../../development/README.md).
 
 ## FriendlyElec Ubuntu — физическая проверка 2026-08-01
 
@@ -10,111 +10,110 @@
 | --- | --- |
 | SBC | FriendlyElec NanoPi Zero2 / RK3528 |
 | ОС | Ubuntu 24.04.3 LTS, `ubuntu-noble-core-arm64`, arm64 |
-| Ядро | `6.1.141`, FriendlyElec build `#27` |
-| Python | 3.12.3; libgpiod 2.2.1 в venv |
-| Накопитель | eMMC 233 GiB; раздел `resource` определялся по PARTLABEL |
-| Kernel source | `221af17f44d3b513b53b694d5b41614e53c5ab1b` |
-| Дисплей | SPI1 CS0, `/dev/spidev1.0`, 1 MHz; RESET FPC23, DC FPC25 |
-| Тач | SPI1 CS1, `ads7846`, `ADS7846 Touchscreen`, в этом прогоне `/dev/input/event2` |
-| IRQ | FPC4 / GPIO4_A4, active low |
+| Ядро | `6.1.141`, сборка FriendlyElec `#27` |
+| Python | 3.12.3; libgpiod 2.2.1 в виртуальном окружении |
+| Накопитель | eMMC 233 ГиБ; раздел `resource` определялся по PARTLABEL |
+| Исходники ядра | `221af17f44d3b513b53b694d5b41614e53c5ab1b` |
+| Дисплей | SPI1 CS0, `/dev/spidev1.0`, 1 МГц; RESET FPC23, DC FPC25 |
+| Тачскрин | SPI1 CS1, `ads7846`, `ADS7846 Touchscreen`, в этом прогоне `/dev/input/event2` |
+| IRQ | FPC4 / GPIO4_A4, активный низкий уровень |
 
 ### Результат дисплея и DTB
 
 | Этап | Статус |
 |---|---|
-| Инвентаризация голой Ubuntu 24.04.3 | Выполнена по SSH |
+| Инвентаризация исходной Ubuntu 24.04.3 | Выполнена по SSH |
 | SPI1 в исходном DTB имеет `disabled` | Проверено на работающей плате |
 | GPIO4 соответствует `/dev/gpiochip4` | Проверено на работающей плате |
-| Vendor patch применяется к kernel tree | Проверено через `git apply` |
+| Патч применяется к исходникам ядра | Проверено через `git apply` |
 | Python-скрипт с `--bus 1 --reset 0` | Проверено на дисплее |
 | Нативная сборка DTB и `resource.img` на NanoPi | Выполнена |
 | Загрузка изменённого `resource.img` | Выполнена, `/dev/spidev1.0` создан |
-| Вывод тестовой таблицы и кириллицы | Выполнен на 1 MHz |
+| Вывод тестовой таблицы и кириллицы | Выполнен на 1 МГц |
 | Проверка SSH и `dmesg` после вывода | Выполнена, ошибок нет |
-| Сборка полного eFlasher Ubuntu image | Не выполнена |
+| Сборка полного образа Ubuntu eFlasher | Не выполнена |
 
 ### Результат совместной работы с XPT2046
 
 - Дисплей на CS0 работает при активном `ads7846` на CS1.
-- Ядро выдаёт X `0..3550`, Y `350..3650`, pressure `0..2000`, BTN_TOUCH press/release.
+- Ядро выдаёт X `0..3550`, Y `350..3650`, давление `0..2000`, события нажатия и отпускания BTN_TOUCH.
 - Точные нажатия на пять экранных мишеней дали максимум линейной ошибки `2.1 px`.
 - IRQ-счётчик не изменился за пять секунд без касаний (`delta=0`).
-- После контрольной перезагрузки дисплей и input-устройство поднялись вместе.
+- После контрольной перезагрузки дисплей и устройство ввода поднялись вместе.
 
-Device Tree и коэффициенты конкретного экземпляра:
-[справочник дисплея и тача](../display-and-touch.md). Пяти-точечный прогон
-не заменяет длительную нагрузку и расширенную калибровку.
+Дерево устройств и коэффициенты конкретного экземпляра приведены
+в [справочнике дисплея и тачскрина](../display-and-touch.md). Для оценки точности и длительной работы
+нужны дополнительные проверки.
 
 ### Хеши образов этого прогона
 
 | Артефакт | SHA-256 |
 | --- | --- |
 | Заводской раздел resource | `553d5b6b97512e00c2ab9d671ba30ae07324d3b1c1b52ea0b82ef3e961561297` |
-| Display-only resource.img, запись и readback | `0fa020c4b3d754efd39ad543dbf43a6a1c5cd9eb719408c65faf03caae021df1` |
-| Совместный resource.img display+touch | `4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4` |
+| resource.img только с дисплеем, запись и обратное чтение | `0fa020c4b3d754efd39ad543dbf43a6a1c5cd9eb719408c65faf03caae021df1` |
+| resource.img с дисплеем и тачскрином | `4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4` |
 
-Эти значения идентифицируют конкретный проверенный образ, а не все релизы
-FriendlyElec. Оригинальные образы и raw JSON измерений в репозитории
-не сохранены; результаты представлены описанием прогона.
+Хеши относятся к этому образу. Исходные образы и файлы JSON с измерениями
+в репозиторий не включены.
 
-## FPC14 header button on FriendlyElec Ubuntu · 2026-12-13
+<a name="fpc14-header-button-on-friendlyelec-ubuntu--2026-12-13"></a>
 
-Follow [qualification issue #2](https://github.com/pOmelchenko/nanopi_zero2/issues/2)
-for the counted repeat with touch input and latency measurements.
+## Кнопка FPC14 в FriendlyElec Ubuntu · 2026-12-13
 
-NanoPi Zero2, Ubuntu 24.04.3 arm64, kernel `6.1.141 #27`, 233 GiB eMMC.
-The [button build](../../guides/ubuntu-gpio-button.md) used
-[board tools at 46e8d2b](https://github.com/pOmelchenko/nanopi_zero2/tree/46e8d2be7de0fb450b07d9b818c3a7d3a40f16af)
-and FriendlyElec kernel `221af17f44d3b513b53b694d5b41614e53c5ab1b`.
+Повторный опыт с подсчётом нажатий, вводом с тачскрина и измерением задержек
+описан в [задаче №2](https://github.com/pOmelchenko/nanopi_zero2/issues/2).
 
-| Artifact | SHA-256 |
+NanoPi Zero2, Ubuntu 24.04.3 arm64, ядро `6.1.141 #27`, eMMC 233 ГиБ.
+Для [сборки с кнопкой](../../guides/ubuntu-gpio-button.md) использовали [инструменты версии 46e8d2b](https://github.com/pOmelchenko/nanopi_zero2/tree/46e8d2be7de0fb450b07d9b818c3a7d3a40f16af) и ядро
+FriendlyElec `221af17f44d3b513b53b694d5b41614e53c5ab1b`.
+
+| Артефакт | SHA-256 |
 | --- | --- |
-| Original 16 MiB `resource` on the board and backup on the workstation | `4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4` |
+| Исходный `resource` объёмом 16 МиБ на плате и его копия на рабочей станции | `4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4` |
 | `resource.button.img` | `6e6e9f205501d6aed2f60615bd530041b0d778775fb14d019df622b376ef73e4` |
-| `rk3528-nanopi-rev01.dtb` with the button | `af01f4b303e450d3e355974642998c6531f1a8a793279234331b6e1ace7902db` |
+| `rk3528-nanopi-rev01.dtb` с кнопкой | `af01f4b303e450d3e355974642998c6531f1a8a793279234331b6e1ace7902db` |
 
-The native build matched the installed `spi1-touch` DTB byte for byte.
-Unpacking both images and comparing the 40 files showed only the board
-DTB changed. The new nodes select GPIO1 line 12, pull-up, active low,
-`KEY_PROG1` (148) and a 20 ms debounce interval. Rebuilding from the
-button image produced identical bytes. An existing output was rejected.
+Собранный на плате DTB побайтно совпал с установленным вариантом `spi1-touch`.
+После распаковки обоих образов сравнили 40 файлов. Изменился только DTB платы.
+Новые узлы задают линию 12 GPIO1, подтяжку вверх, активный низкий уровень,
+`KEY_PROG1` (148) и подавление дребезга 20 мс. Повторная сборка из образа
+с кнопкой дала те же байты. Скрипт отказался перезаписать существующий файл.
 
-The same build also matched the archived factory and display-only
-backups listed above. Those two variants were build-tested only.
+Та же сборка подтвердила совпадение с указанными выше архивными копиями
+заводского варианта и варианта только с дисплеем. Для них проверяли только сборку.
 
-Only the `spi1-touch` variant was written to eMMC. Direct readback
-matched the new image before reboot. The partition still matched after
-boot. Linux registered `NanoPi Zero2 header button` at `event2` and
-`ADS7846 Touchscreen` at `event3`. The latter previously used `event2`.
-Select input devices by name. The display node `/dev/spidev1.0` was present.
-Touch coordinates were outside the scope of the button run.
+На eMMC записали только вариант `spi1-touch`. Прямое чтение перед перезагрузкой
+и проверка после неё подтвердили совпадение с новым образом. Linux зарегистрировал
+`NanoPi Zero2 header button` как `event2`, а `ADS7846 Touchscreen` как `event3`
+вместо прежнего `event2`. Выбирайте устройства по имени. Узел `/dev/spidev1.0`
+присутствовал. Координаты касания в этом опыте не проверяли.
 
-With the switch disconnected, pinctrl reported pull-up on GPIO1_B4 and
-debugfs showed an active-low IRQ input at high level. The live Device Tree
-specified 20 ms. The evdev capability bits included `KEY_PROG1` and excluded
-`EV_REP`. The key was released and the input stream and IRQ counter stayed
-idle for 10 seconds. A separate 30-second run of `button_counter.py`
-selected the button by name and reported no presses or releases.
+При отключённой кнопке pinctrl показывал подтяжку GPIO1_B4 вверх, debugfs —
+высокий уровень на входе IRQ с активным низким уровнем. В загруженном дереве
+устройств был задан интервал 20 мс. В возможностях evdev присутствовал `KEY_PROG1`
+и отсутствовал `EV_REP`. Кнопка была отпущена. За 10 секунд не было событий ввода
+или новых IRQ. В отдельном опыте `button_counter.py` нашёл кнопку по имени
+и за 30 секунд не зарегистрировал ни нажатий, ни отпусканий.
 
-### Physical button and ILI9341 counter
+<a name="physical-button-and-ili9341-counter"></a>
 
-After shutdown and power removal, the operator connected a normally open
-switch between FPC14 and FPC16. The board booted with the same partition
-digest. The [color counter](../../guides/ubuntu-gpio-button.md#color-counter-demo)
-ran as a transient `nanopi-button-demo` service using the display environment
-with Pillow 10.2.0 and libgpiod 2.2.1. The three deployed scripts matched
-the [tool hashes](../../../tools/SHA256SUMS) for this change.
+### Физическая кнопка и счётчик на ILI9341
 
-The first 28 cycles in the service journal contained 28 alternating
-`KEY_PROG1` press/release pairs, zero repeat events and one completed
-display update per press. The first 27 holds lasted 97–181 ms. The 28th
-lasted 3.255 s and incremented the counter once. The operator confirmed
-that both the number and color changed. The service had no restarts and
-the kernel reported no SPI transfer errors.
+После выключения платы и отключения питания оператор подключил нормально
+разомкнутый выключатель между FPC14 и FPC16. При загрузке хеш раздела остался
+прежним. [Цветной счётчик](../../guides/ubuntu-gpio-button.md#color-counter-demo) работал как временная служба `nanopi-button-demo`
+с Pillow 10.2.0 и libgpiod 2.2.1. Три установленных скрипта совпали
+с [контрольными суммами инструментов](../../../tools/SHA256SUMS) этой версии.
 
-The following excerpt records the first 28 down-to-up intervals from
-`journalctl -b -u nanopi-button-demo -o cat`, in milliseconds rounded to
-the nearest millisecond. Frame completion counts ran from 1 through 28.
+В первых 28 циклах журнал службы показал 28 чередующихся пар нажатия
+и отпускания `KEY_PROG1`, ноль повторов и одно завершённое обновление дисплея
+на нажатие. Первые 27 удержаний длились 97–181 мс. 28-е длилось 3,255 с
+и увеличило счётчик один раз. Оператор подтвердил изменение числа и цвета.
+Перезапусков службы и ошибок передачи SPI в ядре не было.
+
+Ниже приведены первые 28 интервалов между нажатием и отпусканием из
+`journalctl -b -u nanopi-button-demo -o cat` с округлением до миллисекунды.
+Номера завершённых кадров шли от 1 до 28.
 
 ```text
   1–10   181 133  98 137 123 156 165 136 125 149
@@ -122,352 +121,340 @@ the nearest millisecond. Frame completion counts ran from 1 through 28.
  21–28   121  97 151 144 122 124 137 3255
 ```
 
-The raw button IRQ count rose from 1170 to 1216 between the snapshots
-after cycles 27 and 28. Only one down/up pair reached evdev in that
-interval. Raw interrupts can include contact chatter. These samples do
-not isolate individual electrical edges. The intervals measure how long
-the button was held. They do not measure latency. The operator confirmed
-the long hold. No independent count of the first 27 presses was recorded.
-The touchscreen was registered throughout this run. No touches were
-recorded as part of this sample.
+Между снимками после циклов 27 и 28 число IRQ кнопки выросло с 1170 до 1216.
+В evdev поступила одна пара событий. Прерывания могут включать дребезг контактов.
+Отдельные электрические фронты по этим данным выделить нельзя. Интервалы
+показывают длительность удержания. Задержку здесь не измеряли. Оператор
+подтвердил долгое удержание. Независимого подсчёта первых 27 нажатий не было.
+Тачскрин оставался зарегистрированным, касания в эту выборку не включали.
 
-## Resource recovery from microSD
+<a name="resource-recovery-from-microsd"></a>
 
-On 2026-12-13 the [recovery test](https://github.com/pOmelchenko/nanopi_zero2/issues/5)
-used an isolated NanoPi Zero2 with the same Ubuntu 24.04.3 arm64 base,
-FriendlyElec kernel `6.1.141 #27` and 233 GiB eMMC as the FPC14 test.
-The [ILI9341 and XPT2046](../display-and-touch.md) shared SPI1. The
-SS-5GLC switch connected FPC14 to FPC16. The [board package](https://github.com/pOmelchenko/nanopi_zero2/tree/578f471a5631d0d78da043128377c51986d25fcc)
-pins kernel source `221af17f44d3b513b53b694d5b41614e53c5ab1b`.
-The [microSD procedure](../../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd)
-used [FriendlyElec sd-fuse_rk3528](https://github.com/friendlyarm/sd-fuse_rk3528/tree/b35de9f870e0a0702ea33369154c9ec12494bcd1).
+## Восстановление раздела resource с microSD
 
-| Partition | SHA-256 |
+13.12.2026 [восстановление](https://github.com/pOmelchenko/nanopi_zero2/issues/5) проверили на отдельной NanoPi Zero2 с той же
+Ubuntu 24.04.3 arm64, ядром FriendlyElec `6.1.141 #27` и eMMC 233 ГиБ, что
+и в опыте FPC14. [ILI9341 и XPT2046](../display-and-touch.md) делили SPI1. Выключатель SS-5GLC соединял
+FPC14 с FPC16. В [пакете платы](https://github.com/pOmelchenko/nanopi_zero2/tree/578f471a5631d0d78da043128377c51986d25fcc) зафиксировано ядро
+`221af17f44d3b513b53b694d5b41614e53c5ab1b`. Для [восстановления с microSD](../../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd)
+использовали [FriendlyElec sd-fuse_rk3528](https://github.com/friendlyarm/sd-fuse_rk3528/tree/b35de9f870e0a0702ea33369154c9ec12494bcd1).
+
+| Раздел | SHA-256 |
 | --- | --- |
-| Factory `resource` | `553d5b6b97512e00c2ab9d671ba30ae07324d3b1c1b52ea0b82ef3e961561297` |
-| Working display, touch and button `resource` | `6e6e9f205501d6aed2f60615bd530041b0d778775fb14d019df622b376ef73e4` |
-| eMMC `kernel` | `349fbd72d020d72bdef925f8b03e76b4614f4c8bf35290d42461796b73df48a5` |
+| Заводской `resource` | `553d5b6b97512e00c2ab9d671ba30ae07324d3b1c1b52ea0b82ef3e961561297` |
+| Рабочий `resource` с дисплеем, тачскрином и кнопкой | `6e6e9f205501d6aed2f60615bd530041b0d778775fb14d019df622b376ef73e4` |
+| `kernel` на eMMC | `349fbd72d020d72bdef925f8b03e76b4614f4c8bf35290d42461796b73df48a5` |
 
-The [backup check](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669606424)
-verified all 40 entries. Only `rk3528-nanopi-rev01.dtb` differed.
-The [recovery card](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669966736)
-booted from its own rootfs on `/dev/mmcblk0p8` with Ethernet SSH and no eMMC
-mounts. The SD and eMMC each had a `resource` label. The matched eMMC target
-was `/dev/mmcblk2p4` at sector 40960.
+При [проверке копии](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669606424) сверили все 40 записей. Отличался только
+`rk3528-nanopi-rev01.dtb`. [Карта восстановления](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7669966736) загрузилась со своей
+корневой файловой системой на `/dev/mmcblk0p8`. Работал SSH по Ethernet,
+разделы eMMC не монтировались. На обоих носителях была метка `resource`.
+На eMMC нужным оказался раздел `/dev/mmcblk2p4` с начальным сектором 40960.
 
-The factory write passed direct readback of all 16,777,216 bytes. With the
-card removed, SSH returned on eMMC and both factory and kernel digests
-matched. SPI1 was disabled. Only `adc-keys` and `adc2-keys` remained.
+Прямое чтение после записи заводского образа подтвердило все 16 777 216 байт.
+После извлечения карты и загрузки с eMMC вернулся SSH. Хеши заводского образа
+и ядра совпали. SPI1 был отключён. Остались только `adc-keys` и `adc2-keys`.
 
-A second SD boot confirmed the factory bytes before the return write.
-Direct readback then matched the working image byte for byte. The kernel
-partition and SD resource retained their recorded digests on both passes.
-After card removal, Ethernet SSH returned on eMMC. The running system
-reported `storagemedia=emmc`, `root=/dev/mmcblk2p8`, SPI1 enabled,
-`/dev/spidev1.0`, `ADS7846 Touchscreen` and `NanoPi Zero2 header button`.
-The working image and kernel hashes matched again.
+При второй загрузке с SD перед обратной записью подтвердили заводское содержимое.
+После записи прямое чтение побайтно совпало с рабочим образом. Хеши раздела ядра
+и `resource` на SD сохранились в обоих проходах. После извлечения карты
+и загрузки с eMMC вернулся SSH по Ethernet. Система показала `storagemedia=emmc`,
+`root=/dev/mmcblk2p8`, включённый SPI1, `/dev/spidev1.0`, `ADS7846 Touchscreen`
+и `NanoPi Zero2 header button`. Хеши рабочего образа и ядра снова совпали.
 
-The operator confirmed the blue `TOUCH CENTER` prompt and green `TOUCH OK`
-after a single tap. The event stream contained one press and release.
-Pressure returned to zero. The next 10.202 s produced no extra event or
-IRQ increment. At 1 MHz the [button demo](../../guides/ubuntu-gpio-button.md#color-counter-demo)
-displayed 1, 2 and 3. The two short presses and hold lasted 0.499, 0.569
-and 3.701 s. The operator saw 3 on yellow. The service stayed active with
-zero restarts. The [test report](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7670657781)
-includes the checksums of the touch record and button event excerpt.
+Оператор подтвердил синюю подсказку `TOUCH CENTER` и зелёную `TOUCH OK` после
+одного касания. В потоке была одна пара событий, давление вернулось к нулю.
+За 10,202 с новых событий и IRQ не было. При 1 МГц [счётчик кнопки](../../guides/ubuntu-gpio-button.md#color-counter-demo) показал
+1, 2 и 3. Два коротких нажатия и удержание длились 0,499, 0,569 и 3,701 с.
+Оператор увидел 3 на жёлтом фоне. Служба оставалась активной без перезапусков.
+В [отчёте](https://github.com/pOmelchenko/nanopi_zero2/issues/5#issuecomment-7670657781) приведены хеши записи касания и фрагмента событий кнопки.
 
-The SD root was read-only with empty userdata. First-use, logind, time sync,
-rfkill and log saving failed on that system. Allow for slow SSH login and
-use the workstation clock for evidence. The first shutdown reported a
-logind timeout. The second used the systemd poweroff target directly.
-This exercise covered two known images on one healthy board. A corrupt
-bootloader, damaged partition table and full OS recovery remain untested.
+Корень на SD был доступен только для чтения, `userdata` пуст. На этой системе
+не сработали службы первого запуска, logind, синхронизации времени, rfkill
+и сохранения журнала. Учитывайте медленный вход по SSH и сверяйте время по рабочей
+станции. При первом выключении истекло время ожидания logind. Во второй раз
+напрямую вызвали цель выключения systemd. Опыт охватывает два известных образа
+на одной исправной плате. Повреждение загрузчика и разметки, а также полное
+восстановление ОС не проверяли.
 
-## Ubuntu installer on microSD
+<a name="ubuntu-installer-on-microsd"></a>
 
-On 2026-12-13 [#4](https://github.com/pOmelchenko/nanopi_zero2/issues/4)
-tested the [packaged installer](https://github.com/pOmelchenko/nanopi_zero2/blob/a6ce3d5006ba9d6e6b8aee2b6ae21f383a9f3217/tools/target/enable_spi1.sh)
-on the [recovery fixture](#resource-recovery-from-microsd). Both modes used
-Ubuntu 24.04.3 arm64, kernel `6.1.141 #27` and the same ILI9341/XPT2046
-[SPI1 harness](../display-and-touch.md). The card retained its rescue marker
-and SSH configuration. Each mode started with the same factory resource,
-a fresh writable OS layer and a clean checkout of the pinned kernel from
-cached Git objects. The installer ran apt and its native build each time.
+## Установщик SPI в Ubuntu на microSD
 
-The [preflight](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7670838243)
-tested the ambiguous case with both resources write-protected. The installer
-refused two targets and left both hashes unchanged. For the actual writes,
-the fixture booted from the card with its own userdata. The unused eMMC
-controller was temporarily detached after verifying the physical devices
-and checking for mounts, swap and active holders. The card was the sole
-visible target. Keep the [recovery procedure](../../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd)
-available before installing.
+13.12.2026 в [№4](https://github.com/pOmelchenko/nanopi_zero2/issues/4) проверили [скрипт установки SPI](https://github.com/pOmelchenko/nanopi_zero2/blob/a6ce3d5006ba9d6e6b8aee2b6ae21f383a9f3217/tools/target/enable_spi1.sh) на [стенде восстановления](#resource-recovery-from-microsd).
+В обоих режимах использовали Ubuntu 24.04.3 arm64, ядро `6.1.141 #27` и ту же
+[схему SPI1](../display-and-touch.md) с ILI9341 и XPT2046. На карте сохранились метка восстановления
+и настройки SSH. Каждый опыт начинали с одного и того же заводского `resource`,
+чистого слоя ОС для записи и чистой копии зафиксированного ядра из кеша
+объектов Git. Установщик каждый раз запускал apt и сборку на плате.
 
-| Run | Partition SHA-256 | Result after repeat and reboot |
+При [предварительной проверке](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7670838243) оба раздела `resource` защитили от записи.
+Установщик отклонил неоднозначный выбор из двух целей. Оба хеша сохранились.
+Для записи плату загрузили с карты с собственным `userdata`. После сверки
+устройств и проверки монтирования, подкачки и активных потребителей временно
+отключили неиспользуемый контроллер eMMC. Единственной видимой целью осталась
+карта. До установки подготовьте [способ восстановления](../../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd).
+
+| Режим | SHA-256 раздела | Результат после повтора и перезагрузки |
 | --- | --- | --- |
-| [Display only](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671007602) | `0fa020c4b3d754efd39ad543dbf43a6a1c5cd9eb719408c65faf03caae021df1` | SPI1 CS0 and `/dev/spidev1.0`, no CS1 touch node or autoload file |
-| [Display and touch](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671426232) | `4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4` | CS0 display, one `ADS7846 Touchscreen` on CS1 and one `ads7846` autoload entry |
+| [Только дисплей](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671007602) | `0fa020c4b3d754efd39ad543dbf43a6a1c5cd9eb719408c65faf03caae021df1` | SPI1 CS0 и `/dev/spidev1.0`, нет узла тачскрина на CS1 и файла автозагрузки |
+| [Дисплей и тачскрин](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671426232) | `4c34f6602fa120ad5599e6502348b62cd3a444bc832cf37a13590fc6f86543c4` | Дисплей на CS0, один `ADS7846 Touchscreen` на CS1 и одна запись автозагрузки `ads7846` |
 
-Both backups matched the factory digest above. Direct readback matched
-each generated image, and all 39 other payloads were unchanged. Each
-[mode](../../guides/ubuntu-spi.md#choose-the-installation-mode-before-writing)
-used `bash enable_spi1.sh --install --work-dir "$PWD"` in its own work
-directory, adding `--touch` for the second mode. After a separate reboot,
-the same command returned without another run or backup. The resource and autoload contents
-were unchanged. A second reboot confirmed the same devices by name. Neither
-installer mode adds the FPC14 button. A separate attempt to add `--touch`
-to the display-only image stopped at the factory DTB comparison.
+Обе резервные копии совпали с заводским хешем выше. Прямое чтение подтвердило
+каждый собранный образ, остальные 39 файлов не изменились. Каждый [режим](../../guides/ubuntu-spi.md#choose-the-installation-mode-before-writing)
+проверяли в отдельном каталоге командой `bash enable_spi1.sh --install --work-dir "$PWD"`,
+во втором добавляли `--touch`. После отдельной перезагрузки повторная команда
+завершалась без новой сборки и копии. Содержимое `resource` и автозагрузка
+не менялись. Вторая перезагрузка подтвердила те же имена устройств.
+Ни один режим не добавляет кнопку FPC14. Отдельная попытка
+добавить `--touch` к образу только с дисплеем остановилась на сравнении с заводским DTB.
 
-The operator verified a full display-only pattern at 500 kHz. At 1 MHz,
-two transfers showed green and purple areas in the lower checkerboard.
-One diagnostic with a separate address window for each row removed the
-large patches. See the [transfer comparison](#ili9341-transfer-comparison)
-for the repeat counts and operating limit.
+Оператор подтвердил всю таблицу при 500 кГц без тачскрина. При 1 МГц дважды
+появились зелёные и фиолетовые участки внизу сетки. В одном опыте с отдельным
+адресным окном на строку крупные пятна исчезли. Повторы и рабочая частота
+приведены в [сравнении режимов](#ili9341-transfer-comparison).
 
-After the touch repeat, `test_xpt2046.py --bus 1 --reset 0 --speed 500000`
-completed five press/release pairs. The operator saw the green success
-screen. Maximum absolute residuals on the five fitted points were 4.536 px
-on X and 4.393 px on Y. A 10.201 s idle check recorded zero extra IRQs and
-input events. The test excluded the initial remote Git fetch, the combined
-`--reboot` flag and installer writes to eMMC.
+После повтора с тачскрином `test_xpt2046.py --bus 1 --reset 0 --speed 500000`
+зарегистрировал пять пар нажатия и отпускания. Оператор увидел зелёный экран
+успешной проверки. Максимальные абсолютные остатки подгонки на тех же пяти
+точках составили 4,536 пикселя по X и 4,393 по Y. За 10,201 с покоя новых IRQ
+и событий ввода не было. Первичную загрузку из удалённого Git, использование
+`--reboot` вместе с установкой и запись установщиком на eMMC здесь не проверяли.
 
-## ILI9341 transfer comparison
+<a name="ili9341-transfer-comparison"></a>
 
-On 2026-12-13 [#13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
-compared the same 240 × 320 pattern on the NanoPi Zero2 with the
-[shared harness](../display-and-touch.md) unchanged. **Use 500 kHz for
-initial visual checks on this setup.** It passed on both boot configurations.
-The full-frame path at 1 MHz failed twice on the display-only boot.
-The [bench report](https://github.com/pOmelchenko/nanopi_zero2/issues/13#issuecomment-7671940465)
-includes the frame order, timings and evidence checksums.
+## Сравнение режимов передачи на ILI9341
 
-Both systems ran FriendlyElec Ubuntu 24.04.3 arm64, kernel `6.1.141 #27`.
-The [display-only microSD run](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671007602)
-kept the XPT2046 wired with no CS1 node. The [eMMC button build](#physical-button-and-ili9341-counter)
-had the display on CS0, `ads7846` on CS1 and the FPC14 button. Both used
-the same [display script](https://github.com/pOmelchenko/nanopi_zero2/blob/f439e7041b5d676813b49979fa108348a7dcce22/tools/target/test_ili9341.py)
-and generated the same 153,600 RGB565 bytes before SPI transmission.
-Their SHA-256 was `96e9a3742c94fd149b359d1fdbe039f0b2416824314e3b801cac459c18372e93`.
+13.12.2026 в [№13](https://github.com/pOmelchenko/nanopi_zero2/issues/13) сравнили одну таблицу 240 × 320 на NanoPi Zero2 без
+изменения [проводки](../display-and-touch.md). **Начинайте визуальную проверку этого стенда с 500 кГц.**
+Этот режим прошёл на обоих носителях. На 1 МГц передача целого кадра без
+тачскрина дважды дала искажения. В [отчёте](https://github.com/pOmelchenko/nanopi_zero2/issues/13#issuecomment-7671940465) приведены порядок кадров,
+время передачи и хеши результатов.
 
-### Visual results
+Обе системы работали на FriendlyElec Ubuntu 24.04.3 arm64 с ядром `6.1.141 #27`.
+На [microSD с одним дисплеем](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671007602) XPT2046 оставался подключённым без узла CS1.
+В [сборке с кнопкой на eMMC](#physical-button-and-ili9341-counter) работали дисплей на CS0, `ads7846` на CS1 и FPC14.
+Один и тот же [скрипт дисплея](https://github.com/pOmelchenko/nanopi_zero2/blob/f439e7041b5d676813b49979fa108348a7dcce22/tools/target/test_ili9341.py) перед отправкой по SPI создавал одинаковые
+153 600 байт RGB565 с SHA-256 `96e9a3742c94fd149b359d1fdbe039f0b2416824314e3b801cac459c18372e93`.
 
-Counts show passes / failures for the lower checkerboard and diagonals.
-A pass required aligned cells, no broad green or purple patches and no
-blue sections in the orange diagonals. The photos also showed fine lines.
-Two pre-reboot shots had glare over the upper bars. The counts cover the
-reported defect, without certifying every pixel.
+<a name="visual-results"></a>
 
-| Requested speed and address window | Display only, microSD | Display and touch, eMMC | Same eMMC after reboot |
+### Результаты осмотра
+
+В таблице приведены количества успешных и неуспешных проверок нижней сетки
+и диагоналей. Для успеха требовались ровные клетки, отсутствие крупных зелёных
+или фиолетовых пятен и синих участков на оранжевых диагоналях. На фотографиях
+видны также тонкие линии. На двух снимках до перезагрузки верхние полосы
+засвечены. Оценивали указанный дефект, попиксельную проверку не проводили.
+
+| Заданная частота и адресное окно | Дисплей, microSD | Дисплей и тачскрин, eMMC | Та же eMMC после перезагрузки |
 | --- | --- | --- | --- |
-| 1 MHz, full frame | 0 / 2 | 2 / 0 | 1 / 0 |
-| 500 kHz, full frame | 1 / 0 | 2 / 0 | 1 / 0 |
-| 1 MHz, one window per row | 1 / 0 | 2 / 0 | 1 / 0 |
+| 1 МГц, целый кадр | 0 / 2 | 2 / 0 | 1 / 0 |
+| 500 кГц, целый кадр | 1 / 0 | 2 / 0 | 1 / 0 |
+| 1 МГц, окно на строку | 1 / 0 | 2 / 0 | 1 / 0 |
 
-The microSD column reuses four held frames from #4. The white screen
-reported around a reboot had no confirmed inspection interval and is
-excluded. On eMMC the operator advanced each held frame with the button.
-The [row diagnostic](../../guides/troubleshooting.md#compare-ili9341-address-windows)
-kept the same 320 writes of 480 bytes each. It sent new column, page and
-memory-write commands for each row. Each visual run started with panel
-initialization. CS1 had no traffic during any of the nine eMMC draws.
+В столбце microSD учтены четыре кадра из №4, оставленные на экране для осмотра.
+Белый экран при перезагрузке исключили из-за неопределённого времени наблюдения.
+На eMMC оператор переключал кадры кнопкой. [Построчный тест](../../guides/troubleshooting.md#compare-ili9341-address-windows) сохранил 320 записей
+по 480 байт. Для каждой строки заново отправлялись команды выбора столбцов,
+страниц и записи в память. Каждый опыт начинался с инициализации дисплея.
+На CS1 не было обмена ни при одной из девяти отрисовок на eMMC.
 
-### SPI and touch observations
+<a name="spi-and-touch-observations"></a>
 
-Separate eMMC traces before reboot recorded CS0 selection, DC writes
-and SPI transfer start and stop events. Each transfer had its own CS
-assertion and release. DC was low for commands and high for data.
-All address arguments and the first 64 bytes of every pixel row matched
-the expected data in all three traces. These additional frames were
-excluded from the visual counts.
+### Наблюдения за SPI и тачскрином
 
-| Mode | Transfers | TX bytes including commands | Median 480-byte transfer | Median time between row starts |
+В отдельных трассировках на eMMC до перезагрузки записали выбор CS0, запись DC,
+начало и конец передач SPI. Для каждой передачи CS активировался и отпускался
+отдельно. DC имел низкий уровень для команд и высокий для данных.
+Во всех трёх трассировках совпали все адресные аргументы и первые 64 байта
+каждой строки пикселей. В визуальную статистику эти кадры не включали.
+
+| Режим | Передач | Байт TX с командами | Медиана передачи 480 байт | Медиана интервала между началами строк |
 | --- | ---: | ---: | ---: | ---: |
-| 1 MHz, full frame | 325 | 153,611 | 3.881 ms | 5.051 ms |
-| 500 kHz, full frame | 325 | 153,611 | 7.722 ms | 8.889 ms |
-| 1 MHz, row windows | 1,920 | 157,120 | 3.894 ms | 5.669 ms |
+| 1 МГц, целый кадр | 325 | 153 611 | 3,881 мс | 5,051 мс |
+| 500 кГц, целый кадр | 325 | 153 611 | 7,722 мс | 8,889 мс |
+| 1 МГц, окна по строкам | 1 920 | 157 120 | 3,894 мс | 5,669 мс |
 
-After reboot, the 500 kHz full frame took 2.842 s. Three 160 × 88
-updates at (40, 208) took 524.32–530.13 ms each. A stylus contact on the
-target produced one press and release with coordinates and pressure.
-The green `TOUCH OK` panel appeared, then the original checkerboard and
-diagonals returned. The following 10.014 s had zero input events and
-zero additional touch IRQs. Neither SPI device reported errors or timeouts.
+После перезагрузки целый кадр при 500 кГц занял 2,842 с. Три обновления области
+160 × 88 с началом в (40, 208) заняли по 524,32–530,13 мс. Касание мишени стилусом
+дало одно нажатие и отпускание с координатами и давлением. Появилась зелёная
+панель `TOUCH OK`, затем вернулись исходная сетка и диагонали. За следующие
+10,014 с событий ввода и дополнительных IRQ тачскрина не было. Оба устройства
+SPI отработали без ошибок и тайм-аутов.
 
-These timings come from the host. There was no signal capture at the
-panel. A one-byte offset inside a constant RGB565 run would turn the two
-grays `31a6` and `94b2` into `a631` and `b294`, and orange `fd20` into blue
-`20fd`. This is consistent with the colors, but does not establish a lost
-byte. Row windows change both addressing and timing. Boot medium and
-device tree also differed. The tests establish a working setting on this
-harness. The electrical cause and maximum reliable speed remain unknown.
+Время измеряли на плате. Сигналы на самой панели не снимали. Смещение на байт
+в одноцветном участке RGB565 превратило бы два серых цвета `31a6` и `94b2`
+в `a631` и `b294`, а оранжевый `fd20` — в синий `20fd`. Цвета согласуются
+с этой гипотезой, но потеря байта не доказана. Окно на строку меняет и адресацию,
+и интервалы. Отличались также носители и деревья устройств. На этом стенде
+нашли рабочую настройку. Электрическая причина и максимальная надёжная частота неизвестны.
 
-## Armbian on microSD
+<a name="armbian-on-microsd"></a>
 
-On 2026-12-13 the NanoPi Zero2 (RK3528) ran the
-[display and touch procedure](../../guides/armbian-spi.md) for
-[#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6).
-The board PCB revision and separate touch chip revision were not recorded.
-The `2.8" TFT 240xRGBx320 V1.1` panel used the unchanged
-[shared SPI1 harness](../display-and-touch.md). ILI9341 CS0 was on FPC21,
-XPT2046 CS1 on FPC22 and IRQ on FPC4. Display SDO stayed disconnected.
+## Armbian на microSD
 
-### Tested inputs
+13.12.2026 на NanoPi Zero2 (RK3528) выполнили [проверку дисплея и тачскрина](../../guides/armbian-spi.md)
+по [№6](https://github.com/pOmelchenko/nanopi_zero2/issues/6). Ревизии печатной платы и контроллера тачскрина не зафиксированы.
+Панель `2.8" TFT 240xRGBx320 V1.1` подключили по прежней [схеме SPI1](../display-and-touch.md).
+CS0 дисплея ILI9341 — FPC21, CS1 тачскрина XPT2046 — FPC22, IRQ — FPC4.
+SDO дисплея остался отключённым.
 
-The [NanoPi Zero2 Community rolling build](https://armbian.com/boards/nanopi-zero2)
-was [Debian 13 Trixie Minimal, 26.11.0-trunk.137](https://github.com/armbian/community/releases/download/26.11.0-trunk.137/Armbian_community_26.11.0-trunk.137_Nanopi-zero2_trixie_current_6.18.64_minimal.img.xz)
-from 2026-11-20. The running image reported build commit `1ce67c259`
-and kernel `6.18.64-current-rockchip64`. Both overlay sources and the
-two Python tests are pinned at
-[`027f3bb`](https://github.com/pOmelchenko/nanopi_zero2/tree/027f3bbf3b288f5d1d654ee3022a640ce00866ee/tools/target)
-with [source hashes](../../../tools/SHA256SUMS). The test used
-`dtc` 1.7.2, python3-libgpiod 2.2.1, python3-spidev 3.6 and Pillow 11.1.0.
+<a name="tested-inputs"></a>
 
-| Artifact | SHA-256 |
+### Проверенный образ и контрольные суммы
+
+Использовали [непрерывную сборку сообщества для NanoPi Zero2](https://armbian.com/boards/nanopi-zero2) от 20.11.2026 —
+[Debian 13 Trixie Minimal, 26.11.0-trunk.137](https://github.com/armbian/community/releases/download/26.11.0-trunk.137/Armbian_community_26.11.0-trunk.137_Nanopi-zero2_trixie_current_6.18.64_minimal.img.xz). Запущенная система сообщила
+коммит сборки `1ce67c259` и ядро `6.18.64-current-rockchip64`. Оба исходника
+наложений и два теста Python зафиксированы в [`027f3bb`](https://github.com/pOmelchenko/nanopi_zero2/tree/027f3bbf3b288f5d1d654ee3022a640ce00866ee/tools/target). Доступны
+[контрольные суммы исходников](../../../tools/SHA256SUMS). Версии инструментов — `dtc` 1.7.2,
+python3-libgpiod 2.2.1, python3-spidev 3.6 и Pillow 11.1.0.
+
+| Артефакт | SHA-256 |
 | --- | --- |
-| Signed release archive (.img.xz) | `928d70d6b4286900a67b7384c47ab7340353a9c8e9bdd699dd5586af82b5cbcd` |
-| Unmodified .img | `0264cd6f61f983c4511fb7ff5653f8100e55949c0fc089149015e49fa03b724e` |
-| Kernel Image | `870b44c523ae58c50f9ec58b06842c6a323e95794bb4c0f1339366bc1ebb5604` |
+| Подписанный архив выпуска (.img.xz) | `928d70d6b4286900a67b7384c47ab7340353a9c8e9bdd699dd5586af82b5cbcd` |
+| Исходный .img | `0264cd6f61f983c4511fb7ff5653f8100e55949c0fc089149015e49fa03b724e` |
+| Образ ядра Image | `870b44c523ae58c50f9ec58b06842c6a323e95794bb4c0f1339366bc1ebb5604` |
 | rk3528-nanopi-zero2.dtb | `b0689857d0898231b75be2e2d6ee87a33566ae0f7ba3638d36fe3526839dc573` |
 | rk3528-spidev.dtbo | `179555e3fa1ec7a69018ed3a9b06715e805a33892541187bc5310f0dffbb3913` |
 | rk3528-spidev-touch.dtbo | `cbf834dc7ab143b9f04e1be9f41ef2d5783cc9acc46d42ff5937f36f89383478` |
 | ads7846.ko | `24db4001615428b3205196882c16ddfda81ca183f0b2561ed14a32104562524b` |
 
-The archive matched the published digest and detached signature.
-The bench copy included first-boot SSH provisioning, a card marker and
-the CS0 overlay before the first boot. All 2,596,274,176 staged bytes
-matched on readback. The board used the card for both root and boot
-across three boots. The eMMC partitions stayed unmounted under Armbian.
-Both overlays compiled on the board and applied independently to the
-stock DTB with `fdtoverlay`.
+Хеш архива и отдельная подпись совпали с опубликованными. Для стенда перед
+первым запуском в копию добавили настройки SSH, метку карты и наложение CS0.
+При обратном чтении совпали все 2 596 274 176 подготовленных байт.
+Во всех трёх загрузках корневая и загрузочная файловые системы находились
+на карте. Разделы eMMC в Armbian не монтировались. Оба наложения собрали
+на плате и по отдельности применили к штатному DTB через `fdtoverlay`.
 
-### Physical checks
+<a name="physical-checks"></a>
 
-1. **Display alone.** Only `spi0.0` bound to `spidev`. At 500 kHz the
-   operator confirmed seven bars, readable text, orange diagonals and an
-   aligned gray checkerboard. CS0 recorded 153,698 TX bytes including
-   initialization and zero RX bytes.
-2. **Display and touch.** Replacing the overlay and rebooting brought up
-   `ads7846` automatically on `spi0.1` with active-low `pendown` on
-   GPIO4_A4. Five stylus contacts produced five `BTN_TOUCH` press/release
-   pairs and the operator saw the green `EVDEV TOUCH OK` screen. The
-   advertised X, Y and pressure ranges were 0–3550, 350–3650 and 0–2000.
-   Active pressure across the five contacts was 881–1539 and returned
-   to zero each time. Maximum fit residuals on those same five points
-   were 3.61 px on X and 1.22 px on Y.
-3. **Repeat after reboot.** The same drivers bound again. A passive evdev
-   reader used monotonic timestamps while CS0 repeatedly updated a 160 × 32
-   region at (40, 232) at 500 kHz. One 4.067 s hold produced one press,
-   331 held reports and one release. Twenty complete updates fell inside
-   the contact interval, taking 188.84–193.96 ms each. The operator saw
-   the marker move during contact and a green `TOUCH OK` checkmark after
-   release. Pressure ranged from 867 to 1552 and returned to zero.
+### Проверки на плате
 
-Both shared-bus runs had zero SPI errors and timeouts on both devices.
-The Linux IRQ changed from 56 to 63. Its count increased by 5,339 for
-the five taps and 10,385 for the hold. Each 10.2 s idle window after
-release had zero new interrupts and zero input events. The reason for
-the high active interrupt count remains open.
+1. **Только дисплей.** С `spidev` связалось только устройство `spi0.0`.
+   На 500 кГц оператор подтвердил семь полос, читаемый текст, оранжевые диагонали
+   и ровную серую шахматную сетку. На CS0 передано 153 698 байт с учётом
+   инициализации, принято 0 байт.
+2. **Дисплей и тачскрин.** После замены наложения и перезагрузки на `spi0.1`
+   автоматически запустился `ads7846` с активным низким уровнем `pendown`
+   на GPIO4_A4. Пять касаний стилусом дали пять пар событий `BTN_TOUCH`.
+   Оператор увидел зелёный экран `EVDEV TOUCH OK`. Объявленные диапазоны X,
+   Y и давления — 0–3550, 350–3650 и 0–2000. Давление при касании составило
+   881–1539 и каждый раз возвращалось к нулю. Максимальные остатки подгонки
+   на тех же пяти точках составили 3,61 пикселя по X и 1,22 по Y.
+3. **Повтор после перезагрузки.** Загрузились те же драйверы. Наблюдатель evdev
+   использовал монотонные метки времени, пока на CS0 при 500 кГц обновлялась область
+   160 × 32 с началом в (40, 232). Удержание 4,067 с дало одно нажатие, 331 сообщение
+   об удержании и одно отпускание. За время контакта завершилось 20 обновлений
+   по 188,84–193,96 мс. Оператор видел движение метки при касании и зелёную
+   галочку `TOUCH OK` после отпускания. Давление менялось от 867 до 1552 и вернулось к нулю.
 
-| Local evidence | SHA-256 |
+В обоих опытах на общей шине устройства SPI не зарегистрировали ошибок
+и тайм-аутов. Номер IRQ в Linux изменился с 56 на 63. Счётчик вырос на 5339
+за пять касаний и на 10 385 за удержание. В каждом интервале покоя 10,2 с
+после отпускания не было новых прерываний и событий ввода. Причина большого
+числа прерываний при касании пока неизвестна.
+
+| Локальные результаты | SHA-256 |
 | --- | --- |
-| Five targets | `fc5662e37862cd3066ebb0667f6f120232d66926012d8f32e63c3cc6c695ed1a` |
-| Passive evdev and IRQ log | `26e0e3add7bad1d9f645a9263a7895df1daeec89c95032efc7acab8a1c83ac30` |
-| Post-reboot contact and display timings | `5feb46a0d558b6ed75c3901be010b83d75fde9bccd9643f8fa2b3f42ddc41667` |
+| Пять мишеней | `fc5662e37862cd3066ebb0667f6f120232d66926012d8f32e63c3cc6c695ed1a` |
+| Журнал наблюдения за evdev и IRQ | `26e0e3add7bad1d9f645a9263a7895df1daeec89c95032efc7acab8a1c83ac30` |
+| Время касания и обновления экрана после перезагрузки | `5feb46a0d558b6ed75c3901be010b83d75fde9bccd9643f8fa2b3f42ddc41667` |
 
-Reversing the overlay token reproduced the saved display-only
-configuration byte for byte in a comparison. The last boot retained
-the combined overlay. See [rollback](../../guides/armbian-spi.md#roll-back).
-This run leaves independent calibration accuracy, sustained throughput
-and later rolling images unverified. The FPC14 check below used an
-additional overlay in a separate boot.
+Обратная замена имени наложения при сравнении побайтно воспроизвела сохранённую
+конфигурацию только с дисплеем. При последней загрузке оставили совместное
+наложение. См. [возврат к предыдущей конфигурации](../../guides/armbian-spi.md#roll-back). Независимую точность калибровки,
+длительную пропускную способность и последующие сборки здесь не проверяли.
+Для FPC14 провели отдельную загрузку с дополнительным наложением.
 
-## FPC14 on Armbian microSD
+<a name="fpc14-on-armbian-microsd"></a>
 
-On 2026-12-13 the [same Armbian card and V1.1 panel](#armbian-on-microsd)
-booted with the separate [FPC14 overlay](../../../tools/target/overlays/rk3528-fpc14-button.dts)
-beside `rk3528-spidev-touch`. The SS-5GLC switch remained between FPC14
-and FPC16. The [counter procedure](../../guides/armbian-spi.md#add-the-fpc14-button)
-uses Linux bus 0 and 500 kHz.
+## Кнопка FPC14 в Armbian на microSD
 
-The overlay compiled identically on the workstation and the board.
-`fdtoverlay` applied it to three copies of the pinned DTB. Only the
-combination with display and touch booted in this check. The base and
-CS0-only combinations were offline checks.
+13.12.2026 на [той же карте Armbian с панелью V1.1](#armbian-on-microsd) при загрузке добавили
+[наложение FPC14](../../../tools/target/overlays/rk3528-fpc14-button.dts) к `rk3528-spidev-touch`. Выключатель SS-5GLC остался между
+FPC14 и FPC16. [Счётчик](../../guides/armbian-spi.md#add-the-fpc14-button) использует шину Linux 0 и частоту 500 кГц.
 
-| Artifact | SHA-256 |
+Наложение собралось одинаково на рабочей станции и на плате. Командой
+`fdtoverlay` его применили к трём копиям зафиксированного DTB. Загружали
+только вариант с дисплеем и тачскрином. Базовый вариант и вариант с одним
+CS0 проверили без загрузки.
+
+| Артефакт | SHA-256 |
 | --- | --- |
 | rk3528-fpc14-button.dtbo | `4c11b7ea8e82a489d075dd92a3ede698476b6c5b1aa2f99648fc2f0a60d4d445` |
-| Combined DTB from fdtoverlay with display, touch and button | `adc63c618356c2bfdb4de6b0adeb582fd75b2513ca92e6ffd727dd9ba813f86d` |
+| Общий DTB от fdtoverlay с дисплеем, тачскрином и кнопкой | `adc63c618356c2bfdb4de6b0adeb582fd75b2513ca92e6ffd727dd9ba813f86d` |
 | button_display.py | `22766cffd55160a12e8b5fadfa029597c870a5c5730d2481802d87e1683625f5` |
 
-The running tree selected GPIO1_B4 with a pull-up, active-low input,
-code 148 and a 20 ms debounce interval. Linux registered
-`NanoPi Zero2 header button` as `event0` with repeat disabled.
-`ADS7846 Touchscreen` moved from `event2` to `event3`. Both readers
-found their devices by name. The initial counter frame completed with
-153,698 TX bytes and no SPI errors. No key interrupts or events were
-observed during the first three idle minutes.
+Загруженное дерево выбрало GPIO1_B4 с подтяжкой вверх, активным низким уровнем,
+кодом 148 и подавлением дребезга 20 мс. Linux зарегистрировал `NanoPi Zero2 header button`
+как `event0` с выключенным автоповтором. `ADS7846 Touchscreen` переместился
+с `event2` на `event3`. Оба устройства нашли по имени. Первый кадр счётчика
+потребовал передачи 153 698 байт без ошибок SPI. За первые три минуты покоя
+не было прерываний или событий кнопки.
 
-The operator confirmed five physical presses followed by a sixth while
-holding the stylus on the screen. The manual demo logged six
-`KEY_PROG1` presses, six releases, no repeats and a completed display
-update for every count from 1 to 6. The fourth press lasted 5.048 s.
-The operator confirmed the change from mint 5 to coral 6.
+Оператор подтвердил пять физических нажатий и шестое при удержании стилуса.
+При ручном запуске журнал показал шесть нажатий `KEY_PROG1`, шесть отпусканий,
+ноль повторов и завершённое обновление дисплея для каждого числа от 1 до 6.
+Четвёртое нажатие длилось 5,048 с. Оператор подтвердил смену мятной цифры 5
+на коралловую 6.
 
-The first touch observer had timed out before the initial five presses.
-A new passive reader recorded the sixth press and release on the same
-monotonic clock as one 7.663 s stylus contact. The full 4.016 s button
-hold occurred during that contact. Touch pressure returned to zero.
-There were no extra key or touch events and no new touch interrupts
-during the next 10.024 s. Neither SPI device reported errors or timeouts.
+Первый наблюдатель тачскрина завершился по тайм-ауту до первых пяти нажатий.
+Новый наблюдатель по одним монотонным часам записал шестое нажатие и отпускание
+во время одного касания стилусом длиной 7,663 с. Всё удержание кнопки (4,016 с)
+пришлось на время контакта. Давление вернулось к нулю. За следующие 10,024 с
+не было лишних событий кнопки или тачскрина и новых прерываний тачскрина.
+Оба устройства SPI отработали без ошибок и тайм-аутов.
 
-Across the six presses, the time from the evdev key-down timestamp to
-the journal entry after both display writes was 1.266–1.286 s (median
-1.270 s). This includes rendering, transfers and logging. The panel's
-optical response time was not measured. The demo processes events synchronously.
-The third release occurred during a draw and reached the log about
-516 ms after its event.
+Для шести нажатий время от метки нажатия evdev до записи в журнал после обеих
+операций вывода составило 1,266–1,286 с (медиана 1,270 с). Сюда входят отрисовка,
+передача и журналирование. Оптический отклик панели не измеряли.
+Программа обрабатывает события синхронно. Четвёртое отпускание пришлось на
+отрисовку и попало в журнал примерно на 516 мс позже события.
 
-| Local evidence for [#17](https://github.com/pOmelchenko/nanopi_zero2/issues/17) | SHA-256 |
+| Локальные результаты [№17](https://github.com/pOmelchenko/nanopi_zero2/issues/17) | SHA-256 |
 | --- | --- |
-| Six key cycles and display completion times | `01defb92d0b96a736690732e99a8940a52939bcf1e2fd453f65350123eb2ac07` |
-| Sixth key cycle, stylus contact and idle window | `5ea8b4ee7e4dce36666dcfb52d8ea406ade70b4fb432145cff6cb93718df9763` |
+| Шесть циклов кнопки и время завершения вывода | `01defb92d0b96a736690732e99a8940a52939bcf1e2fd453f65350123eb2ac07` |
+| Шестой цикл, касание и последующий покой | `5ea8b4ee7e4dce36666dcfb52d8ea406ade70b4fb432145cff6cb93718df9763` |
 
-This result covers a manually started demo on the specified microSD
-image. No startup service was enabled.
+Проверяли ручной запуск на указанном образе microSD. Службу автозапуска не включали.
 
-## Armbian on eMMC
+<a name="armbian-on-emmc"></a>
 
-On 2026-12-13 [#19](https://github.com/pOmelchenko/nanopi_zero2/issues/19)
-used the [eMMC procedure](../../guides/armbian-emmc.md) on the same
-NanoPi Zero2, V1.1 panel and SS-5GLC switch as [the microSD run](#fpc14-on-armbian-microsd).
-The [source image and DTB](#tested-inputs) were Armbian Community
-`26.11.0-trunk.137`, Debian 13 Trixie Minimal, kernel
-`6.18.64-current-rockchip64`. The two active overlays and manual demo
-matched [board revision 5e7f656](https://github.com/pOmelchenko/nanopi_zero2/tree/5e7f656ac3ac46d2c1cb0a4ebcfd0f9a0e6744b7/tools).
-The PCB revision was not recorded.
+## Armbian на eMMC
 
-### Backup and installation checks
+13.12.2026 в [№19](https://github.com/pOmelchenko/nanopi_zero2/issues/19) выполнили [перенос на eMMC](../../guides/armbian-emmc.md) на той же NanoPi Zero2
+с панелью V1.1 и кнопкой SS-5GLC, что и при [проверке с microSD](#fpc14-on-armbian-microsd).
+Использовали [исходный образ и DTB](#tested-inputs) Armbian Community `26.11.0-trunk.137`,
+Debian 13 Trixie Minimal, ядро `6.18.64-current-rockchip64`. Оба активных
+наложения и программа ручного запуска совпали с [версией 5e7f656](https://github.com/pOmelchenko/nanopi_zero2/tree/5e7f656ac3ac46d2c1cb0a4ebcfd0f9a0e6744b7/tools).
+Ревизию печатной платы не зафиксировали.
 
-The 31.3 GB card provided root and boot. The 250 GB eMMC held the
-[Ubuntu layout](../boot.md). The card and workstation held separate
-copies of the recovery set with matching SHA-256 manifests. The checks
-covered both GPT headers and table CRCs, all nine extents, the 2,380 MiB
-prefix through partition 8, the final 40 sectors and both hardware boot
-areas. A fresh read of partitions 1–8 matched the saved digests.
+<a name="backup-and-installation-checks"></a>
 
-The original `userdata` needed journal replay and free counter repairs.
-Only a device-mapper snapshot received those changes. Its origin was
-read-only and its copy-on-write storage was on the card. The repaired
-snapshot passed read-only `e2fsck`. Partclone saved allocated blocks
-and `partclone.chkimg` verified the stream. Free space was excluded.
-Full Ubuntu restoration remains untested.
+### Проверка резервной копии и установки
 
-The `emmc` scenario inherited GPT from the card. It created a single
-ext4 partition starting at 16 MiB. The following SHA-256 values identify
-the installer components and additional boot files on this build.
+На карте 31,3 ГБ находились корневая и загрузочная файловые системы.
+На eMMC 250 ГБ сохранилась [разметка Ubuntu](../boot.md). На карте и рабочей станции
+хранились отдельные копии для восстановления с совпадающими описями SHA-256.
+Проверили оба заголовка GPT, CRC таблиц, границы всех девяти разделов,
+первые 2380 МиБ по раздел 8 включительно, последние 40 секторов
+и обе аппаратные загрузочные области. Хеши при повторном чтении разделов 1–8
+совпали с сохранёнными.
 
-| Artifact | SHA-256 |
+Исходному `userdata` требовались воспроизведение журнала и исправление
+счётчиков свободного места. Изменения внесли только в снимок device-mapper.
+Источник остался доступен только для чтения, данные изменений хранились на карте.
+Исправленный снимок прошёл проверку `e2fsck` без записи. Partclone сохранил
+занятые блоки, `partclone.chkimg` проверил поток. Свободное место исключили.
+Полное восстановление Ubuntu пока не проверяли.
+
+В режиме `emmc` установщик перенял GPT карты. Он создал единственный раздел
+ext4 с началом на 16 МиБ. Ниже указаны SHA-256 компонентов установщика
+и дополнительных загрузочных файлов этой сборки.
+
+| Артефакт | SHA-256 |
 | --- | --- |
 | armbian-install | `e43a9f416b8f66b37a260074474e5bb627565ab2d9863f60a068858b097ea746` |
 | armbian-config/config.functions.sh | `a51e1d5042fffcc85ab29230fbf4911e286aa77aabdcef25d0dcc3862169e78a` |
@@ -478,128 +465,133 @@ the installer components and additional boot files on this build.
 | boot.scr | `55177699a93e70ba341d3b2756458c8a954c86cf700d0311265fc23a405b09b3` |
 | uInitrd | `ccd3fa42bd72e24685d1e14ec30c612bf5ab627f05d7a4c9a12a6387eadb8770` |
 
-Both loaders matched byte for byte at 32 KiB and 8 MiB respectively.
-The two hardware boot regions stayed unchanged. GPT verification and
-read-only `e2fsck` passed. The new root UUID differed from both card UUIDs.
-The active boot file and fstab selected eMMC. We corrected the root UUID
-in the three saved boot variants on eMMC and repeated verification.
-The original card retained its own settings. The installed root excluded
-the backup, card marker and temporary test directory. Both overlays
-applied offline to the installed DTB.
+Оба файла загрузчика побайтно совпали по смещениям 32 КиБ и 8 МиБ.
+Обе аппаратные загрузочные области остались без изменений. Проверки GPT
+и `e2fsck` без записи прошли. Новый UUID корня отличался от обоих UUID карты.
+Активная конфигурация загрузки и fstab выбирали eMMC. В трёх запасных копиях
+на eMMC исправили UUID корня и повторили проверку без записи. У карты сохранились
+её настройки. Копия для восстановления, метка карты и временный каталог теста
+не попали в установленную систему. Оба наложения применили к установленному DTB
+без загрузки системы.
 
-### Cold boot and manual counter
+<a name="cold-boot-and-manual-counter"></a>
 
-After shutdown and removal of the card, Ethernet SSH connected with
-the expected host key. Linux saw no SD device. The kernel root argument,
-`/` and `/boot` matched the eMMC filesystem. It reported 215 GiB available.
-The boot files, overlays and demo hashes matched again. The failed unit
-list was empty. The counter was inactive until manually started.
+### Холодный старт и ручной запуск счётчика
 
-Linux bound `spidev` on `spi0.0` and `ads7846` on `spi0.1`. Discovery by
-name found `ADS7846 Touchscreen` and `NanoPi Zero2 header button`.
-GPIO1_B4 retained the pull-up, active-low input and 20 ms debounce.
-At 500 kHz the operator saw mint 0 change to coral 1. One 3.560 s
-`KEY_PROG1` down/up pair produced one update, 70,102 additional TX
-bytes and no repeats. The touch controller exchanged data. Both SPI
-devices reported zero errors and timeouts.
+После выключения и извлечения карты подключились по SSH через Ethernet
+с ожидаемым ключом узла. Linux не обнаружил SD. Аргумент корня в командной
+строке ядра, `/` и `/boot` соответствовали файловой системе eMMC.
+Свободно 215 ГиБ. Хеши загрузочных файлов, наложений и демонстрационной программы
+снова совпали. Служб с ошибками не было. До ручного запуска счётчик бездействовал.
 
-The input observer expired before the action. Only the
-[microSD test](#fpc14-on-armbian-microsd) timed a button hold inside a
-touch. In a separate 12 s window on eMMC, both inputs were released at
-both ends, with no input events, interrupt increments or SPI transfers.
-This check does not measure storage throughput or qualify a recorder.
+Linux привязал `spidev` к `spi0.0` и `ads7846` к `spi0.1`. По имени обнаружены
+`ADS7846 Touchscreen` и `NanoPi Zero2 header button`. GPIO1_B4 сохранил подтяжку
+вверх, активный низкий уровень и подавление дребезга 20 мс. При 500 кГц оператор
+увидел смену мятного нуля на коралловую единицу. Одна пара событий `KEY_PROG1`
+длиной 3,560 с дала одно обновление, ещё 70 102 байта передачи и ноль повторов.
+Контроллер тачскрина обменивался данными. У обоих устройств SPI ноль ошибок и тайм-аутов.
 
-## Unattended display on Armbian
+Наблюдатель ввода завершился до действия. В этом опыте на eMMC длительность
+нажатия внутри касания не измерили. Такое измерение есть в [испытании microSD](#fpc14-on-armbian-microsd).
+В отдельном интервале 12 с оба входа были отпущены в начале и конце. Событий
+ввода, новых прерываний и передач SPI не было. Скорость накопителя и пригодность
+для записи данных здесь не проверялись.
 
-On 2026-12-13 [#10](https://github.com/pOmelchenko/nanopi_zero2/issues/10)
-used the [eMMC installation](#armbian-on-emmc) without a card. The same
-NanoPi Zero2, 2.8-inch V1.1 ILI9341/XPT2046 panel, SS-5GLC switch and
-[harness](../hardware.md) ran Armbian Community Debian 13 Minimal
-`26.11.0-trunk.137`, kernel `6.18.64-current-rockchip64`, systemd
-`257.13-1~deb13u1`, python3-libgpiod `2.2.1-2+deb13u1` and python3-spidev
-`3.6-1+b6`. The board PCB revision was not recorded. Both overlays
-remained active. SSH used Wi-Fi.
+<a name="unattended-display-on-armbian"></a>
 
-The [tested files and SHA-256 manifest](https://github.com/pOmelchenko/nanopi_zero2/tree/983e6a8224ddc9a411be20df91a927740f52ad11/tools)
-identify the exact service, renderer and input probe. See the
-[commands and privilege model](../../guides/armbian-display-service.md).
+## Автозапуск дисплея в Armbian
 
-### Boot and access checks
+13.12.2026 в [№10](https://github.com/pOmelchenko/nanopi_zero2/issues/10) использовали [систему на eMMC](#armbian-on-emmc) без карты. На той же NanoPi Zero2
+с панелью ILI9341/XPT2046 2,8 дюйма V1.1, кнопкой SS-5GLC и прежней [проводкой](../hardware.md)
+работали Armbian Community Debian 13 Minimal `26.11.0-trunk.137`, ядро
+`6.18.64-current-rockchip64`, systemd `257.13-1~deb13u1`, python3-libgpiod
+`2.2.1-2+deb13u1` и python3-spidev `3.6-1+b6`. Ревизия платы не зафиксирована.
+Оба наложения оставались активными. Для SSH использовали Wi-Fi.
 
-- The initial read-only GPIO allowance failed at libgpiod chip open.
-  The tested unit allows `rw` on `/dev/gpiochip4` and `/dev/spidev0.0`.
-  Both stayed `root:root 0600`. The setup path checked the controller
-  identities and requested only offsets 22 and 0.
-- `systemd-analyze verify` passed. A manual start preceded the reboot.
-  We replaced the table with `BOOT TEST`, enabled the unit and rebooted.
-  The boot ID changed. The service started at 19.562 s, before the SSH
-  daemon at 20.254 s. It reached ready at 24.552 s with zero retries.
-  The operator confirmed the full table, seven color bars, orange
-  diagonals and aligned gray grid without an interactive start.
-- Before and after reboot, the rendering process had a dynamic nonzero
-  UID and GID, no supplementary groups, zero inherited, permitted,
-  effective and ambient capabilities and `NoNewPrivs=1`. Its only hardware
-  handles were SPI CS0 and one GPIO line request. Offset 4 stayed with
-  `pendown`. Direct read-only and read/write opens of both display nodes
-  and both input nodes failed with `EACCES` for `nobody` and for the
-  display UID with cleared groups, 16 denials per boot.
+[Проверенные файлы и перечень SHA-256](https://github.com/pOmelchenko/nanopi_zero2/tree/983e6a8224ddc9a411be20df91a927740f52ad11/tools) фиксируют версии службы, программы
+отрисовки и проверки ввода. См. [команды и модель доступа](../../guides/armbian-display-service.md).
 
-### Optional input observer
+<a name="boot-and-access-checks"></a>
 
-The display held a static frame. A separate transient reader ran as a
-different dynamic UID with an empty capability bounding set. It received
-only the read-only descriptors for `NanoPi Zero2 header button` and
-`ADS7846 Touchscreen`. Both nodes stayed `root:input 0660`. The observer
-reported the following `KEY_PROG1` and `BTN_TOUCH` down/up pairs.
+### Загрузка и проверка прав
 
-| Trial | Button | Touch | Observations |
+- Первая попытка с доступом к GPIO только для чтения остановилась при открытии
+  контроллера через libgpiod. Проверенная служба разрешает `rw` для `/dev/gpiochip4`
+  и `/dev/spidev0.0`. Оба сохранили `root:root 0600`. При настройке скрипт
+  сверил идентификаторы контроллеров и запросил только линии 22 и 0.
+- Команда `systemd-analyze verify` прошла. До перезагрузки службу запустили
+  вручную. Заменили таблицу надписью `BOOT TEST`, включили автозапуск и перезагрузили
+  плату. Идентификатор загрузки сменился. Служба запустилась на отметке 19,562 с,
+  до SSH (20,254 с), и сообщила о готовности на 24,552 с без повторных попыток.
+  Оператор подтвердил всю таблицу, семь полос, оранжевые диагонали и ровную
+  серую сетку без ручного запуска.
+- До и после перезагрузки у процесса вывода были динамические ненулевые UID и GID,
+  отсутствовали дополнительные группы, наборы полномочий CapInh, CapPrm, CapEff
+  и CapAmb были пусты, `NoNewPrivs=1`. Из аппаратных дескрипторов оставались
+  SPI CS0 и один запрос линий GPIO. Линию 4 удерживал `pendown`. Попытки
+  прямого открытия обоих узлов дисплея и обоих узлов ввода для чтения и для
+  чтения с записью от `nobody` и от UID дисплея со сброшенными группами дали
+  `EACCES` во всех 16 случаях при каждой загрузке.
+
+<a name="optional-input-observer"></a>
+
+### Дополнительное наблюдение за вводом
+
+На дисплее оставался неподвижный кадр. Отдельный временный процесс под другим
+динамическим UID с пустым предельным набором полномочий получил только
+дескрипторы `NanoPi Zero2 header button` и `ADS7846 Touchscreen` для чтения.
+Оба узла сохранили `root:input 0660`. В таблице приведены пары нажатия
+и отпускания `KEY_PROG1` и `BTN_TOUCH`.
+
+| Опыт | Кнопка | Тачскрин | Наблюдения |
 | --- | ---: | ---: | --- |
-| Separate press and tap | 1 | 2 | The operator reported one physical tap. The two reported contacts were about 6 ms apart in the journal. |
-| First hold attempt | 1 | 1 | The operator reported stylus lift. The button released before touch began. |
-| Repeated hold | 1 | 1 | The entire 1.462 s button press fell inside a 5.403 s touch. The operator confirmed one continuous hold. |
+| Отдельное нажатие и касание | 1 | 2 | Оператор сообщил об одном касании. По журналу между двумя контактами прошло около 6 мс |
+| Первая попытка удержания | 1 | 1 | Оператор сообщил об отрыве стилуса. Кнопку отпустили до начала касания |
+| Повторное удержание | 1 | 1 | Нажатие длиной 1,462 с полностью пришлось на касание длиной 5,403 с. Оператор подтвердил одно непрерывное удержание |
 
-Durations use monotonic journal timestamps. Each run ended with ten
-seconds without another monitored key transition. No SPI errors or
-timeouts were reported. Pair counts describe the evdev stream. A raw
-pair is insufficient to identify a unique user action. This run covers
-input access with the table visible. It does not measure continuous
-redraw performance or qualify application controls.
+Длительность вычисляли по монотонным меткам журнала. Каждый опыт завершался
+десятью секундами без новых переходов отслеживаемых клавиш. Ошибок и тайм-аутов
+SPI не было. Числа отражают поток evdev. По одной паре событий нельзя однозначно
+выделить действие пользователя. Проверяли доступ к вводу при видимой таблице.
+Производительность непрерывной отрисовки и управление приложением не оценивали.
 
-### Removal and independent reboot
+<a name="removal-and-independent-reboot"></a>
 
-After disabling and stopping the unit, offsets 0 and 22 had no consumer
-but retained output direction. We removed the verified unit and three
-Python files, reloaded systemd and rebooted. Both offsets returned to
-input. Both units were absent, the runtime directory was gone and the
-manual demo stayed inactive. Device owners and modes matched the baseline.
-Checksums of the boot environment, account and group files, sudoers,
-local udev rules and manual demo files matched their pre-test values.
-All eight direct opens as `nobody` still failed. There were no failed units.
+### Удаление и повторная загрузка
 
-## Earlier Armbian display check
+После отключения автозапуска и остановки службы линии 0 и 22 освободились,
+но остались выходами. Удалили проверенный файл службы и три файла Python,
+перечитали настройки systemd и перезагрузили плату. Обе линии снова стали
+входами. Обе службы и временный каталог отсутствовали, ручная демонстрация
+не запускалась. Владельцы устройств и права совпали с исходными. Хеши параметров
+загрузки, файлов пользователей и групп, sudoers, местных правил udev и файлов
+ручного запуска совпали со значениями до опыта. Все восемь попыток прямого
+открытия от `nobody` снова дали отказ. Служб с ошибками не было.
 
-The earlier undated Armbian 26.8 rolling run used Debian 13 Trixie,
-Linux `6.18.41-current-rockchip64` and python3-libgpiod 2.2.1. It
-confirmed the ILI9341 pattern and UTF-8 output on `/dev/spidev0.0`
-with `overlay_prefix=rk35xx`. See the
-[current Armbian guide](../../guides/armbian-spi.md) for the separate 26.11 test.
+<a name="earlier-armbian-display-check"></a>
+
+## Ранняя проверка дисплея в Armbian
+
+В более раннем опыте (дата неизвестна) использовали Armbian 26.8 на Debian 13
+Trixie, Linux `6.18.41-current-rockchip64` и python3-libgpiod 2.2.1.
+На `/dev/spidev0.0` с `overlay_prefix=rk35xx` подтвердили таблицу ILI9341
+и вывод UTF-8. Для отдельной проверки 26.11 см. [руководство Armbian](../../guides/armbian-spi.md).
 
 ## Сборочные варианты без аппаратного результата
 
 | Часть | Статус |
 |---|---|
 | Распиновка и ILI9341 | Проверены на Armbian и официальной Ubuntu 24.04 |
-| Vendor DTS и kernel config | Подтверждены исходниками FriendlyElec |
-| Patch к `rk3528-nanopi-rev01.dts` | Проверен через `git apply` |
+| DTS производителя и конфигурация ядра | Подтверждены исходниками FriendlyElec |
+| Патч к `rk3528-nanopi-rev01.dts` | Проверен через `git apply` |
 | `sd-fuse_rk3528` для Debian | Соответствует официальному маршруту |
 | Совместимость Debian 13 с libgpiod 2.2.1 | Подтверждена пакетами Debian |
 | Загрузка изменённого официального Debian | Не выполнена |
 | Вывод картинки на официальном Debian | Не выполнен |
 
-The full Ubuntu eFlasher image has yet to be built. The
-[development list](../../development/README.md) tracks alternative images.
-The partition recovery result above covers
-only the specified Ubuntu fixture.
+Полный образ Ubuntu eFlasher ещё не собран. Остальные варианты описаны
+в [разделе разработки](../../development/README.md). Восстановление раздела
+проверено только на указанном стенде с Ubuntu.
 
 ## Артефакты и источники
 

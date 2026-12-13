@@ -1,19 +1,23 @@
-# Boot the NanoPi Zero2 from eMMC
+<a name="boot-the-nanopi-zero2-from-emmc"></a>
 
-This procedure covers [one RK3528 board and one image](../reference/validation/README.md#armbian-on-emmc).
-Start with the [tested Armbian microSD](armbian-spi.md) running Debian 13
-Minimal `26.11.0-trunk.137` with Ethernet, SSH, the combined SPI overlay
-and the [FPC14 counter](armbian-spi.md#add-the-fpc14-button).
+# Перенос Armbian на eMMC и загрузка NanoPi Zero2 без карты
 
-**Installation replaces the entire eMMC partition table and all Ubuntu
-partitions.** Stop if you need to preserve the installed OS or cannot
-recover it. If the board already boots Armbian from internal storage,
-skip to [Check the cardless boot](#check-the-cardless-boot).
+Инструкция проверена на [одной плате RK3528 с одним образом](../reference/validation/README.md#armbian-on-emmc).
+Начните с [проверенной карты microSD с Armbian](armbian-spi.md) на базе Debian 13 Minimal
+`26.11.0-trunk.137`. Понадобятся Ethernet, SSH, совместное наложение SPI
+для дисплея и тачскрина и [счётчик FPC14](armbian-spi.md#add-the-fpc14-button).
 
-## Identify both media
+**Установка заменяет всю таблицу разделов eMMC и все разделы Ubuntu.**
+Остановитесь, если нужно сохранить установленную ОС или нет возможности её
+восстановить. Если плата уже загружает Armbian с eMMC, сразу перейдите
+к [проверке загрузки без карты](#check-the-cardless-boot).
 
-Run as root from the working card. Keep power stable and save the
-results privately. Device numbering changes between kernels.
+<a name="identify-both-media"></a>
+
+## Определение обоих носителей
+
+Выполняйте команды от root с рабочей карты. Обеспечьте стабильное питание.
+Сохраните результаты без публикации. Нумерация устройств зависит от ядра.
 
 ```bash
 grep -E '^(BOARD|VERSION)=' /etc/armbian-release
@@ -30,31 +34,35 @@ done
 grep -E '^(rootdev|rootfstype|fdtfile|user_overlays)=' /boot/armbianEnv.txt
 ```
 
-On the tested Armbian kernel, the SD controller was `ffc30000.mmc`.
-The card supplied both root and a separate boot filesystem. The
-`ffbf0000.mmc` controller exposed the 250 GB MMC with the original
-[nine Ubuntu partitions](../reference/boot.md). Match the device type,
-controller, capacity and saved identity for each medium. Stop on any
-ambiguity, active target mount, swap, loop mapping or other holder.
-Keep the hardware `boot0` and `boot1` regions read-only throughout.
+На проверенном ядре Armbian контроллер SD определился как `ffc30000.mmc`.
+На карте находились корневая и отдельная загрузочная файловые системы.
+Контроллер `ffbf0000.mmc` обслуживал MMC объёмом 250 ГБ с исходными
+[девятью разделами Ubuntu](../reference/boot.md). Для каждого носителя сверьте тип, контроллер,
+ёмкость и сохранённый идентификатор. Остановитесь при неоднозначности или
+если целевой носитель занят монтированием, подкачкой, петлевым устройством
+или другим потребителем. Аппаратные области `boot0` и `boot1` всегда оставляйте
+доступными только для чтения.
 
-## Prepare recovery before writing
+<a name="prepare-recovery-before-writing"></a>
 
-1. Reboot from the card and confirm independent Ethernet SSH access.
-   Record the card's root UUID, boot UUID, overlay list and boot files.
-   Confirm the loader files match the working card at the offsets below.
-2. Save the original partition map, **both** GPTs, bootloader area,
-   partitions 1–8 and the contents of `userdata`. Retain the exact
-   offsets and lengths for this eMMC. A copy of `resource` alone cannot
-   recover a replaced partition table. See the [backup checks](../reference/validation/README.md#armbian-on-emmc).
-3. Keep verified copies on the workstation and recovery card. Check the
-   manifests, original partition hashes and compressed streams. Resolve
-   filesystem inconsistencies on an isolated snapshot before accepting a
-   filesystem copy. Stop on a failed check. Detach all temporary mappings.
-4. On this build the installer excludes `/ddbr/*`. Keep the recovery copy
-   under that path. Extend the installed exclusions for card-only files.
-   Adapt the three extra patterns below to your card. Keep the demo files,
-   SSH access and network configuration. Retain the same shell for installation.
+## Подготовка к восстановлению до записи
+
+1. Перезагрузитесь с карты и проверьте независимый доступ по SSH через Ethernet.
+   Запишите UUID корневой и загрузочной файловых систем карты, список наложений
+   и загрузочные файлы. Сверьте файлы загрузчика с данными на карте по смещениям ниже.
+2. Сохраните исходную разметку, **обе копии GPT**, область загрузчика, разделы 1–8
+   и содержимое `userdata`. Запишите точные смещения и размеры для этой eMMC.
+   Копии `resource` недостаточно для восстановления заменённой таблицы разделов.
+   См. [проверку резервной копии](../reference/validation/README.md#armbian-on-emmc).
+3. Храните проверенные копии на рабочей станции и карте восстановления. Проверьте
+   описи, хеши исходных разделов и сжатые потоки. Устраняйте несогласованность
+   файловой системы на изолированном снимке до приёмки копии. При ошибке проверки
+   остановитесь. Отключите все временные отображения устройств.
+4. В этой сборке установщик исключает `/ddbr/*`. Храните копию для восстановления
+   в этом каталоге. Расширьте список исключений для файлов, которые должны
+   остаться только на карте. Подстройте три дополнительных шаблона под свою карту.
+   Сохраните файлы демонстрационной программы, доступ по SSH и настройки сети.
+   Продолжайте установку в той же оболочке.
 
 ```bash
 work=$(mktemp -d /run/nanopi-migration.XXXXXXXX)
@@ -67,39 +75,44 @@ rsync -axn --out-format='%n' --exclude-from="$INSTALL_EXCLUDE" / "$work/empty/" 
 grep -E '^(ddbr/|root/nanopi-button-demo/|etc/nanopi-qualification|root/qualification6/)' "$work/files"
 ```
 
-Stop on an error, a missing exclusion or any listed recovery file.
-An empty `ddbr/` directory is expected. Review the dry run privately.
-The installer copies the separate boot filesystem in another step.
+Остановитесь при ошибке, пропущенном исключении или попадании файлов восстановления
+в список. Пустой каталог `ddbr/` допустим. Проверьте пробный список без публикации.
+Отдельную загрузочную файловую систему установщик копирует на другом этапе.
 
-## Install from the card
+<a name="install-from-the-card"></a>
 
-Stop other writers and any running display client. Check the
-[installer and loader hashes](../reference/validation/README.md#armbian-on-emmc).
-The standalone `plan` command on this version printed `msdos`. The
-`emmc` installation path read the source GPT via
-`install_source_table_type`. Its layout reserved 16 MiB for the loader
-and allocated the remaining space to one ext4 root containing `/boot`.
-Recheck the layout logic if the build, source table or geometry differs.
+## Установка с карты
 
-The following is the **destructive invocation** used after independent
-verification. Supply the verified whole eMMC user device as `$EMMC` and
-the extended exclusion list as `$INSTALL_EXCLUDE`. Never use a partition,
-the card, a hardware boot region or a device number copied from a log.
+Остановите процессы записи и программы вывода на дисплей. Сверьте
+[хеши установщика и загрузчика](../reference/validation/README.md#armbian-on-emmc). В этой версии отдельная команда `plan`
+показывала `msdos`, а установка `emmc` читала GPT источника через
+`install_source_table_type`. Установщик резервировал 16 МиБ под загрузчик
+и отдавал остальное место одному корневому разделу ext4 с каталогом `/boot`.
+При другой сборке, разметке источника или геометрии носителя проверьте эту логику заново.
+
+**Следующая команда уничтожает прежнюю разметку.** Выполняйте её только после
+независимой проверки. В `$EMMC` укажите всё проверенное устройство пользовательской
+области eMMC, в `$INSTALL_EXCLUDE` — расширенный список исключений.
+Не подставляйте раздел, карту, аппаратную загрузочную область или номер из журнала.
 
 ```text
 export INSTALL_EXCLUDE
 /usr/bin/armbian-install install --target "$EMMC" --boot emmc --fs ext4 --yes
 ```
 
-Run in a session that survives SSH loss. Wait for successful completion,
-sync and confirm all target mounts have gone away. If interrupted, inspect
-the installer log and actual layout from the card before any further write.
+Используйте сеанс, который сохранится при разрыве SSH. Дождитесь успешного
+завершения, синхронизируйте запись и убедитесь, что все целевые разделы
+отмонтированы. Если установка прервалась, до любой новой записи изучите журнал
+установщика и фактическую разметку, загрузившись с карты.
 
-## Verify before shutdown
+<a name="verify-before-shutdown"></a>
 
-Use the same verified `EMMC` and identify its new, unmounted ext4 partition
-as `ROOT_PART`. Run each check in Bash and stop on failure. The byte offsets
-below apply to the pinned loader pair on this board.
+## Проверка перед выключением
+
+Используйте то же проверенное устройство `EMMC` и укажите его новый
+отмонтированный раздел ext4 в `ROOT_PART`. Выполняйте проверки в Bash,
+при ошибке остановитесь. Смещения в байтах относятся к этой паре файлов
+загрузчика на данной плате.
 
 ```bash
 (
@@ -117,27 +130,29 @@ below apply to the pinned loader pair on this board.
 )
 ```
 
-Require GPT, one partition starting at 16 MiB and a UUID distinct from
-both card filesystems. Mount the partition read-only with `ro,noload`.
-Check that `/etc/fstab` and `/boot/armbianEnv.txt` inside it select the
-new root UUID. There must be no separate card dependency for `/boot`.
-Check the kernel, initrd, boot script, DTB, both overlays, demo files,
-SSH keys and service enablement against the source. Verify the recovery
-set and card-only marker are absent.
+Проверьте GPT, единственный раздел с началом на 16 МиБ и UUID, отличный от
+обоих UUID карты. Подключите раздел только для чтения с `ro,noload`. Внутри него
+`/etc/fstab` и `/boot/armbianEnv.txt` должны указывать новый UUID корневой
+файловой системы. Убедитесь, что `/boot` независим от карты. Сверьте с исходной
+системой ядро, initrd, загрузочный скрипт, DTB, оба наложения, файлы демонстрации,
+ключи SSH и настройки автозапуска служб. Убедитесь, что копия для восстановления
+и метка карты отсутствуют.
 
-Check saved boot configurations too. On this installation the three
-fallback copies still referenced the card. After verifying the target,
-we changed only their `rootdev` on eMMC, compared the other lines with
-the originals, unmounted and repeated the read-only checks. Leave the
-card files unchanged. Confirm the target is unmounted, sync and power
-off. Disconnect power before removing the card.
+Проверьте также запасные конфигурации загрузки. На стенде три копии всё ещё
+ссылались на карту. После проверки цели мы изменили в них на eMMC только
+`rootdev`, сверили остальные строки с оригиналами, отмонтировали раздел
+и повторили проверку в режиме чтения. Файлы карты оставьте без изменений.
+Убедитесь, что цель отмонтирована, синхронизируйте запись и выключите плату.
+Перед извлечением карты отключите питание.
 
-## Check the cardless boot
+<a name="check-the-cardless-boot"></a>
 
-Power up with Ethernet connected and the card removed. Reconnect using
-the expected SSH host key. Repeat the media checks above. Match the root
-UUID in the kernel command line to the installed filesystem. Both mount
-queries must resolve to that same eMMC partition.
+## Проверка загрузки без карты
+
+Подключите Ethernet и включите плату без карты. При подключении по SSH сверьте
+ключ узла. Повторите проверку носителей. Сверьте UUID корня в командной строке
+ядра с установленной файловой системой. Обе команды проверки монтирования
+должны указывать на один и тот же раздел eMMC.
 
 ```bash
 findmnt -no SOURCE,FSTYPE -T /
@@ -150,20 +165,22 @@ grep -H . /sys/class/input/event*/device/name
 grep . /sys/bus/spi/devices/spi0.*/statistics/{errors,timedout}
 ```
 
-Expect `spidev` on CS0, `ads7846` on CS1, `ADS7846 Touchscreen` and
-`NanoPi Zero2 header button`. Use the [manual launch command](armbian-spi.md#add-the-fpc14-button)
-with `--bus 0 --speed 500000`. Press once during a stylus contact.
-Check the change from mint 0 to coral 1, the key down/up pair and the
-SPI counters. For timing evidence, start both input readers before the
-action and confirm both recorded it. Check for extra events after release.
+Ожидаются `spidev` на CS0, `ads7846` на CS1, `ADS7846 Touchscreen` и
+`NanoPi Zero2 header button`. Используйте [команду ручного запуска](armbian-spi.md#add-the-fpc14-button) с
+`--bus 0 --speed 500000`. Удерживая стилус на экране, нажмите кнопку один раз.
+Проверьте смену мятного нуля на коралловую единицу, пару событий нажатия
+и отпускания и счётчики SPI. Для измерения времени заранее запустите оба
+процесса чтения и убедитесь, что оба зарегистрировали события. Проверьте,
+нет ли лишних событий после отпускания.
 
-## If boot fails
+<a name="if-boot-fails"></a>
 
-Disconnect power, insert the verified card, power up and verify the source
-of both mounts again. Inspect the eMMC read-only. Check the loader offsets,
-root UUID and boot files before attempting repairs. For an Ubuntu rollback
-use the original disk's verified layout and data set, including both GPTs
-and `userdata`. Verify the restored extents, partition hashes and filesystem
-before a cardless boot. **Full rollback has not been tested.** The earlier
-[resource recovery](troubleshooting.md#restore-the-emmc-resource-partition-from-microsd)
-requires the original Ubuntu layout.
+## Если загрузка не удалась
+
+Отключите питание, вставьте проверенную карту, включите плату и снова сверьте
+источник обеих точек монтирования. Исследуйте eMMC только в режиме чтения.
+До ремонта проверьте смещения загрузчика, UUID корня и загрузочные файлы.
+Для возврата на Ubuntu потребуются проверенная исходная разметка и данные,
+включая обе копии GPT и `userdata`. До запуска без карты проверьте восстановленные
+области, хеши разделов и файловую систему. **Полный возврат не проверен.**
+Для [восстановления `resource`](troubleshooting.md#restore-the-emmc-resource-partition-from-microsd) нужна исходная разметка Ubuntu.

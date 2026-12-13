@@ -1,49 +1,53 @@
-# Start the ILI9341 check at boot on Armbian
+<a name="start-the-ili9341-check-at-boot-on-armbian"></a>
 
-This opt-in systemd service draws the test pattern once and holds the two
-display lines until stopped. The [hardware report](../reference/validation/README.md#unattended-display-on-armbian)
-covers [#10](https://github.com/pOmelchenko/nanopi_zero2/issues/10) on
-NanoPi Zero2, Armbian Community Debian 13 Minimal `26.11.0-trunk.137`,
-kernel `6.18.64-current-rockchip64`, systemd 257 and eMMC. The button
-counter stays manual. Stop the service before starting any other display
-writer, including the [counter demo](armbian-spi.md#add-the-fpc14-button).
+# Автоматическая проверка ILI9341 при загрузке Armbian
 
-## What gets access
+Служба systemd включается по желанию. Она один раз выводит тестовую таблицу
+и удерживает две линии дисплея до остановки. [Протокол испытания](../reference/validation/README.md#unattended-display-on-armbian) по [№10](https://github.com/pOmelchenko/nanopi_zero2/issues/10)
+относится к NanoPi Zero2 с Armbian Community Debian 13 Minimal `26.11.0-trunk.137`,
+ядром `6.18.64-current-rockchip64` и systemd 257 на eMMC. Счётчик кнопки
+запускают вручную. Перед запуском [счётчика](armbian-spi.md#add-the-fpc14-button) или другой программы, которая
+пишет на дисплей, остановите службу.
 
-| Phase | Access and reason |
+<a name="what-gets-access"></a>
+
+## Разграничение доступа
+
+| Этап | Необходимый доступ |
 | --- | --- |
-| Display setup | systemd starts a trusted root-owned Python launcher as UID 0. It configures `/dev/spidev0.0` for CS0 at 500 kHz and requests DC 22 and RESET 0 from `/dev/gpiochip4`. Both nodes need `rw` for the tested libraries. The capability bounding set contains only `CAP_SETGID` and `CAP_SETUID` to clear groups and switch identity. |
-| Display operation | The launcher checks the platform paths, releases the chip handle and switches all real, effective and saved IDs to the dynamic `np-display` identity before initialization and drawing. The renderer retains the SPI handle and one GPIO request for those two offsets. No input devices are granted. |
-| Optional input check | A separate manual command asks systemd to pass two read-only evdev descriptors to a different dynamic user, `np10-input`. It observes only the header button and the ADS7846 device. It needs no GPIO, SPI, network or input group membership. |
+| Настройка дисплея | systemd запускает доверенный скрипт Python, принадлежащий root, с UID 0. Скрипт настраивает `/dev/spidev0.0` для CS0 на 500 кГц и запрашивает линии DC 22 и RESET 0 у `/dev/gpiochip4`. Для работы проверенных библиотек обоим устройствам нужен режим `rw`. Предельный набор полномочий содержит только `CAP_SETGID` и `CAP_SETUID` для сброса групп и смены пользователя. |
+| Вывод изображения | Скрипт проверяет пути устройств, закрывает дескриптор контроллера и до инициализации и рисования переключает реальные, эффективные и сохранённые идентификаторы на динамическую учётную запись `np-display`. У процесса остаются дескриптор SPI и один запрос на две линии GPIO. Доступа к устройствам ввода нет. |
+| Дополнительная проверка ввода | Отдельная команда вручную запускает через systemd процесс под другим динамическим пользователем `np10-input`. Процесс получает два дескриптора evdev только для чтения и наблюдает за кнопкой и ADS7846. Ему не нужны GPIO, SPI, сеть или членство в группе `input`. |
 
-The device allow list applies to whole nodes. During setup the trusted
-launcher can access the entire GPIO bank. The fixed line request limits
-the renderer. Never grant a login user the bank or request offsets
-19, 20 or 21. Keep the installation, parent directories and Python
-dependencies under administrator control. No udev, sudoers or persistent
-account changes are required.
+Разрешения действуют на весь узел устройства. Во время настройки доверенный
+скрипт имеет доступ ко всему банку GPIO. При выводе изображения доступны только
+запрошенные линии. Не предоставляйте обычным пользователям доступ ко всему банку.
+**Не запрашивайте линии 19, 20 и 21.** Файлы установки, родительские каталоги
+и зависимости Python должен контролировать администратор. Изменять udev,
+sudoers и постоянные учётные записи не требуется.
 
-The [unit](../../tools/target/nanopi-display.service) uses the systemd
-[`!` execution prefix](https://manpages.debian.org/trixie/systemd/systemd.service.5.en.html)
-so the [launcher](../../tools/target/display_service.py) can drop privileges
-after opening the devices. The private [runtime directory](https://manpages.debian.org/trixie/systemd/systemd.exec.5.en.html)
-supplies the allocated UID and GID on a system without `libnss-systemd`.
-The launcher refuses unexpected IDs, permissive device modes, a wrong
-board or controller, retained capabilities or an open bank descriptor.
+В [описании службы](../../tools/target/nanopi-display.service) указан [префикс запуска `!`](https://manpages.debian.org/trixie/systemd/systemd.service.5.en.html) systemd, чтобы [скрипт](../../tools/target/display_service.py)
+мог сбросить привилегии после открытия устройств. В системе без `libnss-systemd`
+скрипт получает выделенные UID и GID по владельцу [закрытого рабочего каталога](https://manpages.debian.org/trixie/systemd/systemd.exec.5.en.html).
+Запуск прекращается при неожиданных идентификаторах, слишком широких правах,
+несоответствии платы или контроллера, оставшихся полномочиях или незакрытом
+дескрипторе банка GPIO.
 
-## Install on the tested fixture
+<a name="install-on-the-tested-fixture"></a>
 
-Use the [Armbian preparation and wiring](armbian-spi.md#prepare-the-board)
-and verify the display manually first. The tested wiring uses FPC25 for
-DC, FPC23 for RESET and SPI1 CS0. The optional check needs the
-`rk3528-spidev-touch` and `rk3528-fpc14-button` overlays and both named
-inputs. Keep a working SSH connection and recovery media available.
-The steps below do not install overlays.
+## Установка на проверенной конфигурации
 
-Use a trusted checkout of this repository on the board. Run the following
-as an administrator in Bash from its root. Stop all display writers.
-Check for exactly the expected devices, root-only modes and free lines
-0 and 22 before proceeding.
+Выполните [подготовку и подключение в Armbian](armbian-spi.md#prepare-the-board). Сначала проверьте дисплей вручную.
+На стенде DC подключён к FPC25, RESET к FPC23, дисплей использует SPI1 CS0.
+Для дополнительной проверки нужны наложения `rk3528-spidev-touch` и
+`rk3528-fpc14-button` и оба устройства ввода с ожидаемыми именами.
+Сохраните доступ по SSH и подготовьте носитель восстановления.
+Команды ниже не устанавливают наложения.
+
+Используйте доверенную копию репозитория на плате. Выполняйте команды
+от имени администратора в Bash из корня репозитория. Остановите все программы,
+которые пишут на дисплей. Сверьте состав устройств, убедитесь, что доступ есть
+только у root и линии 0 и 22 свободны.
 
 ```bash
 uname -r
@@ -53,9 +57,8 @@ gpioinfo -c gpiochip4 0 4 22
 grep -H . /sys/class/input/event*/device/name
 ```
 
-This procedure assumes a fresh installation. If any check fails, inspect
-the existing configuration before continuing. Keep the same checkout
-for removal.
+Инструкция рассчитана на первую установку. Если какая-либо проверка не прошла,
+сначала изучите существующую конфигурацию. Оставьте эту копию репозитория для удаления службы.
 
 ```bash
 (
@@ -83,8 +86,8 @@ for removal.
 )
 ```
 
-Check the output before enabling the unit. It signals readiness only
-after transmitting the full frame. Confirm the image on the panel.
+Перед включением автозапуска проверьте вывод команд. Служба сообщает о готовности
+только после передачи полного кадра. Проверьте изображение на панели.
 
 ```bash
 systemctl show nanopi-display.service -p ActiveState -p NRestarts -p DeviceAllow -p DevicePolicy
@@ -97,15 +100,17 @@ gpioinfo -c gpiochip4 0 4 22
 grep . /sys/bus/spi/devices/spi0.*/statistics/{errors,timedout}
 ```
 
-Expect four identical nonzero UIDs, the matching GIDs, no supplementary
-groups, zero inherited, permitted, effective and ambient capabilities
-and `NoNewPrivs: 1`. Apart from standard streams, expect only SPI and
-`anon_inode:gpio-line`. A nonzero capability bounding set is expected.
+Ожидаются четыре одинаковых ненулевых UID, соответствующие GID, отсутствие
+дополнительных групп, нулевые наборы полномочий `CapInh`, `CapPrm`, `CapEff`, `CapAmb`
+и `NoNewPrivs: 1`. Помимо стандартных потоков должны остаться только SPI
+и `anon_inode:gpio-line`. Ненулевой предельный набор полномочий допустим.
 
-## Verify automatic startup
+<a name="verify-automatic-startup"></a>
 
-When a restart is safe, draw a different frame before rebooting to
-distinguish a fresh draw from retained pixels. SSH will disconnect.
+## Проверка автозапуска
+
+Когда можно безопасно перезагрузить плату, выведите другой кадр. Так вы отличите
+новую отрисовку от сохранившегося изображения. Соединение SSH прервётся.
 
 ```bash
 (
@@ -118,20 +123,21 @@ distinguish a fresh draw from retained pixels. SSH will disconnect.
 )
 ```
 
-After reconnecting, repeat the status and descriptor checks without
-starting the service manually. Confirm `ILI9341 OK`, seven color bars,
-orange diagonals and an aligned gray grid. Check that the run belongs
-to the new boot and has zero restarts. On failure inspect the journal,
-the exact platform paths, installed Python packages, node modes and any
-competing writer. Keep the restrictions in place.
+После подключения повторите проверку состояния и дескрипторов без ручного запуска
+службы. На экране должны быть `ILI9341 OK`, семь цветных полос, оранжевые диагонали
+и ровная серая сетка. Сверьте идентификатор загрузки и убедитесь, что число
+перезапусков равно нулю. При сбое проверьте журнал, пути устройств, пакеты Python,
+права на узлы и наличие других процессов вывода. Сохраните ограничения доступа.
 
-### Check that ordinary users are denied
+<a name="check-that-ordinary-users-are-denied"></a>
 
-The following probe attempts read-only and read/write opens without
-issuing any device commands. Run it from an administrator shell while
-the unit is active. The tested system uses UID and GID 65534 for
-`nobody`. It must have no assigned device privileges. The second probe
-uses the current display UID outside the service with no inherited handles.
+### Проверка отказа в доступе обычным пользователям
+
+Следующий тест пытается открыть устройства для чтения и для чтения с записью.
+Команд устройствам он не отправляет. Запустите тест от администратора при
+работающей службе. На стенде UID и GID пользователя `nobody` равны 65534.
+У него не должно быть прав на устройства. Вторая проверка использует текущий
+UID дисплея вне службы, без унаследованных дескрипторов.
 
 ```bash
 (
@@ -163,45 +169,46 @@ PY
 )
 ```
 
-Expect 16 denials for the full fixture. This test assumes the same
-two kernel input devices. Existing privileged users and members of
-`input` retain their original access.
+Для полной конфигурации ожидаются 16 отказов. Проверка рассчитана на те же два
+устройства ввода. Привилегированные пользователи и члены `input` сохраняют прежние права.
 
-## Optional input check
+<a name="optional-input-check"></a>
 
-Run the [observer](../../tools/target/check_display_inputs.py) once per
-trial. It discovers both devices by name and platform parent each time,
-then checks their identities and the descriptor flags inside the reader.
-The display should remain unchanged.
+## Дополнительная проверка ввода
+
+Запускайте [наблюдатель](../../tools/target/check_display_inputs.py) заново перед каждой попыткой. Он находит устройства
+по имени и родительскому устройству платформы, затем в процессе чтения проверяет
+их идентификаторы и флаги дескрипторов. Изображение должно оставаться неподвижным.
 
 ```bash
 /usr/bin/python3 -IBu /usr/local/lib/nanopi-display/check_display_inputs.py
 journalctl -b -u nanopi-input-check.service -n 2 -f -o cat
 ```
 
-Wait for the new `READY`. Hold the stylus on the panel, press and release
-the button once, then lift the stylus. Wait ten seconds without touching
-either input. Stop following the journal with Ctrl+C. The transient reader
-exits on its own. It times out after ten minutes if the trial is incomplete.
-To stop it early, run `systemctl stop nanopi-input-check.service`.
+Дождитесь нового сообщения `READY`. Удерживая стилус на экране, один раз нажмите
+и отпустите кнопку, затем поднимите стилус. Десять секунд не трогайте экран и кнопку.
+Завершите просмотр журнала сочетанием Ctrl+C. Временный процесс завершится сам,
+при незаконченной проверке — через десять минут. Для досрочной остановки выполните
+`systemctl stop nanopi-input-check.service`.
 
-`PASS` means both devices reported complete down/up pairs followed by
-ten seconds without another monitored key transition. Check the counts
-and order independently. A split touch can produce multiple pairs.
-The reader checks `KEY_PROG1` and `BTN_TOUCH` only. It does not interpret
-gestures, calibrate coordinates or start the counter.
+`PASS` означает, что оба устройства сообщили о нажатии и отпускании, а следующие
+десять секунд отслеживаемые состояния не менялись. Отдельно сверьте число
+и порядок событий. Одно касание может дать несколько пар. Программа проверяет
+только `KEY_PROG1` и `BTN_TOUCH`. Она не распознаёт жесты, не калибрует координаты
+и не запускает счётчик.
 
-To compare the order and approximate duration of the contacts, run
+Для сравнения порядка и примерной длительности событий выполните
 `journalctl -b -u nanopi-input-check.service -o short-monotonic --no-pager`.
-For an overlapping trial the expected order is touch down, button down,
-button up and touch up.
+При совмещённом испытании ожидайте касания, нажатия кнопки, отпускания кнопки
+и отрыва стилуса в таком порядке.
 
-## Disable and remove
+<a name="disable-and-remove"></a>
 
-To keep the files for manual use, stop any active input check and run
-`systemctl disable --now nanopi-display.service`. To remove this fresh
-installation entirely, use the same trusted checkout and compare the
-files before deleting them.
+## Отключение и удаление
+
+Чтобы оставить файлы для ручного запуска, остановите проверку ввода и выполните
+`systemctl disable --now nanopi-display.service`. Для полного удаления новой
+установки сначала сравните файлы с той же доверенной копией репозитория.
 
 ```bash
 (
@@ -227,10 +234,10 @@ files before deleting them.
 )
 ```
 
-Verify that both units report `LoadState=not-found`, that the runtime
-directory is gone, and that no display process owns offsets 0 or 22.
-The pins may retain their previous direction after release. Reboot when
-safe to restore the boot pin state and repeat these checks.
+Убедитесь, что у обеих служб `LoadState=not-found`, рабочий каталог удалён
+и процесс дисплея не занимает линии 0 и 22. После освобождения линии могут
+сохранить прежнее направление. Когда это безопасно, перезагрузите плату для
+восстановления исходного состояния выводов и повторите проверки.
 
 ```bash
 systemctl show nanopi-display.service nanopi-input-check.service -p Id -p LoadState

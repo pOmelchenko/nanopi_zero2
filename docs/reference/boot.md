@@ -1,13 +1,14 @@
 # ОС и загрузочная схема NanoPi Zero2
 
-Официальные FriendlyElec-образы хранят DTB в `resource.img`; Armbian использует
-`/boot/armbianEnv.txt` и пользовательский `.dtbo`. Способ включения SPI выбирается
-по образу ОС. Команды установки находятся в [руководствах](../README.md).
+В официальных образах FriendlyElec DTB находится в `resource.img`. Armbian
+использует `/boot/armbianEnv.txt` и пользовательский файл `.dtbo`.
+Выберите способ настройки SPI
+в [руководствах](../README.md).
 
 ## Общая архитектура
 
-Официальные образы FriendlyElec используют vendor kernel 6.1 и не применяют
-Armbian-механизм `/boot/armbianEnv.txt`. DTB упакован в `resource.img`.
+В официальных образах FriendlyElec используется ядро производителя 6.1.
+Загрузчик берёт DTB из `resource.img` и не читает `/boot/armbianEnv.txt`.
 
 Исходники, исследованные 2026-08-01:
 
@@ -19,17 +20,17 @@ friendlyarm/sd-fuse_rk3528 kernel-6.1.y
 b35de9f870e0a0702ea33369154c9ec12494bcd1
 ```
 
-В vendor DTS подтверждено:
+В DTS производителя подтверждены следующие параметры.
 
 ```text
-SPI1 node: spi@ff9d0000
-initial status: disabled
+Узел SPI1: spi@ff9d0000
+Начальное состояние: disabled
 pinctrl: spi1_pins, spi1_csn0
-pins: GPIO1_B6 CLK, GPIO1_B7 MOSI, GPIO1_C0 MISO, GPIO1_C1 CS0
-aliases: spi1 = &spi1
+Выводы: GPIO1_B6 CLK, GPIO1_B7 MOSI, GPIO1_C0 MISO, GPIO1_C1 CS0
+Псевдонимы: spi1 = &spi1
 ```
 
-В kernel config уже включены:
+В конфигурации ядра уже включены следующие параметры.
 
 ```text
 CONFIG_OF_OVERLAY=y
@@ -39,37 +40,37 @@ CONFIG_SPI_SPIDEV=y
 
 Поэтому [`official-friendlyelec-spi1.patch`](../../tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch)
 меняет только DTS NanoPi Zero2: включает SPI1 и добавляет `spidev@0`. Ожидаемый
-userspace-путь — `/dev/spidev1.0`.
+путь к устройству — `/dev/spidev1.0`.
 
-`dtbo.img` в `sd-fuse_rk3528` используется для OverlayFS rootfs и не является
-аналогом Armbian Device Tree overlay.
+В `sd-fuse_rk3528` файл `dtbo.img` используется для OverlayFS корневой файловой системы.
+В Armbian наложения на дерево устройств применяются отдельно.
 
 ## Цели сборки
 
 | Система | Каталог/аргумент `sd-fuse_rk3528` | Python GPIO |
 |---|---|---|
 | Debian 13 Trixie | `debian-trixie-core-arm64` | пакетный libgpiod 2.2.1 совместим |
-| Ubuntu 24.04 Noble | `ubuntu-noble-core-arm64` | пакетный libgpiod 1.6.3 несовместим; нужен venv |
+| Ubuntu 24.04 Noble | `ubuntu-noble-core-arm64` | пакетный libgpiod 1.6.3 несовместим; нужно виртуальное окружение |
 
 ## Официальная Ubuntu: применимая конфигурация
 
 ```text
-Board: FriendlyElec NanoPi Zero2
-OS: Ubuntu 24.04.3 LTS (Noble Numbat)
-Kernel: 6.1.141, FriendlyElec build #27
-Architecture: arm64
+Плата: FriendlyElec NanoPi Zero2
+ОС: Ubuntu 24.04.3 LTS (Noble Numbat)
+Ядро: 6.1.141, сборка FriendlyElec #27
+Архитектура: arm64
 Python: 3.12.3
-Boot media: eMMC
+Носитель: eMMC
 ```
 
-Загруженный Device Tree:
+В загруженном дереве устройств зафиксированы следующие значения.
 
 ```text
 model: FriendlyElec NanoPi Zero2
 compatible: friendlyelec,nanopi-zero2, rockchip,rk3528a
-SPI1 node: /proc/device-tree/spi@ff9d0000
-SPI1 status: disabled
-SPI1 alias: /spi@ff9d0000
+Узел SPI1: /proc/device-tree/spi@ff9d0000
+Состояние SPI1: disabled
+Псевдоним SPI1: /spi@ff9d0000
 ```
 
 Исходное состояние устройств:
@@ -85,15 +86,15 @@ SPI1 alias: /spi@ff9d0000
 
 | Раздел | PARTLABEL | Размер | Назначение |
 |---|---|---:|---|
-| `/dev/mmcblk2p1` | `uboot` | 4 MiB | U-Boot |
-| `/dev/mmcblk2p2` | `misc` | 4 MiB | служебный раздел |
-| `/dev/mmcblk2p3` | `dtbo` | 4 MiB | OverlayFS FriendlyElec, не Armbian DT overlay |
-| `/dev/mmcblk2p4` | `resource` | 16 MiB | DTB и boot resources |
-| `/dev/mmcblk2p5` | `kernel` | 40 MiB | kernel image |
-| `/dev/mmcblk2p6` | `boot` | 32 MiB | служебный boot-раздел |
-| `/dev/mmcblk2p7` | `recovery` | 32 MiB | recovery |
-| `/dev/mmcblk2p8` | `rootfs` | 2.2 GiB | неизменяемая базовая rootfs |
-| `/dev/mmcblk2p9` | `userdata` | остальное | writable data и OverlayFS upper layer |
+| `/dev/mmcblk2p1` | `uboot` | 4 МиБ | U-Boot |
+| `/dev/mmcblk2p2` | `misc` | 4 МиБ | служебный раздел |
+| `/dev/mmcblk2p3` | `dtbo` | 4 МиБ | OverlayFS FriendlyElec, отдельно от наложений Armbian |
+| `/dev/mmcblk2p4` | `resource` | 16 МиБ | DTB и загрузочные ресурсы |
+| `/dev/mmcblk2p5` | `kernel` | 40 МиБ | образ ядра |
+| `/dev/mmcblk2p6` | `boot` | 32 МиБ | служебный загрузочный раздел |
+| `/dev/mmcblk2p7` | `recovery` | 32 МиБ | восстановление |
+| `/dev/mmcblk2p8` | `rootfs` | 2.2 ГиБ | неизменяемая корневая файловая система |
+| `/dev/mmcblk2p9` | `userdata` | остальное | изменяемые данные и верхний слой OverlayFS |
 
 Номера разделов относятся только к обследованной eMMC. Перед любой записью
 проверять `PARTLABEL` через `lsblk`: другой размер накопителя или версия образа
@@ -108,43 +109,41 @@ upperdir=/data/root
 workdir=/data/work
 ```
 
-Поэтому `/boot` внутри rootfs пуст и не управляет загрузкой. Установленные через
-APT пакеты и изменённые файлы попадают в writable upper layer на `userdata`.
+Поэтому `/boot` в корневой файловой системе пуст и не управляет загрузкой. Установленные через
+APT пакеты и изменённые файлы попадают в доступный для записи верхний слой на `userdata`.
 
 ## Различия загрузочных схем
 
 Официальная Ubuntu не читает `/boot/armbianEnv.txt` и не загружает файлы из
 `/boot/overlay-user`. DTB упакован в `resource.img`.
 
-Кроме того, vendor DTS содержит aliases:
+В DTS производителя заданы следующие псевдонимы.
 
 ```dts
 spi0 = &spi0;
 spi1 = &spi1;
 ```
 
-Поэтому после включения контроллера ожидается `/dev/spidev1.0`, а не
-Armbian-путь `/dev/spidev0.0`.
+После включения контроллера в Ubuntu ожидается `/dev/spidev1.0`, в проверенной
+сборке Armbian — `/dev/spidev0.0`.
 
-Раздел и файл `dtbo.img` в инструментах FriendlyElec используются для
-OverlayFS. К Device Tree overlay из Armbian они отношения не имеют.
+В FriendlyElec раздел `dtbo` и файл `dtbo.img` служат для OverlayFS. Файлы
+наложений Armbian настраивают дерево устройств.
 
 ## Armbian
 
-The [26.11 microSD check](validation/README.md#armbian-on-microsd) used
-`overlay_prefix=rockchip-rk3528`, `fdtfile=rockchip/rk3528-nanopi-zero2.dtb`
-and a single SPI overlay in `user_overlays`. On this kernel SPI1 appears
-as `spi0`. The two options in the [guide](../guides/armbian-spi.md)
-share CS0. Only `rk3528-spidev-touch` also enables CS1 and GPIO4_A4.
+При [проверке 26.11 на microSD](validation/README.md#armbian-on-microsd) использовались `overlay_prefix=rockchip-rk3528`,
+`fdtfile=rockchip/rk3528-nanopi-zero2.dtb` и одно наложение SPI в `user_overlays`.
+В этом ядре SPI1 имеет имя `spi0`. Оба варианта из [руководства](../guides/armbian-spi.md) занимают CS0.
+Только `rk3528-spidev-touch` дополнительно включает CS1 и GPIO4_A4.
 
-The [eMMC installation](../guides/armbian-emmc.md) of that build uses
-GPT with a 16 MiB loader area and one ext4 partition. The card used
-a separate boot partition. On eMMC, `findmnt -T /boot` and `findmnt -T /`
-resolve to the same filesystem. The Ubuntu `resource` layout above no
-longer exists after migration.
+После [установки той же сборки на eMMC](../guides/armbian-emmc.md) разметка GPT содержит область загрузчика
+16 МиБ и один раздел ext4. На карте загрузочный раздел был отдельным.
+На eMMC `findmnt -T /boot` и `findmnt -T /` указывают на одну файловую систему.
+Разметка Ubuntu с разделом `resource` после переноса исчезает.
 
-The [earlier 26.8 run](validation/README.md#earlier-armbian-display-check)
-also used `/dev/spidev0.0` with a different overlay prefix.
+В [раннем испытании 26.8](validation/README.md#earlier-armbian-display-check) использовался тот же `/dev/spidev0.0`, но префикс
+наложений отличался.
 
 ## Источники
 
