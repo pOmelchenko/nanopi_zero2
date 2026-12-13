@@ -5,8 +5,9 @@
 Python 3.12.3. Он включает SPI1 в заводской системе, запускает ILI9341 и
 опциональный XPT2046. Дисплей и тач проверены вместе после перезагрузки
 2026-08-01; подробные результаты — в [справочнике проверок](../reference/validation/README.md).
-Отдельный сквозной прогон установщика с `--touch` остаётся в
-[разработке](../development/README.md).
+The [installer test](../reference/validation/README.md#ubuntu-installer-on-microsd)
+covered clean display-only and `--touch` runs on microSD, repeat invocations
+and reboots. The eMMC observations above come from a different procedure.
 
 Перед началом сверить [проводку и GPIO](../reference/hardware.md), подготовить
 UART или recovery/microSD. Команды с путями `tools/` выполнять от корня
@@ -17,6 +18,27 @@ UART или recovery/microSD. Команды с путями `tools/` выпол
 Python runtime и диагностические скрипты.
 
 ## Автоматическая установка
+
+### Choose the installation mode before writing
+
+- Use a matching factory image for either first installation. Decide between
+  display-only and `--touch` before using `--install`. A display-only image
+  already has a modified DTB. On this image a later `--touch --install`
+  fails the factory comparison. To change modes, first restore the matching
+  [factory backup](troubleshooting.md#restore-the-emmc-resource-partition-from-microsd)
+  and boot it. Preserve any custom DTB, including the FPC14 button build.
+- Confirm the active boot medium and its parent with `/proc/cmdline` and
+  `lsblk -o NAME,TYPE,SIZE,PARTLABEL,MOUNTPOINTS`. When building from a
+  factory image, the script requires exactly one visible `resource` partition.
+  A second bootable device can make selection ambiguous. Stop and identify
+  both media before changing anything.
+- On a live configuration with SPI1 and `/dev/spidev1.0`, a display-only
+  repeat returns immediately. It leaves an existing touch configuration in
+  place. When the touch DT node is already present, the `--touch` path
+  ensures a single `ads7846` autoload file and returns. These early exits
+  skip the build and partition write. Reboot separately to verify a repeat.
+
+### Run the installer
 
 Для обследованного официального образа достаточно скопировать один автономный
 скрипт. По умолчанию он устанавливает зависимости, собирает и полностью
@@ -161,6 +183,20 @@ sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
   --speed 1000000
 ```
 
+Check the entire image. The lower checkerboard should alternate between
+two grays, with orange diagonals continuing to the corners. The
+[display-only installer test](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671007602)
+showed green and purple areas at 1 MHz even though the text was legible
+and Linux reported no SPI error. A full frame at 500 kHz passed on that
+harness. [Issue #13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
+tracks the 1 MHz artifact. Use `--hold` to keep the GPIO lines requested
+during inspection. Press Ctrl+C before starting another test.
+
+```bash
+sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
+  --bus 1 --reset 0 --speed 500000 --hold
+```
+
 После появления тестовой таблицы вывести русский текст:
 
 ```bash
@@ -190,6 +226,11 @@ scp tools/target/test_ili9341.py tools/target/test_xpt2046.py \
 ssh -t pi@192.168.1.88 \
   'sudo /opt/ili9341/bin/python /home/pi/test_xpt2046.py'
 ```
+
+For the [post-install check](../reference/validation/README.md#ubuntu-installer-on-microsd),
+pass `--speed 500000` to `test_xpt2046.py`. This sets the display transfer
+rate on CS0. The kernel manages the touch controller on CS1. Wait for
+each new yellow target before pressing and releasing the stylus.
 
 Скрипт сам находит handler по имени `ADS7846 Touchscreen`. На дисплее
 последовательно появляются пять жёлтых мишеней; каждую нужно нажать и полностью

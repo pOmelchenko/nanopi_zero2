@@ -5,8 +5,10 @@
 
 The [microSD recovery test](../reference/validation/README.md#resource-recovery-from-microsd)
 for [#5](https://github.com/pOmelchenko/nanopi_zero2/issues/5) covers the eMMC
-`resource` partition on the tested Ubuntu system. The clean installer run
-remains separate.
+`resource` partition on the tested Ubuntu system. The
+[installer record](../reference/validation/README.md#ubuntu-installer-on-microsd)
+for [#4](https://github.com/pOmelchenko/nanopi_zero2/issues/4) covers separate
+fresh microSD installations and their repeats.
 
 ## Сборочные варианты
 
@@ -18,7 +20,7 @@ remains separate.
 | Направление | Следующий проверяемый результат |
 | --- | --- |
 | XPT2046 на Ubuntu | Повторная девятиточечная калибровка, края, давление и отпускание; длительная работа одновременно с выводом ILI9341 |
-| Установщик с `--touch` | Полный прогон на чистом образе, повторный запуск, дисплей и тач после перезагрузки |
+| [ILI9341 color corruption at 1 MHz](https://github.com/pOmelchenko/nanopi_zero2/issues/13) | Compare full-frame and row updates at 1 MHz and 500 kHz with the same wiring and both SPI configurations |
 | Armbian | Повторное сквозное развёртывание на точно указанном rolling-образе, квалификация CS1/IRQ/ads7846 и собственного overlay для тача |
 | Armbian Ubuntu | Проверка libgpiod v2 в venv и полного маршрута дисплея на указанной версии |
 | Права и автозапуск | Проверенные ограниченные udev-правила либо отдельный systemd service, без общего passwordless sudo |
