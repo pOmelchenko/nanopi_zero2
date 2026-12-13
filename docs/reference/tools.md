@@ -20,7 +20,10 @@ library. See the [command and sample output](../guides/ubuntu-gpio-button.md#che
 
 [`button_display.py`](../../tools/target/button_display.py) uses the same
 evdev decoder and the ILI9341 driver to show a [color counter](../guides/ubuntu-gpio-button.md#color-counter-demo).
-It sends only the changed regions after the first frame.
+It sends only the changed regions after the first frame. The default
+`--bus 1 --speed 1000000` preserves the Ubuntu demo. For the
+[Armbian counter](../guides/armbian-spi.md#add-the-fpc14-button) use
+`--bus 0 --speed 500000` with the same Python files.
 
 ## Установщик FriendlyElec
 
@@ -73,10 +76,12 @@ Linux input-устройство `ADS7846 Touchscreen`, автоматическ
 
 ## Device Tree
 
+- [Armbian FPC14 button](../../tools/target/overlays/rk3528-fpc14-button.dts)
+  registers the same `KEY_PROG1` device independently of SPI.
 - [Armbian display only](../../tools/target/overlays/rk3528-spidev.dts) selects SPI1 CS0.
 - [Armbian display and touch](../../tools/target/overlays/rk3528-spidev-touch.dts)
   enables CS0, CS1 and the pen interrupt. Select exactly one
-  [Armbian overlay](../guides/armbian-spi.md#enable-touch).
+  [SPI overlay](../guides/armbian-spi.md#enable-touch).
 - [Патчи FriendlyElec и версии исходников](../../tools/dependencies/friendlyelec-kernel/README.md) задают display-only и display+touch варианты для ручной сборки.
 
 ## Контроль целостности

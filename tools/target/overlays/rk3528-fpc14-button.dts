@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+// NanoPi Zero2 FPC14 to GND on FPC16. Independent of the SPI1 overlay.
+/ {
+    fragment@0 {
+        target-path = "/";
+
+        __overlay__ {
+            gpio-keys-header {
+                compatible = "gpio-keys";
+                label = "NanoPi Zero2 header button";
+                pinctrl-names = "default";
+                pinctrl-0 = <&fpc14_button_pin>;
+
+                button-user {
+                    label = "User button";
+                    gpios = <&gpio1 12 1>; // GPIO1_B4, active low
+                    linux,code = <148>;    // KEY_PROG1
+                    debounce-interval = <20>;
+                };
+            };
+        };
+    };
+
+    fragment@1 {
+        target = <&pinctrl>;
+
+        __overlay__ {
+            fpc14-button {
+                fpc14_button_pin: fpc14-button-pin {
+                    rockchip,pins = <1 12 0 &pcfg_pull_up>;
+                };
+            };
+        };
+    };
+};

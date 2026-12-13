@@ -378,8 +378,64 @@ Reversing the overlay token reproduced the saved display-only
 configuration byte for byte in a comparison. The last boot retained
 the combined overlay. See [rollback](../../guides/armbian-spi.md#roll-back).
 This run leaves independent calibration accuracy, sustained throughput,
-the FPC14 button on Armbian, eMMC installation and later rolling images
-unverified.
+eMMC installation and later rolling images unverified. The FPC14 check
+below used an additional overlay in a separate boot.
+
+## FPC14 on Armbian microSD
+
+On 2026-12-13 the [same Armbian card and V1.1 panel](#armbian-on-microsd)
+booted with the separate [FPC14 overlay](../../../tools/target/overlays/rk3528-fpc14-button.dts)
+beside `rk3528-spidev-touch`. The SS-5GLC switch remained between FPC14
+and FPC16. The [counter procedure](../../guides/armbian-spi.md#add-the-fpc14-button)
+uses Linux bus 0 and 500 kHz.
+
+The overlay compiled identically on the workstation and the board.
+`fdtoverlay` applied it to three copies of the pinned DTB. Only the
+combination with display and touch booted in this check. The base and
+CS0-only combinations were offline checks.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| rk3528-fpc14-button.dtbo | `4c11b7ea8e82a489d075dd92a3ede698476b6c5b1aa2f99648fc2f0a60d4d445` |
+| Combined DTB from fdtoverlay with display, touch and button | `adc63c618356c2bfdb4de6b0adeb582fd75b2513ca92e6ffd727dd9ba813f86d` |
+| button_display.py | `22766cffd55160a12e8b5fadfa029597c870a5c5730d2481802d87e1683625f5` |
+
+The running tree selected GPIO1_B4 with a pull-up, active-low input,
+code 148 and a 20 ms debounce interval. Linux registered
+`NanoPi Zero2 header button` as `event0` with repeat disabled.
+`ADS7846 Touchscreen` moved from `event2` to `event3`. Both readers
+found their devices by name. The initial counter frame completed with
+153,698 TX bytes and no SPI errors. No key interrupts or events were
+observed during the first three idle minutes.
+
+The operator confirmed five physical presses followed by a sixth while
+holding the stylus on the screen. The manual demo logged six
+`KEY_PROG1` presses, six releases, no repeats and a completed display
+update for every count from 1 to 6. The fourth press lasted 5.048 s.
+The operator confirmed the change from mint 5 to coral 6.
+
+The first touch observer had timed out before the initial five presses.
+A new passive reader recorded the sixth press and release on the same
+monotonic clock as one 7.663 s stylus contact. The full 4.016 s button
+hold occurred during that contact. Touch pressure returned to zero.
+There were no extra key or touch events and no new touch interrupts
+during the next 10.024 s. Neither SPI device reported errors or timeouts.
+
+Across the six presses, the time from the evdev key-down timestamp to
+the journal entry after both display writes was 1.266–1.286 s (median
+1.270 s). This includes rendering, transfers and logging. The panel's
+optical response time was not measured. The demo processes events synchronously.
+The third release occurred during a draw and reached the log about
+516 ms after its event.
+
+| Local evidence for [#17](https://github.com/pOmelchenko/nanopi_zero2/issues/17) | SHA-256 |
+| --- | --- |
+| Six key cycles and display completion times | `01defb92d0b96a736690732e99a8940a52939bcf1e2fd453f65350123eb2ac07` |
+| Sixth key cycle, stylus contact and idle window | `5ea8b4ee7e4dce36666dcfb52d8ea406ade70b4fb432145cff6cb93718df9763` |
+
+This result covers a manually started demo on the specified microSD
+image. No startup service was enabled. Installing to eMMC remains
+outside this check.
 
 ## Earlier Armbian display check
 

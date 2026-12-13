@@ -9,7 +9,7 @@
 | Check ILI9341 color and alignment | [Start at 500 kHz](guides/ubuntu-spi.md#check-the-full-pattern-at-500-khz) | [Full frames and row windows](reference/validation/README.md#ili9341-transfer-comparison) on the same SPI1 harness |
 | Count FPC14 button presses on the ILI9341 | [Ubuntu button guide](guides/ubuntu-gpio-button.md) | 28 physical press/release pairs including a 3.255 s hold on the display and touch build |
 | Подготовить DTB и resource.img вручную на плате | [Нативная сборка](guides/resource-image.md) | Сборка, запись/readback и загрузка проверены для указанного заводского образа |
-| Check SPI1 on Armbian microSD | [Armbian SPI](guides/armbian-spi.md) | Display alone, then display and touch on Debian 13 Minimal `26.11.0-trunk.137` |
+| Check SPI1 and the button on Armbian microSD | [Armbian SPI](guides/armbian-spi.md) · [Button demo](guides/armbian-spi.md#add-the-fpc14-button) | Display, touch and the manual button counter on Debian 13 Minimal `26.11.0-trunk.137` |
 | Diagnose GPIO, SPI, display or boot failures | [Troubleshooting and recovery](guides/troubleshooting.md) | [Factory and working resource recovery](reference/validation/README.md#resource-recovery-from-microsd) verified through microSD on Ubuntu 24.04.3 |
 
 ## Справочник

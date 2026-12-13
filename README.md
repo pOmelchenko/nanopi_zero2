@@ -12,7 +12,7 @@
 | Включить SPI1 и проверить дисплей/тач на официальной Ubuntu | [FriendlyElec Ubuntu 24.04](docs/guides/ubuntu-spi.md) |
 | Connect the FPC14 button and change the ILI9341 color on each press | [Ubuntu button guide](docs/guides/ubuntu-gpio-button.md) · [Counter demo](docs/guides/ubuntu-gpio-button.md#color-counter-demo) |
 | Подготовить resource.img вручную на NanoPi | [Нативная сборка DTB](docs/guides/resource-image.md) |
-| Check display and touch on the pinned Armbian microSD image | [Armbian SPI](docs/guides/armbian-spi.md) |
+| Check display, touch and the FPC14 counter on Armbian microSD | [Armbian SPI](docs/guides/armbian-spi.md) · [Button demo](docs/guides/armbian-spi.md#add-the-fpc14-button) |
 | Найти причину сбоя или восстановить загрузку | [Диагностика и восстановление](docs/guides/troubleshooting.md) |
 | Сверить ОС, ядро, диапазоны тача и результаты | [Проверенные конфигурации](docs/reference/validation/README.md) |
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Change the ILI9341 counter and color on each NanoPi Zero2 button press."""
 
+import argparse
 from contextlib import closing
 
 from PIL import Image, ImageDraw
@@ -82,9 +83,15 @@ def run(display: ILI9341) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bus", type=int, default=1, help="Linux SPI bus (default: 1)")
+    parser.add_argument("--speed", type=int, default=1_000_000, help="SPI clock in Hz (default: 1000000)")
+    args = parser.parse_args()
+    if args.bus < 0 or args.speed <= 0:
+        parser.error("Use a nonnegative bus number and a positive SPI clock.")
     display = ILI9341(
         DEFAULT_GPIOCHIP, DEFAULT_DC, DEFAULT_RESET,
-        bus=1, device=0, speed_hz=1_000_000, rotation=0,
+        bus=args.bus, device=0, speed_hz=args.speed, rotation=0,
     )
     with closing(display):
         run(display)

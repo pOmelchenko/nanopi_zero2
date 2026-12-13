@@ -55,7 +55,7 @@ commit исходников, команды, входные и выходные 
 ## Qualification issues
 
 - Ubuntu display and input · [#3](https://github.com/pOmelchenko/nanopi_zero2/issues/3) · [#4](https://github.com/pOmelchenko/nanopi_zero2/issues/4) · [#5](https://github.com/pOmelchenko/nanopi_zero2/issues/5) · [#13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
-- Header button · [#2](https://github.com/pOmelchenko/nanopi_zero2/issues/2)
+- Header button · [Ubuntu #2](https://github.com/pOmelchenko/nanopi_zero2/issues/2) · [Armbian microSD #17](https://github.com/pOmelchenko/nanopi_zero2/issues/17) · [Armbian results](../reference/validation/README.md#fpc14-on-armbian-microsd)
 - Alternative images · [#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6) · [#7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [#8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) · [#9](https://github.com/pOmelchenko/nanopi_zero2/issues/9)
 - Unattended startup · [#10](https://github.com/pOmelchenko/nanopi_zero2/issues/10)
 
