@@ -221,8 +221,8 @@ to the display-only image stopped at the factory DTB comparison.
 The operator verified a full display-only pattern at 500 kHz. At 1 MHz,
 two transfers showed green and purple areas in the lower checkerboard.
 One diagnostic with a separate address window for each row removed the
-large patches. [Issue #13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
-tracks the cause and repeatability.
+large patches. See the [transfer comparison](#ili9341-transfer-comparison)
+for the repeat counts and operating limit.
 
 After the touch repeat, `test_xpt2046.py --bus 1 --reset 0 --speed 500000`
 completed five press/release pairs. The operator saw the green success
@@ -230,6 +230,76 @@ screen. Maximum absolute residuals on the five fitted points were 4.536 px
 on X and 4.393 px on Y. A 10.201 s idle check recorded zero extra IRQs and
 input events. The test excluded the initial remote Git fetch, the combined
 `--reboot` flag and installer writes to eMMC.
+
+## ILI9341 transfer comparison
+
+On 2026-12-13 [#13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
+compared the same 240 × 320 pattern on the NanoPi Zero2 with the
+[shared harness](../display-and-touch.md) unchanged. **Use 500 kHz for
+initial visual checks on this setup.** It passed on both boot configurations.
+The full-frame path at 1 MHz failed twice on the display-only boot.
+The [bench report](https://github.com/pOmelchenko/nanopi_zero2/issues/13#issuecomment-7671940465)
+includes the frame order, timings and evidence checksums.
+
+Both systems ran FriendlyElec Ubuntu 24.04.3 arm64, kernel `6.1.141 #27`.
+The [display-only microSD run](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671007602)
+kept the XPT2046 wired with no CS1 node. The [eMMC button build](#physical-button-and-ili9341-counter)
+had the display on CS0, `ads7846` on CS1 and the FPC14 button. Both used
+the same [display script](https://github.com/pOmelchenko/nanopi_zero2/blob/f439e7041b5d676813b49979fa108348a7dcce22/tools/target/test_ili9341.py)
+and generated the same 153,600 RGB565 bytes before SPI transmission.
+Their SHA-256 was `96e9a3742c94fd149b359d1fdbe039f0b2416824314e3b801cac459c18372e93`.
+
+### Visual results
+
+Counts show passes / failures for the lower checkerboard and diagonals.
+A pass required aligned cells, no broad green or purple patches and no
+blue sections in the orange diagonals. The photos also showed fine lines.
+Two pre-reboot shots had glare over the upper bars. The counts cover the
+reported defect, without certifying every pixel.
+
+| Requested speed and address window | Display only, microSD | Display and touch, eMMC | Same eMMC after reboot |
+| --- | --- | --- | --- |
+| 1 MHz, full frame | 0 / 2 | 2 / 0 | 1 / 0 |
+| 500 kHz, full frame | 1 / 0 | 2 / 0 | 1 / 0 |
+| 1 MHz, one window per row | 1 / 0 | 2 / 0 | 1 / 0 |
+
+The microSD column reuses four held frames from #4. The white screen
+reported around a reboot had no confirmed inspection interval and is
+excluded. On eMMC the operator advanced each held frame with the button.
+The [row diagnostic](../../guides/troubleshooting.md#compare-ili9341-address-windows)
+kept the same 320 writes of 480 bytes each. It sent new column, page and
+memory-write commands for each row. Each visual run started with panel
+initialization. CS1 had no traffic during any of the nine eMMC draws.
+
+### SPI and touch observations
+
+Separate eMMC traces before reboot recorded CS0 selection, DC writes
+and SPI transfer start and stop events. Each transfer had its own CS
+assertion and release. DC was low for commands and high for data.
+All address arguments and the first 64 bytes of every pixel row matched
+the expected data in all three traces. These additional frames were
+excluded from the visual counts.
+
+| Mode | Transfers | TX bytes including commands | Median 480-byte transfer | Median time between row starts |
+| --- | ---: | ---: | ---: | ---: |
+| 1 MHz, full frame | 325 | 153,611 | 3.881 ms | 5.051 ms |
+| 500 kHz, full frame | 325 | 153,611 | 7.722 ms | 8.889 ms |
+| 1 MHz, row windows | 1,920 | 157,120 | 3.894 ms | 5.669 ms |
+
+After reboot, the 500 kHz full frame took 2.842 s. Three 160 × 88
+updates at (40, 208) took 524.32–530.13 ms each. A stylus contact on the
+target produced one press and release with coordinates and pressure.
+The green `TOUCH OK` panel appeared, then the original checkerboard and
+diagonals returned. The following 10.014 s had zero input events and
+zero additional touch IRQs. Neither SPI device reported errors or timeouts.
+
+These timings come from the host. There was no signal capture at the
+panel. A one-byte offset inside a constant RGB565 run would turn the two
+grays `31a6` and `94b2` into `a631` and `b294`, and orange `fd20` into blue
+`20fd`. This is consistent with the colors, but does not establish a lost
+byte. Row windows change both addressing and timing. Boot medium and
+device tree also differed. The tests establish a working setting on this
+harness. The electrical cause and maximum reliable speed remain unknown.
 
 ## Armbian — ограниченная физическая проверка
 
@@ -254,8 +324,8 @@ Armbian Ubuntu с venv описан как вариант; отдельной а
 | Вывод картинки на официальном Debian | Не выполнен |
 
 The full Ubuntu eFlasher image has yet to be built. The
-[development list](../../development/README.md) tracks alternative images
-and the 1 MHz display issue. The partition recovery result above covers
+[development list](../../development/README.md) tracks alternative images.
+The partition recovery result above covers
 only the specified Ubuntu fixture.
 
 ## Артефакты и источники

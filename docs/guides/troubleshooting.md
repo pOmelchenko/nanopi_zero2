@@ -11,7 +11,8 @@
 2. Убедиться, что `DC` идёт на FPC 25, а `RESET` — на FPC 23.
 3. Никогда не передавать скрипту `--dc 19`, `--dc 20`, `--dc 21`,
    `--reset 19`, `--reset 20` или `--reset 21` для `/dev/gpiochip4`.
-4. Запустить сначала на 1 MHz без `--read-id` и `--hold`.
+4. On FriendlyElec Ubuntu start with the [500 kHz pattern](ubuntu-spi.md#check-the-full-pattern-at-500-khz).
+   Leave `--read-id` off. The display SDO line is disconnected on the shared harness.
 
 ### Подсветка есть, изображения нет
 
@@ -22,15 +23,62 @@ MISO для первой проверки можно не подключать.
 
 ### Изображение искажено или нестабильно
 
-Снизить частоту до 500 kHz или 1 MHz, укоротить провода и проверить общий GND:
+Check the entire pattern at 500 kHz before changing the harness. Power
+off before checking the common ground or shortening wires. Repeat on the
+same image after each change.
 
 ```bash
 # Armbian Debian с пакетным libgpiod v2:
 python3 /root/test_ili9341.py --speed 500000
 
 # FriendlyElec Ubuntu с подготовленным venv:
-sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py --bus 1 --speed 500000
+sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py --bus 1 --speed 500000 --hold
 ```
+
+### Compare ILI9341 address windows
+
+On the [Ubuntu fixture](../reference/validation/README.md#ili9341-transfer-comparison)
+stop the previous test with Ctrl+C. Leave the harness in place. Compare
+the 500 kHz result above with the same pattern at 1 MHz. Run each test
+separately. Inspect the finished image before pressing Ctrl+C.
+
+```bash
+cd /home/pi
+sudo /opt/ili9341/bin/python test_ili9341.py --bus 1 --speed 1000000 --hold
+```
+
+The standard path sets one address window, then sends one TX-only
+`writebytes2()` call per row. To repeat the diagnostic from
+[#13](https://github.com/pOmelchenko/nanopi_zero2/issues/13), reset the
+address window for every row at the same requested clock. This changes
+the command sequence and the spacing between rows. Keep image data,
+orientation and SPI mode unchanged.
+
+```bash
+cd /home/pi
+sudo /opt/ili9341/bin/python - <<'PY'
+from contextlib import closing
+from signal import pause
+import test_ili9341 as t
+
+image = t.make_test_pattern(240, 320)
+with closing(t.ILI9341("/dev/gpiochip4", 22, 0, 1, 0, 1_000_000, 0)) as display:
+    display.initialize()
+    for y in range(image.height):
+        display.show_region(image.crop((0, y, image.width, y + 1)), 0, y)
+    print("Inspect the complete pattern. Press Ctrl+C to finish.", flush=True)
+    try:
+        pause()
+    except KeyboardInterrupt:
+        pass
+PY
+```
+
+Count good and bad frames separately for each configuration. Exclude
+frames interrupted by a reboot or reset. Record the first affected row
+and whether the diagonals also change color. A complete SPI write only
+confirms completion on the host. The display has no readback path on
+this [harness](../reference/display-and-touch.md).
 
 ### Вместо кириллицы квадраты
 

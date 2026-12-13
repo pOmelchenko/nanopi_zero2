@@ -170,8 +170,11 @@ scp tools/target/test_ili9341.py \
   pi@192.168.1.88:/home/pi/
 ```
 
-В голом образе `/dev/gpiochip4` имеет права `0600 root:root`, поэтому первый
-тест запускать через `sudo`:
+### Check the full pattern at 500 kHz
+
+Stop other users of the display, including the button demo. The stock
+image restricts `/dev/gpiochip4` to root. Keep the GPIO handles open with
+`--hold` until inspection is complete. Press Ctrl+C between tests.
 
 ```bash
 sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
@@ -180,22 +183,15 @@ sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
   --reset 0 \
   --bus 1 \
   --device 0 \
-  --speed 1000000
+  --speed 500000 --hold
 ```
 
-Check the entire image. The lower checkerboard should alternate between
-two grays, with orange diagonals continuing to the corners. The
-[display-only installer test](https://github.com/pOmelchenko/nanopi_zero2/issues/4#issuecomment-7671007602)
-showed green and purple areas at 1 MHz even though the text was legible
-and Linux reported no SPI error. A full frame at 500 kHz passed on that
-harness. [Issue #13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
-tracks the 1 MHz artifact. Use `--hold` to keep the GPIO lines requested
-during inspection. Press Ctrl+C before starting another test.
-
-```bash
-sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
-  --bus 1 --reset 0 --speed 500000 --hold
-```
+Wait for the bottom border to finish drawing. Check all seven bars, both
+text lines, the two continuous orange diagonals and the aligned gray
+checkerboard. Green or purple patches, shifted cells or blue diagonals
+are failures even if Linux reports success. See the [transfer comparison](troubleshooting.md#compare-ili9341-address-windows)
+for the 1 MHz diagnostic. Pass the speed explicitly. The standalone
+display test defaults to 4 MHz and the touch test defaults to 1 MHz.
 
 После появления тестовой таблицы вывести русский текст:
 
@@ -206,7 +202,7 @@ sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py \
   --reset 0 \
   --bus 1 \
   --device 0 \
-  --speed 1000000 \
+  --speed 500000 \
   --text 'Привет чат! Чо как?'
 ```
 
@@ -224,7 +220,7 @@ scp tools/target/test_ili9341.py tools/target/test_xpt2046.py \
   pi@192.168.1.88:/home/pi/
 
 ssh -t pi@192.168.1.88 \
-  'sudo /opt/ili9341/bin/python /home/pi/test_xpt2046.py'
+  'sudo /opt/ili9341/bin/python /home/pi/test_xpt2046.py --speed 500000'
 ```
 
 For the [post-install check](../reference/validation/README.md#ubuntu-installer-on-microsd),
