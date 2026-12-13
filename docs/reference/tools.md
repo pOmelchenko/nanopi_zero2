@@ -5,7 +5,7 @@
 репозитория. Для тестов дисплея и тача нужны libgpiod v2, spidev, Pillow
 и DejaVu Sans для UTF-8.
 Установка runtime: [Ubuntu](../guides/ubuntu-spi.md#установить-runtime),
-[Armbian](../guides/armbian-spi.md#1-подготовить-чистый-armbian).
+[Armbian](../guides/armbian-spi.md#prepare-the-board).
 
 ## FPC14 header button
 
@@ -49,7 +49,7 @@ APT-зависимости. Работает с официальным FriendlyE
 - выбор Linux SPI устройства через `--bus` и `--device`;
 - частоту и поворот изображения.
 
-Armbian создал `/dev/spidev0.0`, поэтому используются значения по умолчанию.
+On the tested Armbian build use `--bus 0 --speed 500000` with **both** tests.
 Vendor kernel FriendlyElec содержит SPI aliases и ожидаемо создаёт
 `/dev/spidev1.0`, для него передаётся `--bus 1`.
 
@@ -73,7 +73,10 @@ Linux input-устройство `ADS7846 Touchscreen`, автоматическ
 
 ## Device Tree
 
-- [Armbian overlay](../../tools/target/overlays/rk3528-spidev.dts) включает только SPI1/CS0.
+- [Armbian display only](../../tools/target/overlays/rk3528-spidev.dts) selects SPI1 CS0.
+- [Armbian display and touch](../../tools/target/overlays/rk3528-spidev-touch.dts)
+  enables CS0, CS1 and the pen interrupt. Select exactly one
+  [Armbian overlay](../guides/armbian-spi.md#enable-touch).
 - [Патчи FriendlyElec и версии исходников](../../tools/dependencies/friendlyelec-kernel/README.md) задают display-only и display+touch варианты для ручной сборки.
 
 ## Контроль целостности

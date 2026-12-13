@@ -1,263 +1,222 @@
-# Armbian: SPI1 и дисплей ILI9341
+# Armbian on microSD with ILI9341 and XPT2046
 
-Процедура проверена для NanoPi Zero2 / RK3528, Armbian 26.8 rolling,
-Debian 13 Trixie, kernel `6.18.41-current-rockchip64`, `/dev/spidev0.0`.
-Результат — тестовая таблица ILI9341 и UTF-8 текст. После обновления rolling-образа
-нужна повторная проверка. Совместная работа с XPT2046 и актуальное сквозное
-развёртывание остаются в [разработке](../development/README.md).
+Use the [pinned Debian 13 Minimal image and checksums](../reference/validation/README.md#armbian-on-microsd)
+for [#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6).
+This procedure covers NanoPi Zero2, Armbian Community `26.11.0-trunk.137`
+and `6.18.64-current-rockchip64`. A rolling download can change. Recheck
+the DTB, bindings and physical results after updates. The previous
+26.8 display result has a different kernel and overlay prefix.
 
-Для новой установки основной маршрут — [официальная Ubuntu FriendlyElec](ubuntu-spi.md).
-Все номера FPC относятся к 30-pin разъёму NanoPi. Перед началом сверить
-[общую распиновку](../reference/hardware.md): RESET — FPC23 / line 0,
-DC — FPC25 / line 22; FPC24 и gpiochip4 lines 19/20/21 использовать запрещено.
-Провода переставлять при отключённом питании. Наличие touch-проводов
-не подтверждает работу драйвера на Armbian.
+Keep a working recovery path. Write the verified [Armbian image](https://github.com/armbian/community/releases/download/26.11.0-trunk.137/Armbian_community_26.11.0-trunk.137_Nanopi-zero2_trixie_current_6.18.64_minimal.img.xz)
+to a spare microSD, finish first boot over Ethernet and confirm that
+both `/` and `/boot` come from that card. The [FriendlyElec Ubuntu procedure](ubuntu-spi.md)
+uses a different boot layout. Leave its `resource` partition alone.
+Installing Armbian to internal storage is outside this test.
 
-Все команды с путями `tools/` выполняются от корня репозитория.
+Power down before wiring. Follow the [shared harness](../reference/display-and-touch.md).
+Leave display SDO open. Connect T_DO to FPC20 and T_IRQ to FPC4.
+RESET goes to FPC23, DC to FPC25. **Keep FPC24 and GPIO4 lines 19, 20
+and 21 free. Requesting those lines can halt the board.**
 
-- [Armbian overlay](../../tools/target/overlays/rk3528-spidev.dts).
-- [Тест ILI9341](../../tools/target/test_ili9341.py).
-- [Загрузочная схема](../reference/boot.md) и [результаты проверки](../reference/validation/README.md).
+## Prepare the board
 
-## 1. Подготовить чистый Armbian
-
-Установить актуальный community/rolling образ Armbian для NanoPi Zero2 на eMMC
-обычным способом и выполнить первичную настройку сети и SSH. Дальнейшие команды
-выполняются на плате от `root`.
-
-Убедиться, что загружен DTB именно NanoPi Zero2:
+As root on the board, inspect the running system before selecting any pins.
 
 ```bash
-uname -a
+uname -r
+grep -E '^(BOARD|VERSION|BUILD_REPOSITORY_COMMIT)=' /etc/armbian-release
+findmnt -no SOURCE /
+findmnt -no SOURCE /boot
+lsblk -o NAME,TYPE,SIZE,FSTYPE,PARTLABEL,MOUNTPOINTS
 grep -E '^(overlay_prefix|fdtfile|user_overlays)=' /boot/armbianEnv.txt
+sha256sum /boot/dtb/rockchip/rk3528-nanopi-zero2.dtb
 ```
 
-Для проверенной системы ожидаются как минимум:
-
-```ini
-overlay_prefix=rk35xx
-fdtfile=rockchip/rk3528-nanopi-zero2.dtb
-```
-
-Установить компилятор Device Tree, Python-библиотеки и шрифт с кириллицей:
+On this build `overlay_prefix=rockchip-rk3528` and
+`fdtfile=rockchip/rk3528-nanopi-zero2.dtb`. Keep both settings. The
+card was `mmcblk1` under Armbian. Always identify it again after changing OS.
 
 ```bash
 apt-get update
-apt-get install -y \
-  device-tree-compiler \
-  fonts-dejavu-core \
-  gpiod \
-  python3 \
-  python3-libgpiod \
-  python3-pil \
-  python3-spidev \
-  spi-tools
+apt-get install --no-install-recommends device-tree-compiler gpiod \
+  python3 python3-libgpiod python3-pil python3-spidev fonts-dejavu-core spi-tools
+gpiodetect
+readlink -f /sys/bus/gpio/devices/gpiochip4
+gpioinfo -c gpiochip4 0 4 22
 ```
 
-На проверенной Debian 13 использовался `python3-libgpiod` 2.2.1. Скрипт применяет
-API libgpiod v2 (`gpiod.request_lines`) и без адаптации не запустится с libgpiod
-1.x.
+Verify that `gpiochip4` is bank `gpio4` at `ffb20000.gpio`, and that
+offsets 0 and 22 are free. The display script needs the libgpiod v2 API.
+For an Armbian Ubuntu 24.04 userspace with libgpiod 1.x, the alternative
+is a virtual environment with `gpiod==2.2.1`. That variant remains untested.
 
-### Armbian с Ubuntu 24.04 userspace
-
-SPI overlay и остальные разделы этой инструкции остаются прежними, если
-система действительно использует `/boot/armbianEnv.txt`. Пакетный
-`python3-libgpiod` Ubuntu 24.04 имеет API 1.6.3, поэтому создать отдельный venv:
+<details>
+<summary>Optional Python setup for Ubuntu 24.04</summary>
 
 ```bash
 apt-get install -y python3-dev python3-pip python3-venv
 python3 -m venv --system-site-packages /opt/ili9341
 /opt/ili9341/bin/pip install 'gpiod==2.2.1'
-/opt/ili9341/bin/python -c \
-  'from gpiod.line import Direction, Value; print("libgpiod v2 API: OK")'
+/opt/ili9341/bin/python -c 'from gpiod.line import Direction, Value'
 ```
 
-В последующих командах заменить `python3` на `/opt/ili9341/bin/python`.
+Use `/opt/ili9341/bin/python` for the display and touch tests in that environment.
 
-## 2. Установить SPI overlay
+</details>
 
-С рабочей станции скопировать два файла на плату:
+From the workstation, set `BOARD` to the board's SSH host. Run from the
+NanoPi repository root.
 
 ```bash
-scp \
-  tools/target/overlays/rk3528-spidev.dts \
-  tools/target/test_ili9341.py \
-  root@192.168.1.88:/root/
+ssh root@"$BOARD" 'mkdir -p /root/qualification6'
+scp tools/target/overlays/rk3528-spidev*.dts \
+  tools/target/test_ili9341.py tools/target/test_xpt2046.py \
+  root@"$BOARD":/root/qualification6/
 ```
 
-На NanoPi скомпилировать overlay:
+## Check the display alone
+
+On the board compile both alternatives and test each against the original
+DTB. Install only the display overlay first. Keep the two Python files together.
 
 ```bash
+cd /root/qualification6
+dtb=/boot/dtb/rockchip/rk3528-nanopi-zero2.dtb
+for n in rk3528-spidev rk3528-spidev-touch; do
+  dtc -@ -I dts -O dtb -o "$n.dtbo" "$n.dts" || exit 1
+  fdtoverlay -i "$dtb" -o "$n.test.dtb" "$n.dtbo" || exit 1
+done
+sha256sum *.dtbo
 install -d -m 0755 /boot/overlay-user
-dtc -@ -I dts -O dtb \
-  -o /boot/overlay-user/rk3528-spidev.dtbo \
-  /root/rk3528-spidev.dts
+install -m 0644 rk3528-spidev.dtbo /boot/overlay-user/
+cp -an /boot/armbianEnv.txt /boot/armbianEnv.txt.before-spi
 ```
 
-Ключ `-@` обязателен: он сохраняет ссылки `&spi1`, `&spi1_pins` и
-`&spi1_csn0`, которые bootloader разрешит относительно основного DTB.
-
-Сделать резервную копию конфигурации:
-
-```bash
-cp -a /boot/armbianEnv.txt /boot/armbianEnv.txt.before-spi
-```
-
-Добавить `rk3528-spidev` в `user_overlays`. На чистой системе, где этой строки
-ещё нет:
-
-```bash
-printf '%s\n' 'user_overlays=rk3528-spidev' >> /boot/armbianEnv.txt
-```
-
-Если `user_overlays` уже существует, не добавлять вторую строку и не удалять
-другие overlays: дописать `rk3528-spidev` через пробел к существующему значению.
-Итоговый фрагмент должен выглядеть так:
+Edit `/boot/armbianEnv.txt`. On a fresh image add a single line.
 
 ```ini
-overlay_prefix=rk35xx
-fdtfile=rockchip/rk3528-nanopi-zero2.dtb
 user_overlays=rk3528-spidev
 ```
 
-Проверить файл и перезагрузить плату:
+If the key already exists, preserve unrelated names on that line. Choose
+**one** of the two SPI overlays. Both own CS0. Reboot, then run as root.
 
 ```bash
-grep -E '^(overlay_prefix|fdtfile|user_overlays)=' /boot/armbianEnv.txt
-reboot
-```
-
-## 3. Проверить SPI после перезагрузки
-
-```bash
-tr -d '\0' </proc/device-tree/soc/spi@ff9d0000/status
-printf '\n'
-ls -l /sys/class/spi_master/
-ls -l /dev/spidev*
+cd /root/qualification6
+ls /sys/bus/spi/devices/
+readlink -f /sys/bus/spi/devices/spi0.0/driver
 spi-config -d /dev/spidev0.0 -q
+python3 test_ili9341.py --bus 0 --device 0 --speed 500000 --hold
 ```
 
-Ожидается:
+Hardware SPI1 appeared as Linux `spi0`. Expect only `spi0.0` with
+`spidev`. The overlay's 10 MHz ceiling is independent of the requested
+500 kHz test speed. Use the TX-only path and leave `--read-id` off.
+Inspect all seven color bars, `ILI9341 OK`, orange diagonals and the
+aligned gray checkerboard. Stop with Ctrl+C. For an optional UTF-8 test
+use `python3 test_ili9341.py --bus 0 --speed 500000 --text 'Привет!'`
+with the DejaVu font installed.
 
-```text
-okay
-/dev/spidev0.0
-mode=0, lsb=0, bits=8, speed=10000000
-```
+## Enable touch
 
-Аппаратный контроллер называется SPI1, но Linux зарегистрировал его как
-`spi0`, поэтому userspace-путь имеет имя `/dev/spidev0.0`. Это нормально.
-
-Необязательный тест передачи:
+Only continue after the complete pattern is visible. Save the working
+**post-first-boot** configuration on the same card.
 
 ```bash
-printf '\xAA\x55\x00\xFF' \
-  | spi-pipe -d /dev/spidev0.0 -s 1000000 \
-  | od -An -tx1
+cd /root/qualification6
+cp -an /boot/armbianEnv.txt /boot/armbianEnv.txt.display-only
+cmp /boot/armbianEnv.txt /boot/armbianEnv.txt.display-only
+install -m 0644 rk3528-spidev-touch.dtbo /boot/overlay-user/
 ```
 
-Нули или `ff` на приёме не означают, что передача сломана: многие модули не
-выводят SDO, а для отрисовки MISO вообще не нужен.
-
-## 4. Вывести тестовую картинку
-
-Сначала ещё раз сверить проводку и особенно `RESET`, `DC`, питание и GND. Затем:
+If the comparison fails, preserve the current working file separately.
+Replace the exact `rk3528-spidev` token in `user_overlays` with
+`rk3528-spidev-touch`. On the fixture the resulting line was
+`user_overlays=rk3528-spidev-touch`. Reboot, then check both drivers.
 
 ```bash
-chmod +x /root/test_ili9341.py
-python3 /root/test_ili9341.py --speed 1000000
+for d in /sys/bus/spi/devices/spi0.*; do
+  echo "$d"
+  readlink -f "$d/driver"
+done
+gpioinfo -c gpiochip4 4
+grep ads7846 /proc/interrupts
+grep -H 'ADS7846 Touchscreen' /sys/class/input/event*/device/name
+cd /root/qualification6
+python3 test_xpt2046.py --bus 0 --device 0 --speed 500000 \
+  --timeout 420 --output guided.json
 ```
 
-На экране должны появиться цветные полосы, надпись `ILI9341 OK`, размер
-`240 x 320 RGB565`, сетка и диагонали. После успешного теста скорость можно
-поднять, например до 4 MHz:
+Expect `spidev` on CS0, `ads7846` on CS1 and an active-low `pendown`
+consumer on GPIO4_A4. Only CS0 exposes a spidev node. The touch script
+locates the evdev device by name. Its default display bus is 1, so pass
+`--bus 0` explicitly here.
+
+Touch and release each yellow target once with a stylus. Allow several
+seconds for the green acknowledgement and next target. Check for
+`EVDEV TOUCH OK`, five samples in `guided.json` and an increasing
+`ads7846` count. The fitted errors describe these samples only.
+
+## Repeat with display traffic
+
+Reboot again with the same combined overlay. Recheck the drivers and
+identify the input by name each time. The IRQ number changed between
+boots on this board. Use the event stream to count contacts. The IRQ
+counter can advance many times per contact.
+
+The following shorter visual check uses the same 160 × 32 update area
+as the [measured run](../reference/validation/README.md#armbian-on-microsd).
+Wait for the moving marker, hold the center cross with a stylus for a
+few seconds, then release it. Expect continued motion and a green target.
+Compare the IRQ count before and after the contact and during ten quiet
+seconds. Check both SPI error counters.
 
 ```bash
-python3 /root/test_ili9341.py --speed 4000000
+cd /root/qualification6
+grep ads7846 /proc/interrupts
+python3 - <<'PY'
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+import os
+from PIL import Image, ImageDraw
+import test_xpt2046 as touch
+
+lcd = touch.load_display_module()
+target = (120, 160)
+font = lcd.load_font(18)
+with closing(lcd.ILI9341("/dev/gpiochip4", 22, 0, 0, 0, 500000, 0)) as panel:
+    panel.initialize()
+    panel.show(touch.make_target(2, target, font))
+    fd = os.open(touch.find_event_device(), os.O_RDONLY | os.O_NONBLOCK)
+    try:
+        with ThreadPoolExecutor(1) as worker:
+            sample = worker.submit(touch.capture_touch, fd, 60)
+            step = 0
+            while not sample.done():
+                bar = Image.new("RGB", (160, 32), "#2b5175")
+                x = abs(step % 36 - 18) * 8
+                ImageDraw.Draw(bar).rectangle((x, 0, x + 15, 31), fill="yellow")
+                panel.show_region(bar, 40, 232)
+                step += 1
+            print(sample.result())
+        panel.show(touch.make_target(2, target, font, success=True))
+    finally:
+        os.close(fd)
+PY
+grep ads7846 /proc/interrupts
+sleep 10
+grep ads7846 /proc/interrupts
+grep . /sys/bus/spi/devices/spi0.*/statistics/{errors,timedout}
 ```
 
-Overlay ограничивает верхнюю частоту 10 MHz. Начинать диагностику следует с
-1 MHz — это менее чувствительно к длине и качеству проводов.
+## Roll back
 
-Скрипт передаёт строки framebuffer через `writebytes2()`. Не заменять этот вызов
-на `xfer2()`: для отрисовки нужен только TX, а включение RX для каждого ряда на
-этой конфигурации приводило к нестабильности контроллера.
-
-## 5. Вывести русский текст
-
-Пакет `fonts-dejavu-core` обязателен: встроенный bitmap-шрифт Pillow не содержит
-кириллических глифов и вместо текста показывает квадраты.
-
-```bash
-fc-match 'DejaVu Sans'
-python3 /root/test_ili9341.py \
-  --speed 1000000 \
-  --text 'Привет чат! Чо как?'
-```
-
-Ожидаемый результат — две строки жёлтого текста на тёмно-синем фоне:
-
-```text
-Привет чат!
-Чо как?
-```
-
-Скрипт принимает любой UTF-8 текст через `--text`. Для альбомной ориентации:
-
-```bash
-python3 /root/test_ili9341.py \
-  --speed 1000000 \
-  --rotation 90 \
-  --text 'Привет чат! Чо как?'
-```
-
-## Почему overlay необходим
-
-В использованном Armbian готового SPI overlay для RK3528 не было. Штатный DTB
-содержал контроллер `spi@ff9d0000`, но с `status = "disabled"`. Это можно
-перепроверить после обновления ядра:
-
-```bash
-dtc -I dtb -O dts \
-  -o /tmp/rk3528-nanopi-zero2.dts \
-  /boot/dtb/rockchip/rk3528-nanopi-zero2.dtb
-
-grep -n -A20 -B5 'spi@ff9d0000' /tmp/rk3528-nanopi-zero2.dts
-grep -n -A20 -B5 -Ei \
-  'spi1.*pins|spi1-csn|spi1m' \
-  /tmp/rk3528-nanopi-zero2.dts
-```
-
-Найденные pinctrl-группы соответствовали линиям:
-
-```text
-spi1_pins: GPIO1_B6 CLK, GPIO1_B7 MOSI, GPIO1_C0 MISO
-spi1_csn0: GPIO1_C1 CS0
-```
-
-Одного включения SPI master недостаточно: без дочернего узла `spidev@0` Linux
-не создаёт `/dev/spidev0.0`. В overlay используется
-`compatible = "rohm,dh2228fv"`, поскольку современные ядра обычно отвергают
-универсальный `compatible = "spidev"` в Device Tree.
-
-## Повторное развёртывание после очистки eMMC
-
-Короткий чек-лист:
-
-1. Записать и загрузить Armbian для NanoPi Zero2, настроить сеть и SSH.
-2. Установить перечисленные пакеты, включая `fonts-dejavu-core`.
-3. Скопировать `rk3528-spidev.dts` и `test_ili9341.py` из этого каталога.
-4. Скомпилировать `.dtbo`, добавить `user_overlays=rk3528-spidev` и
-   перезагрузиться.
-5. Убедиться, что появился `/dev/spidev0.0`.
-6. Подключить дисплей по безопасной распиновке при выключенном питании.
-7. Запустить тест сначала на 1 MHz, затем вывести UTF-8 текст.
-
-После обновления ядра или DTB повторно проверить статус `spi@ff9d0000` и
-наличие `/dev/spidev0.0`. Исходник overlay хранится в репозитории, поэтому его
-можно заново скомпилировать под установленный DTB.
-
-## Диагностика
-
-Сбой изображения, GPIO и подключение UART описаны в
-[диагностике и восстановлении](troubleshooting.md).
+To return to display only, replace the exact `rk3528-spidev-touch`
+token with `rk3528-spidev`. Compare with the saved display configuration
+and account for any later changes. To disable both, remove only the
+selected SPI token and drop the key if empty. Keep the current root
+device, DTB and unrelated boot options. Reboot and check the SPI devices
+again. If the card cannot boot, edit the card's boot filesystem from
+another Linux system. For a board with a known working eMMC system, power down, remove
+the card and power on to return to that system. See
+[hardware diagnostics](troubleshooting.md) for wiring and UART checks.

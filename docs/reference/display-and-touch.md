@@ -18,7 +18,12 @@ XPT2046 подключён к той же SPI1-шине на отдельном 
 Все сигналы имеют уровень 3.3 V. Жгут переставлять только при полностью
 отключённом питании. FPC24 и gpiochip4 lines 19/20/21 не использовать.
 
-Проверенный Device Tree использует:
+The [Armbian microSD check](validation/README.md#armbian-on-microsd)
+uses the same harness with `vcc_3v3` and `pendown-gpios` in a
+[standalone overlay](../../tools/target/overlays/rk3528-spidev-touch.dts).
+Use [bus 0 on that build](../guides/armbian-spi.md#enable-touch).
+
+The following fragment and calibration describe FriendlyElec Ubuntu.
 
 ```dts
 num-cs = <2>;

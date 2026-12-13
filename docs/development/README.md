@@ -12,6 +12,9 @@ fresh microSD installations and their repeats. The
 [display comparison](../reference/validation/README.md#ili9341-transfer-comparison)
 for [#13](https://github.com/pOmelchenko/nanopi_zero2/issues/13) records
 the 500 kHz operating point and the limits of the 1 MHz observations.
+The [Armbian microSD record](../reference/validation/README.md#armbian-on-microsd)
+for [#6](https://github.com/pOmelchenko/nanopi_zero2/issues/6) covers the
+Debian 13 build, both overlays and touch during display updates after reboot.
 
 ## Сборочные варианты
 
@@ -23,7 +26,7 @@ the 500 kHz operating point and the limits of the 1 MHz observations.
 | Направление | Следующий проверяемый результат |
 | --- | --- |
 | XPT2046 на Ubuntu | Повторная девятиточечная калибровка, края, давление и отпускание; длительная работа одновременно с выводом ILI9341 |
-| Armbian | Повторное сквозное развёртывание на точно указанном rolling-образе, квалификация CS1/IRQ/ads7846 и собственного overlay для тача |
+| Armbian | Measure interrupt load during extended use and repeat the hardware checks before claiming another build or boot medium |
 | Armbian Ubuntu | Проверка libgpiod v2 в venv и полного маршрута дисплея на указанной версии |
 | Права и автозапуск | Проверенные ограниченные udev-правила либо отдельный systemd service, без общего passwordless sudo |
 
