@@ -3,8 +3,10 @@
 Подготовка ОС, подключение дисплея ILI9341 и тачскрина XPT2046,
 диагностика и восстановление NanoPi Zero2 (RK3528).
 
-**[Матрица четырёх вариантов ОС](docs/reference/os-matrix.md)** — загрузка с microSD
-и eMMC, установка через eFlasher и `armbian-install`, периферия и восстановление.
+**[Матрица четырёх ОС](docs/reference/os-matrix.md)** показывает, что проверено
+на плате. [План чистой установки](docs/development/clean-images/README.md)
+охватывает microSD, [запись eMMC по USB-C](docs/development/clean-images/usb.md)
+и настройку периферии. Первый маршрут — [Armbian Debian](docs/development/clean-images/armbian-debian.md).
 
 ## Начать работу
 

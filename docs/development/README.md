@@ -1,7 +1,14 @@
 # Разработка и квалификация NanoPi Zero2
 
-Начните с [настройки SPI1 на заводской Ubuntu](../guides/ubuntu-spi.md) или сверьте
-[результаты испытаний](../reference/validation/README.md) с [матрицей ОС](../reference/os-matrix.md).
+Начните с [методики чистой установки](clean-images/README.md) и
+[матрицы ОС](../reference/os-matrix.md). [План №26](https://github.com/pOmelchenko/nanopi_zero2/issues/26)
+объединяет [Armbian Debian](clean-images/armbian-debian.md),
+[FriendlyElec Ubuntu](clean-images/friendlyelec-ubuntu.md),
+[FriendlyElec Debian](clean-images/friendlyelec-debian.md) и
+[Armbian Ubuntu](clean-images/armbian-ubuntu.md).
+[Прямую установку по USB-C](clean-images/usb.md) ещё не проверяли.
+
+## Результаты прежних испытаний
 
 - [Восстановление с microSD](../reference/validation/README.md#resource-recovery-from-microsd) ([№5](https://github.com/pOmelchenko/nanopi_zero2/issues/5)) проверено только для раздела `resource` на eMMC в Ubuntu.
 - [Установка SPI в Ubuntu](../reference/validation/README.md#ubuntu-installer-on-microsd) ([№4](https://github.com/pOmelchenko/nanopi_zero2/issues/4)) проверена на чистых системах на microSD и при повторном запуске.
@@ -20,7 +27,7 @@
 | --- | --- |
 | XPT2046 в FriendlyElec Ubuntu | [Проверки по девяти точкам и за пять минут](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165) выявили разделение касаний и два выхода за диапазон Y. Учтите это при распознавании жестов |
 | Armbian | Измерить нагрузку от прерываний при длительной работе. Повторить калибровку и длительные тесты на выбранной сборке. Оценки точности и времени из Ubuntu относятся только к ней |
-| Armbian Ubuntu | Проверить libgpiod v2 в виртуальном окружении и работу дисплея на выбранном выпуске |
+| Armbian Ubuntu | Проверить системный libgpiod v2 в Resolute Minimal, при необходимости подготовить отдельное окружение |
 
 ## Как оформлять результат
 
@@ -38,6 +45,7 @@
 
 - Дисплей и ввод в Ubuntu · [№3](https://github.com/pOmelchenko/nanopi_zero2/issues/3) · [№4](https://github.com/pOmelchenko/nanopi_zero2/issues/4) · [№5](https://github.com/pOmelchenko/nanopi_zero2/issues/5) · [№13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
 - Кнопка на разъёме · [Ubuntu №2](https://github.com/pOmelchenko/nanopi_zero2/issues/2) · [Armbian на microSD №17](https://github.com/pOmelchenko/nanopi_zero2/issues/17) · [Результаты Armbian](../reference/validation/README.md#fpc14-on-armbian-microsd)
+- Чистые установки · [Методика №27](https://github.com/pOmelchenko/nanopi_zero2/issues/27) · [Armbian Debian №28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) · [FriendlyElec Ubuntu №29](https://github.com/pOmelchenko/nanopi_zero2/issues/29)
 - Другие образы · [№6](https://github.com/pOmelchenko/nanopi_zero2/issues/6) · [№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [№8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) · [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9)
 - Автозапуск · [№10](https://github.com/pOmelchenko/nanopi_zero2/issues/10) · [Служба Armbian](../guides/armbian-display-service.md) · [Результаты и ограничения на eMMC](../reference/validation/README.md#unattended-display-on-armbian)
 

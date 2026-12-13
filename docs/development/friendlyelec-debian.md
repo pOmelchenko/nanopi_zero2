@@ -2,7 +2,9 @@
 
 **Стадия разработки.** Для зафиксированных исходников проверены DTS, применимость
 патча и скрипты сборки. Изменённый Debian на плате ещё не запускали.
-Проверку загрузки и дисплея отслеживает [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9).
+Для [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) начните со
+[штатного Debian по USB-C](clean-images/friendlyelec-debian.md).
+Сборка собственного установщика не входит в первый запуск.
 
 Локальные пути `tools/` разрешаются от корня репозитория.
 [Загрузочная схема](../reference/boot.md), [проводка](../reference/hardware.md)
