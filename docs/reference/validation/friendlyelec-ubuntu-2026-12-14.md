@@ -10,7 +10,7 @@
 
 ## Что проверили
 
-Взяли два образа Noble Core для RK3528 из [каталога Zero2](https://download.friendlyelec.com/NanoPiZero2). Рабочая SD загружает отдельную систему. eFlasher устанавливает собственную копию. Для сравнения использовали [заводскую Ubuntu](README.md) 24.04.3 с Linux `6.1.141 #27`. У [самостоятельной сборки №8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) и [установки по USB](../../development/clean-images/usb.md) отдельные критерии.
+Взяли два образа Noble Core для RK3528 из [каталога Zero2](https://download.friendlyelec.com/NanoPiZero2). Рабочая SD загружает отдельную систему. eFlasher устанавливает собственную копию. Для сравнения использовали [заводскую Ubuntu](README.md) 24.04.3 с Linux `6.1.141 #27`. [Собственный eFlasher №8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) не собирали. [Установку по USB](../../development/clean-images/usb.md) рассматриваем отдельно.
 
 Использовали [инструменты и методику из 2d3105b](https://github.com/pOmelchenko/nanopi_zero2/tree/2d3105bcd0c2039fa2d7a1b5b79d4dfda77b50c6). Оператор вводил пароли локально. Сценарии на компьютере работали через SSH с интерактивным sudo. Карту записывала программа Python 3 на предыдущей Debian с eMMC. Журнал eFlasher указал сборку графического интерфейса от 2026-10-14.
 
@@ -328,4 +328,6 @@ autoRebootWhenSDBeEjected=true
 
 ## Границы проверки и следующий шаг
 
-Первый прогон [инструкции Ubuntu](../../guides/installation/friendlyelec-ubuntu.md) использовал локальные вспомогательные сценарии. В [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) остаётся независимый повтор с чистых носителей, включая оба холодных старта, сравнение resource и [проверку минимума Y](#independent-touch-check). Вход по Wi-Fi, полное восстановление ОС и [установка по USB](https://github.com/pOmelchenko/nanopi_zero2/issues/31) в испытание не входили.
+В [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) использовали локальные вспомогательные сценарии. Оба холодных старта и сравнение `resource` относятся к одной установке. Второй установки с чистых носителей по [опубликованной инструкции Ubuntu](../../guides/installation/friendlyelec-ubuntu.md) не проводили. Вход по Wi-Fi, полное восстановление ОС и [установка по USB](https://github.com/pOmelchenko/nanopi_zero2/issues/31) в испытание не входили.
+
+При следующей [проверке минимума Y](#independent-touch-check) сохраните все отсчёты первого касания в левом верхнем углу. При заявленной нижней границе 350 наблюдатель зарегистрировал минимум 342. Все 18 сохранённых точек попали в диапазон. По одному минимуму нельзя определить, сколько отсчётов вышло за границу.
