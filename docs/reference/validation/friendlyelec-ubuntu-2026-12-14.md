@@ -304,3 +304,169 @@ here used #61. The visible root was an overlay and `/data` was not
 a visible mount point in the login namespace. We used the boot
 arguments, controller and active ext4 instances together to identify
 the underlying devices.
+
+## Original eMMC resource
+
+The operator changed the account password with `passwd`. Before
+powering off the first boot, we verified the eMMC controller,
+identity, p4 label, start sector and length. We saved all 16,777,216
+bytes of the unmounted partition to a private file off the board.
+Its SHA-256 was
+`3e9da745a5ae9d5be2817b9c825834d972fdff320103c8f305059ac0d1bc7c64`.
+It matched the working SD resource byte for byte, including padding.
+
+The independent resource reader verified 45 entries and the embedded
+hashes. The installed `rk3528-nanopi-rev01.dtb` had SHA-256
+`26710bd01468a335202e4d5029ae0d3c41eb320ca766f2c9d9d60d9a06e18749`
+and matched the base built from pinned sources. We compared the
+display plus touch variant and the variant adding the FPC14 switch
+with this eMMC backup. All 44 other files were unchanged. These
+comparisons took place on the host.
+
+## Cold boot before peripheral setup
+
+The board accepted poweroff. The operator disconnected power and
+started it again without a card. The boot ID changed. Ethernet SSH
+worked with the same account and key, and the password change
+persisted. We confirmed the same eMMC, p8 and p9, Ubuntu release,
+kernel, disabled SPI1, GPIO devices, two ADC input devices and no
+active swap. The stock thermal zone read 41.556 °C. The service
+manager listed no failed units.
+
+We used a NanoPi Zero2 with 2 GiB of RAM. PCB revision unconfirmed.
+The operator confirmed the same [wiring](../hardware.md) and
+[peripheral assembly as the Debian run](friendlyelec-debian-2026-12-14.md).
+The tests use the 2.8 inch V1.1 portrait display, ILI9341 on CS0,
+XPT2046 on CS1 and the SS-5GLC switch on FPC14 and FPC16.
+
+## Runtime on eMMC
+
+The image enabled `noble-proposed` among its package sources.
+We restricted this installation to the signed Noble, Noble updates
+and Noble security pockets on Ubuntu Ports, using a temporary
+source list and package indexes. The installed source list stayed
+unchanged. APT installed 12 packages and upgraded six dependencies.
+It removed none. We used the existing DejaVu font.
+
+| Package | Tested version |
+| --- | --- |
+| Python | 3.12.3 |
+| python3-venv | 3.12.3-0ubuntu2.1 |
+| python3-pil | 10.2.0-1ubuntu1.5 |
+| python3-spidev | 3.6-1build3 |
+| fonts-dejavu-core | 2.37-8 |
+| gpiod | 2.2.1 in `/opt/ili9341`, with system site packages |
+
+The board timed out during the PyPI TLS handshake. We fetched the
+[CPython 3.12 wheel for Linux aarch64](https://pypi.org/project/gpiod/2.2.1/#files)
+on the host, verified SHA-256
+`71700d4d2eb7d3b573a01ea7a05a676538fa19d2cf1eab9e4f1f56feceda2754`
+on both systems and installed it offline. The v2 GPIO API, spidev,
+Pillow and Cyrillic font check passed. GPIO4 lines 0, 4 and 22 and
+GPIO1 line 12 were free.
+
+## Display and touch on eMMC
+
+For this wiring the first change enabled SPI1 with **both** chip
+selects. We checked the original eMMC bytes against the saved image,
+wrote the combined display and touch resource, flushed it, invalidated
+the cache and compared the full partition with the intended file.
+The 16 MiB image had SHA-256
+`0b3b85adc7c8636dd2782036cd82b4deb12708d5395c66fcd4e783fcf689c836`.
+We added `ads7846` to `/etc/modules-load.d/nanopi-xpt2046.conf`
+before rebooting. We did not test automatic driver binding without
+that file on this release.
+
+The new boot had `spidev` on SPI1 CS0 and `ads7846` on CS1. The
+input name was `ADS7846 Touchscreen`. The header switch was absent
+at this stage. At 500 kHz the operator saw the seven bars, orange
+diagonals, even grey grid and `ILI9341 OK`, then confirmed that
+`Привет!` was legible. Each image stayed up until the operator
+pressed Enter.
+
+The stock five-target test accepted five stylus contacts on the
+first attempt and displayed the green confirmation. An independent
+evdev reader observed exactly five presses and five releases.
+There were no other contacts in the quiet intervals. Neither SPI
+device reported errors or timeouts. The maximum absolute errors of
+the fit to these same five samples were 1.25 px horizontally and
+2.52 px vertically.
+
+| Target in pixels | Last event X, Y | Pressure |
+| --- | --- | ---: |
+| 25, 25 | 352, 484 | 1310 |
+| 214, 25 | 3222, 429 | 1022 |
+| 120, 160 | 1791, 1953 | 1259 |
+| 25, 294 | 316, 3432 | 1314 |
+| 214, 294 | 3218, 3449 | 1184 |
+
+## Independent touch check
+
+We used the [two-pass grid](../../development/clean-images/checks.md)
+in portrait orientation. Pass A used X = 18, 120, 221 and Y = 18,
+160, 301 in row order. Pass B reversed the same sequence. As in the
+[five-target test](#display-and-touch-on-emmc), we used the last
+X and Y values of each contact. The fitted coefficients came from
+A for **both** rows of the table. Nothing was installed as system
+calibration.
+
+| Pass | Physical taps | Press / release | Radial RMS | Largest radial error |
+| --- | ---: | --- | ---: | ---: |
+| A, fit | 9 | 9 / 9 | 1.81 px | 2.94 px |
+| B, independent | 9 | 9 / 9 | 1.54 px | 2.48 px |
+
+For this grid a separate reader was ready before each yellow target
+appeared. Only the changing badge and target regions were redrawn
+between points. The operator needed no extra taps. This differs
+from the full-frame grid in [the Debian run](friendlyelec-debian-2026-12-14.md#independent-grid).
+The comparison cannot isolate an operating system effect.
+
+The independent evdev log covered X 152–3331, Y 342–3582 and
+pressure 0–1469. The declared Y range began at 350. One sampling
+interval during the first top-left contact included a minimum of
+342. The coordinate used for that contact was 378. All 18 saved
+coordinates were in range. The interval extrema do not give a count of
+outlying samples. Both SPI error and timeout counters stayed at zero.
+
+### Display traffic for the grid
+
+The test used the repository's `show_region` and `capture_touch`
+functions from a local harness. It left the stock five-target command
+unchanged. At 500 kHz the transfer time depends on how many pixels
+change. The following counts are for RGB565 pixel data only.
+
+| Operation per target | Bytes |
+| --- | ---: |
+| Two full 240 × 320 frames for a new target and its acknowledgement | 307,200 |
+| One 150 × 31 badge and three writes of the target rectangle, clipped at the edges | 20,916–24,906 |
+
+Across the nine positions the full-frame method required 13.85
+times as many pixel bytes on average. For the entire 18-target run we calculated
+706,452 pixel bytes including one initial background and one final
+frame. The CS0 byte counter increased by 707,353 including commands
+and setup. The operator found the grid more responsive. Within each
+pass the intervals between pen downs ranged from 1.467 to 2.007 s.
+These intervals include operator motion and waiting for the next
+target. They do not measure sensor latency.
+
+## Button on eMMC
+
+We saved a second 16 MiB checkpoint from the working SPI setup,
+compared it with `spi1-touch.img` and applied the combined switch
+image. Its SHA-256 after full readback was
+`32ff31a7dc00873c2920ce14d85a75aa3b9282b43174ba3a7a5107adfe2a540d`.
+The next boot retained both SPI drivers. The touchscreen moved from
+event2 to event3 and `NanoPi Zero2 header button` appeared as
+event2. The tests selected both inputs by name.
+
+| Group | Physical presses | KEY_PROG1 press / release | Hold durations in seconds |
+| --- | ---: | --- | --- |
+| With no contact | 4 | 4 / 4 | 1.482, 1.480, 1.486, 5.176 |
+| During one finger contact | 4 | 4 / 4 | 1.497, 1.480, 1.498, 4.318 |
+
+The finger contact lasted 13.572 seconds. All four presses and
+releases in the second group fell inside it. The measured durations
+differed from the suggested button timing. No key repeat was observed.
+The demo displayed each value from 1 through 8 once. The operator
+confirmed a yellow 8. Both SPI devices reported zero errors and
+timeouts.
