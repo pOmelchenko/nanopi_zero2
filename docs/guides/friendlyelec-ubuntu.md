@@ -164,3 +164,44 @@ the **Ubuntu** selection. Keep the card and power connected until
 the write completes. Follow the [vendor's ejection procedure](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2#Flash_Official_OS_to_eMMC)
 only after successful completion. The new system starts on ejection.
 Leave the installer out of the slot.
+
+## Confirm a standalone Ubuntu boot
+
+Keep the installer out of the slot. Find the new DHCP lease and
+verify the SSH server key again. A key shared with the working SD
+does not identify the physical board. Confirm the model and the
+eMMC controller yourself. Sign in, change the factory password
+with `passwd` and authorize your own public key. Verify a second
+session before disconnecting. Use the existing Ethernet connection
+through the first power cycle.
+
+Run the [storage checks](#reuse-one-microsd-safely) again and save
+the following observations from a normal SSH session.
+
+```bash
+uname -rv
+cat /etc/os-release
+tr -d '\0' </proc/device-tree/model
+echo
+cat /proc/sys/kernel/random/boot_id
+lsblk -bo NAME,TYPE,SIZE,PARTLABEL,MOUNTPOINTS
+ls -1 /sys/fs/ext4
+findmnt -no FSTYPE,OPTIONS -T /
+tr -d '\0' </proc/device-tree/spi@ff9d0000/status
+echo
+ls -1 /sys/bus/spi/devices/
+ls -l /dev/gpiochip*
+grep -H . /sys/class/input/event*/device/name
+grep -H . /sys/class/thermal/thermal_zone*/{type,temp}
+cat /proc/swaps
+```
+
+For the [tested image](../reference/validation/friendlyelec-ubuntu-2026-12-14.md#first-standalone-boot),
+look for `storagemedia=emmc`, root on p8 and active ext4 on p8
+and p9 of the same MMC. The SD device should be absent. The writable
+layer can appear as `upperdir=/data/root` even when `/data` is hidden
+from the login session. Record the boot ID privately, shut down with
+`sudo poweroff` and wait for the board to stop. Disconnect power
+for ten seconds. Restore power with the slot empty. Check for a new
+boot ID, the same storage layout and working SSH. Do this before
+changing packages or boot resources.

@@ -238,3 +238,69 @@ same Debian boot, no mounts, swap or holders on the SD and removed
 the two verified staging files from Debian. **At this checkpoint
 only the installer card was ready.** Booting it initiates a separate
 destructive installation on eMMC.
+
+## Installation and readback
+
+After the operator approved replacing Debian, we checked the
+unchanged boot, SD and eMMC identities, the completed job log and
+the installer selection again. The operator authorized the restart
+using interactive sudo. The SSH session closed as the board restarted.
+
+The installer ran from SD p9 with the exFAT payload on p1. We
+verified the model, both controllers, capacities and device identities
+and the selected Noble payload. The log showed a successful discard
+of all 250,139,901,952 bytes of the test eMMC, a new GPT and nine
+completed writes from `ubuntu-noble-core-arm64`. It ended with
+`all done.`. The card monitor reported `waiting_user` with an empty
+error message.
+
+Before ejection we read back the unmounted eMMC through the
+installer. Both GPT headers and entry arrays passed CRC checks,
+agreed and described the expected nine partition extents. We read
+each image over its actual length and compared its SHA-256 with the
+[host inspection](#installer-image-on-the-host).
+
+| Image | Offset in 512-byte sectors | Bytes compared | Result |
+| --- | ---: | ---: | --- |
+| idbloader | 64 | 309,248 | Match |
+| uboot | 16,384 | 4,194,304 | Match |
+| misc | 24,576 | 49,152 | Match |
+| dtbo | 32,768 | 880 | Match |
+| resource | 40,960 | 10,523,648 | Match |
+| kernel | 73,728 | 36,132,884 | Match |
+| boot | 155,648 | 8,379,340 | Match |
+| rootfs | 286,720 | 2,348,810,240 | Match |
+| userdata | 4,874,240 | 209,715,200 | Match |
+
+The loader sits outside the partitions. The installer skipped the
+empty `recovery` payload. The last two comparisons covered the
+expanded sparse images, including zero-filled holes. The remainder
+of the growing userdata partition and the unused space in other
+partitions were outside these comparisons.
+
+## First standalone boot
+
+After the operator removed the installer, the board started Ubuntu
+24.04.3 LTS on the 250,139,901,952-byte eMMC. The login used Ethernet
+SSH as `pi` with a public key. The server key matched the one in the
+stock Noble filesystem. We also verified the board model and the
+eMMC identity. The SD device was absent.
+
+| Observation | Before installing packages or changing the device tree |
+| --- | --- |
+| Kernel | Linux `6.1.141 #61`, built 2026-09-14, the same as the working SD |
+| Boot | `storagemedia=emmc`, `root=/dev/mmcblk2p8`, controller `ffbf0000.mmc` |
+| Root and data | Active ext4 instances on p8 and p9, OverlayFS on `/` with `upperdir=/data/root` |
+| Layout | p8 rootfs 2,348,810,240 bytes, p9 userdata 247,644,274,176 bytes, sole `resource` on p4 at sector 40,960 |
+| Network | Ethernet 1 Gbit/s full duplex, SSH and NetworkManager active, wireless interfaces down |
+| SPI and GPIO | `spi1` at `ff9d0000` disabled, no SPI devices, five root-only GPIO character devices |
+| Input | `adc-keys` and `adc2-keys` only. The `ads7846.ko` file was present |
+| Temperature | `soc-thermal` under the stock Rockchip driver, 42.667 °C at the first sample |
+| Memory | No active swap, swappiness 60 |
+| Runtime | Python 3.12.3, DejaVu Core present. Python GPIO, PIL and spidev packages absent |
+
+The factory check used kernel build #27. The two stock Noble boots
+here used #61. The visible root was an overlay and `/data` was not
+a visible mount point in the login namespace. We used the boot
+arguments, controller and active ext4 instances together to identify
+the underlying devices.
