@@ -1,14 +1,20 @@
-# FriendlyElec Debian 13 Core по USB-C
+# FriendlyElec Debian 13 Core с microSD на eMMC
 
 [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Маршруты](README.md) · [Матрица](../../reference/os-matrix.md)
 
-## 1. Загрузить Trixie Core
+## 1. Проверить рабочую SD и установить ОС на eMMC
 
-В [процедуре USB](usb.md) выберите Debian 13 arm64 для RK3528.
-Ориентир — `rk3528-usb-debian-trixie-core-6.1-arm64-YYYYMMDD.img.gz`.
-Выпуск, файлы и контрольные суммы предстоит подтвердить. Через Ethernet
-и DHCP пройдите первый вход по инструкции выпуска. Смените штатные данные
-доступа. Проверьте SSH и самостоятельную загрузку после снятия питания.
+Для Debian 13 Trixie Core arm64 на RK3528 найдите два штатных файла.
+Примеры имён требуют сверки с фактическим выпуском.
+
+- Рабочая microSD — `rk3528-sd-debian-trixie-core-6.1-arm64-YYYYMMDD.img.gz`.
+- Установщик — `rk3528-eflasher-debian-trixie-core-6.1-arm64-YYYYMMDD.img.gz`.
+
+Пройдите [проверку SD и установку через eFlasher](eflasher.md).
+До включения с картой установщика подтвердите [готовность к замене eMMC](README.md#write-gate).
+Настройки рабочей SD в штатный комплект не входят. Продолжайте только
+после [самостоятельного старта с eMMC](README.md#standalone) и проверки SSH
+без карты. Отдельно запишите различия двух установок.
 
 ## 2. Определить способ настройки
 

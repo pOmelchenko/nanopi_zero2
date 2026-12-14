@@ -1,15 +1,20 @@
-# FriendlyElec Ubuntu 24.04 Core по USB-C
+# FriendlyElec Ubuntu 24.04 Core с microSD на eMMC
 
 [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [Маршруты](README.md) · [Матрица](../../reference/os-matrix.md)
 
-## 1. Установить штатную Ubuntu
+## 1. Проверить рабочую SD и установить ОС на eMMC
 
-В [процедуре USB](usb.md) выберите Noble Core arm64 для RK3528.
-Ориентир в каталоге — `rk3528-usb-ubuntu-noble-core-6.1-arm64-YYYYMMDD.img.gz`.
-Сверьте реальный выпуск и содержимое. [Собственный eFlasher](../ubuntu-image.md)
-в этом опыте не используется. Подключите Ethernet к роутеру, определите
-адрес по DHCP и пройдите первый вход по инструкции выпуска. Смените
-штатные данные доступа. Проверьте SSH и автономный старт с eMMC.
+Для Ubuntu 24.04 Noble Core arm64 на RK3528 найдите два штатных файла.
+Примеры имён требуют сверки с фактическим выпуском.
+
+- Рабочая microSD — `rk3528-sd-ubuntu-noble-core-6.1-arm64-YYYYMMDD.img.gz`.
+- Установщик — `rk3528-eflasher-ubuntu-noble-core-6.1-arm64-YYYYMMDD.img.gz`.
+
+Пройдите [проверку SD и установку через eFlasher](eflasher.md).
+До включения с картой установщика подтвердите [готовность к замене eMMC](README.md#write-gate).
+Настройки рабочей SD в штатный комплект не входят. Продолжайте только
+после [самостоятельного старта с eMMC](README.md#standalone) и проверки SSH
+без карты. Отдельно запишите различия двух установок.
 
 ## 2. Сравнить с прежней системой
 

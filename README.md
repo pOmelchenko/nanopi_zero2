@@ -4,9 +4,10 @@
 диагностика и восстановление NanoPi Zero2 (RK3528).
 
 **[Матрица четырёх ОС](docs/reference/os-matrix.md)** показывает, что проверено
-на плате. [План чистой установки](docs/development/clean-images/README.md)
-охватывает microSD, [запись eMMC по USB-C](docs/development/clean-images/usb.md)
-и настройку периферии. Первый маршрут — [Armbian Debian](docs/development/clean-images/armbian-debian.md).
+на плате. [Основной сценарий для всех четырёх ОС](docs/development/clean-images/README.md) —
+загрузка с microSD, установка на eMMC и проверка периферии без карты.
+Начинаем с [Armbian Debian](docs/development/clean-images/armbian-debian.md).
+[Прямую установку с ПК по USB-C](docs/development/clean-images/usb.md) проверяем отдельно.
 
 ## Начать работу
 
@@ -36,7 +37,7 @@
 | [Armbian 26.11.0-trunk.137 на microSD](docs/reference/validation/README.md#armbian-on-microsd), Debian 13, ядро `6.18.64-current-rockchip64` | ILI9341 на `/dev/spidev0.0` при 500 кГц, XPT2046 через `ads7846` на CS1, повторная проверка при обновлении экрана после перезагрузки |
 | [Та же сборка Armbian на eMMC](docs/reference/validation/README.md#armbian-on-emmc) | Холодный старт без карты, SSH по Ethernet, обновление счётчика FPC14 и обмен с тачскрином. Полный возврат на Ubuntu не проверен |
 | Armbian 26.8, Debian 13, ядро `6.18.41-current-rockchip64` | Ранняя проверка только дисплея на `/dev/spidev0.0` |
-| eFlasher для FriendlyElec Ubuntu и Debian 13 | В [разработке](docs/development/README.md) описана сборка. Полный образ Ubuntu ещё не собран, Debian на плате не проверен |
+| Штатный eFlasher для FriendlyElec Ubuntu и Debian 13 | [Установка с microSD](docs/development/clean-images/eflasher.md) описана, обе проверки на плате впереди |
 
 Результаты относятся к указанным сборкам и панели `2.8" TFT 240xRGBx320 V1.1`.
 Измерения собраны в [журнале испытаний](docs/reference/validation/README.md), открытые вопросы — в [разделе разработки](docs/development/README.md).
