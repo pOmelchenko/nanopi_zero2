@@ -15,6 +15,7 @@
 | Задача | Документ |
 | --- | --- |
 | Подключить дисплей и тачскрин, сверить контакты 30-контактного разъёма FPC | [Аппаратный справочник](docs/reference/hardware.md) |
+| Install stock Debian with eFlasher, enable the display and inputs, and verify rollback | [FriendlyElec Debian 13 Core](docs/guides/friendlyelec-debian.md) |
 | Включить SPI1 и проверить дисплей с тачскрином на официальной Ubuntu | [FriendlyElec Ubuntu 24.04](docs/guides/ubuntu-spi.md) |
 | Менять цвет экрана при каждом нажатии кнопки FPC14 | [Кнопка в Ubuntu](docs/guides/ubuntu-gpio-button.md) · [Счётчик](docs/guides/ubuntu-gpio-button.md#color-counter-demo) |
 | Подготовить `resource.img` вручную на NanoPi | [Сборка DTB на плате](docs/guides/resource-image.md) |

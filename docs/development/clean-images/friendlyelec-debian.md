@@ -2,6 +2,12 @@
 
 [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Маршруты](README.md) · [Матрица](../../reference/os-matrix.md)
 
+For the tested 20260914 release, follow the [installation and peripheral guide](../../guides/friendlyelec-debian.md).
+Use the [dated board record](../../reference/validation/friendlyelec-debian-2026-12-14.md)
+to distinguish the working SD, the separate eFlasher installation,
+the required touchscreen module load and the verified rollback.
+The checklist below also applies when selecting a new release.
+
 ## 1. Проверить рабочую SD и установить ОС на eMMC
 
 Для Debian 13 Trixie Core arm64 на RK3528 найдите два штатных файла.
