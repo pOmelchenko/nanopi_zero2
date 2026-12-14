@@ -348,3 +348,80 @@ sudo /usr/bin/python3 -B test_ili9341.py --bus 1 --device 0 --speed 500000 --tex
 Confirm that all letters and the exclamation mark are readable. Stop
 with Ctrl+C to release RESET and DC before testing touch. A missed frame
 only requires another display command. See the [panel results](../reference/validation/friendlyelec-debian-2026-12-14.md#display-on-emmc).
+
+## Check the touch driver
+
+After the display test, release the GPIO lines. Check GPIO4 line 4
+and GPIO1 line 12 before adding touch and the switch. With both
+connected on the [tested wiring](../reference/hardware.md), the next
+transition in the [partition procedure](#enable-and-check-the-display-on-emmc)
+is from `spi1.img` to `all.img`. This replaces the CS0-only DTB with one
+that defines both chip selects and the switch. The two SPI patches
+are alternatives. Keep the original backup. Repeat the full readback,
+boot and SSH checks.
+
+On the running board, find the devices by name. Do not rely on a
+particular event number.
+
+```bash
+cs=/sys/bus/spi/devices/spi1.1
+test -d "$cs" || exit 1
+tr -d '\0' <"$cs/of_node/compatible"
+echo
+cat "$cs/modalias"
+ls -l "$cs/driver" || echo 'CS1 is unbound'
+grep -H . /sys/class/input/event*/device/name
+/usr/sbin/modinfo -F alias ads7846
+/usr/sbin/modprobe -R "$(cat "$cs/modalias")" || echo 'No SPI module alias'
+/usr/sbin/modprobe -n -v ads7846
+```
+
+If CS1 is missing, verify the live DTB and boot source before proceeding.
+If CS1 already has another driver, stop and inspect the binding.
+On [the recorded release](../reference/validation/friendlyelec-debian-2026-12-14.md#first-boot-with-both-chip-selects-and-the-switch),
+`spi:tsc2046` did not resolve to a module. The installed `ads7846`
+driver supports the device tree compatible string `ti,tsc2046`.
+For that combination, load it by name in the running system.
+No further partition change or reboot is needed for this check.
+
+```bash
+sudo /usr/sbin/modprobe ads7846 &&
+sudo udevadm settle --timeout=12 &&
+test "$(readlink -f /sys/bus/spi/devices/spi1.1/driver)" = /sys/bus/spi/drivers/ads7846 &&
+grep -H -x 'ADS7846 Touchscreen' /sys/class/input/event*/device/name
+```
+
+Expect exactly one touchscreen input and one `NanoPi Zero2 header button`.
+If the driver fails to bind, inspect the kernel log for `ads7846` and
+`spi1.1` before changing anything else. Once bound, use the
+[five-target test](../development/clean-images/checks.md) on bus 1 at
+500 kHz. Count physical taps and both edges of `BTN_TOUCH` independently.
+
+### Keep the driver available after reboot
+
+Use this step only if loading `ads7846` by name fixed the missing input
+and the five-target test passed. Check existing configuration first.
+The test installation did not have this file. Create a one-line file
+without replacing an existing configuration.
+
+```bash
+conf=/etc/modules-load.d/nanopi-xpt2046.conf
+if test -L "$conf" || test -e "$conf"; then
+    echo "Inspect the existing configuration before proceeding."
+    ls -l "$conf"
+else
+    sudo bash -c 'umask 022; set -o noclobber; printf "ads7846\n" >"$1"' bash "$conf"
+fi
+```
+
+On the next restart, **before any manual module load**, check the
+`spi1.1/driver` link, the input names and the kernel log. Repeat the
+[short check](../development/clean-images/checks.md#short-check).
+A working input immediately after `modprobe` tests the running kernel.
+It takes a new boot to verify the persistent configuration.
+
+For rollback, remove only the file created in this step after confirming
+it still contains exactly the line `ads7846`. Preserve any pre-existing
+configuration. Removing the file changes future boots. Restore the
+saved `resource` separately to undo the device tree change, verify the
+full readback and check the next boot.

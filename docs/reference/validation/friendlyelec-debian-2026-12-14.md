@@ -279,6 +279,71 @@ After both runs the CS0 counters showed 1,382 messages, 614,618 bytes,
 zero errors and zero timeouts. The stock `soc-thermal` sensor read
 44.333 °C at that point.
 
+## First boot with both chip selects and the switch
+
+The display-only configuration left GPIO4 lines 0, 4 and 22 and GPIO1
+line 12 free once the test exited. We changed from `spi1.img` to
+`all.img` in one write using the same controller, partition and
+[readback checks](#display-on-emmc). The CS0 + CS1 image without the
+switch was built and compared offline only. The next boot reached SSH
+on Ethernet, with the SD slot empty. We compared the entire partition
+with `all.img` again. The new `NanoPi Zero2 header button` input and
+its interrupt appeared alongside the two stock ADC inputs.
+
+The first five-target test stopped before drawing any targets. The
+kernel registered `spi1.1` with `ti,tsc2046` at
+`/spi@ff9d0000/touchscreen@1`. There was no driver link, no
+`ADS7846 Touchscreen` input and no loaded `ads7846` module.
+The expected suppliers were present. The module loader service had
+succeeded and udev was active.
+
+| Check on kernel 6.1.141 #61 | Observed value |
+| --- | --- |
+| SPI uevent and modalias | `spi:tsc2046` |
+| `modprobe -R spi:tsc2046` | No matching module, exit 1 |
+| Matching device tree alias in `ads7846.ko` | `of:N*T*Cti,tsc2046` |
+| SPI alias in that module | `spi:ads7846` |
+| `modprobe -n -v ads7846` | Resolved the installed touchscreen module |
+| Module SHA-256 | `fbd32e17706a813bf0824333a994842883b804dc2c5854990e13775af0d22064` |
+
+This reproduces the alias mismatch documented for
+[FriendlyElec Ubuntu](../../guides/ubuntu-spi.md). Our initial Debian
+procedure omitted explicit module loading. There was no existing
+`nanopi-xpt2046.conf`. The [driver check](../../guides/friendlyelec-debian.md#check-the-touch-driver)
+separates a missing module load from a missing CS1 device.
+
+## Five touch targets
+
+The operator loaded the installed `ads7846` module by name on the
+same boot. The kernel logged missing SPI device IDs including
+`ti,tsc2046`, then bound the driver to `spi1.1` and registered one
+`ADS7846 Touchscreen`. We checked that the input's device path led
+to CS1. No additional flash or reboot was necessary.
+
+We ran the board's five-target test with the display on bus 1, CS0
+at 500 kHz. A separate evdev reader watched both inputs without an
+exclusive grab. The operator reported five stylus contacts and the
+green `EVDEV TOUCH OK` screen. The event log showed five alternating
+press and release pairs, no repeats and no button events. No events
+occurred in the 20.27 s before the first press or the 15.69 s after
+the last release. All five X and Y samples were within the reported
+ranges.
+
+| Measurement | Result |
+| --- | --- |
+| Contact duration | 0.303–0.612 s |
+| X and Y maximum absolute residuals | 3.59 px and 2.16 px |
+| Radial RMS and maximum on the same five samples | 2.78 px and 4.19 px |
+| CS0 and CS1 message deltas | 3,616 and 358 |
+| New SPI errors and timeouts | 0 on both devices |
+| SoC temperature over 66.01 s | 40.931–42.667 °C |
+
+The five points were also the fitting data. This result measures
+the fit on those targets only. No system calibration was installed.
+After the five pairs were verified, we read back the new one-line
+[autoload file](../../guides/friendlyelec-debian.md#keep-the-driver-available-after-reboot)
+containing `ads7846`. Automatic loading still needs a fresh boot.
+
 ## Maintenance
 
 The [OS matrix](../os-matrix.md#changing-peripherals-after-installation)
