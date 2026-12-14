@@ -20,9 +20,9 @@ setup remains to be checked.
 | | FriendlyElec Ubuntu | FriendlyElec Debian | Armbian Ubuntu | Armbian Debian |
 | --- | --- | --- | --- | --- |
 | ОС | 24.04 Noble Core | 13 Trixie Core | 26.04 Resolute Minimal | 13 Trixie Minimal |
-| Образ для прогона | Noble Core, выбрать SD и eFlasher | 20260914 · [SD + eFlasher, SHA-256](validation/friendlyelec-debian-2026-12-14.md#inputs) | Community `26.11.0-trunk.137`, [SHA-256](validation/armbian-ubuntu-2026-12-14.md#stock-image) | Community `26.11.0-trunk.137`, [SHA-256](validation/README.md#tested-inputs) |
+| Образ для прогона | 20260914 · [SD + eFlasher, SHA-256](validation/friendlyelec-ubuntu-2026-12-14.md#stock-inputs) | 20260914 · [SD + eFlasher, SHA-256](validation/friendlyelec-debian-2026-12-14.md#inputs) | Community `26.11.0-trunk.137`, [SHA-256](validation/armbian-ubuntu-2026-12-14.md#stock-image) | Community `26.11.0-trunk.137`, [SHA-256](validation/README.md#tested-inputs) |
 | Ядро | `6.1.141 #27` на заводской 24.04.3 | [`6.1.141 #61` · SD + eMMC](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) | `6.18.64-current-rockchip64` | `6.18.64-current-rockchip64` |
-| Инструкция | [eFlasher → Ubuntu](../development/clean-images/friendlyelec-ubuntu.md) | [SD → eFlasher → Debian](../guides/friendlyelec-debian.md) | [Armbian Ubuntu](../guides/armbian-ubuntu.md) | [armbian-install → Debian](../development/clean-images/armbian-debian.md) |
+| Инструкция | [SD → eFlasher → Ubuntu](../guides/friendlyelec-ubuntu.md) | [SD → eFlasher → Debian](../guides/friendlyelec-debian.md) | [Armbian Ubuntu](../guides/armbian-ubuntu.md) | [armbian-install → Debian](../development/clean-images/armbian-debian.md) |
 | Проверка с нуля | [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) | [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) | [№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) | [№28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) |
 
 **Проверено** — есть результат на плате для указанного варианта.

@@ -1,0 +1,148 @@
+# FriendlyElec Ubuntu 24.04 Core on NanoPi Zero2 · 2026-12-14
+
+[Issue #29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [Procedure](../../development/clean-images/friendlyelec-ubuntu.md) · [OS matrix](../os-matrix.md)
+
+## Scope
+
+This record covers the two stock Noble Core images for RK3528 from
+the [Zero2 catalog](https://download.friendlyelec.com/NanoPiZero2).
+The working SD boots a separate system. The eFlasher card installs its
+own payload. The [factory Ubuntu checks](README.md) on 24.04.3 with
+Linux `6.1.141 #27` provide a comparison. The custom installer in
+[#8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) and the
+[direct USB route](../../development/clean-images/usb.md) have separate
+acceptance criteria.
+
+## Stock inputs
+
+Both archives belong to the 20260914 release. We fetched the two
+checksum lists separately from the official share. The
+[mirror](https://appgobox.com/software/friendlyelec-nanopi-neo3-plus-nanopi-r28s-nanopi-zero2-official)
+served the archive data over HTTPS. The table gives the published
+digests for the compressed files.
+
+| Archive and manifest | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [rk3528-sd-ubuntu-noble-core-6.1-arm64-20260914.img.gz](https://drive.google.com/file/d/1wMSi8QOEdIQ4oNlXIIByJIyamhOBXbqt/view) · [SD manifest](https://drive.google.com/file/d/1v3v4z5VrcJGo19oBeqD77MBn9NsIbqMV/view) | 744628363 | `04df9e13f6323d85cc9026cec496c0035f5b1d936effda426001626bcc3f483d` |
+| [rk3528-eflasher-ubuntu-noble-core-6.1-arm64-20260914.img.gz](https://drive.google.com/file/d/1edCvQYx9ANmG6q84IzfYbA6SeS8BUzOl/view) · [eFlasher manifest](https://drive.google.com/file/d/16kkW6iyBFHTXbySU4F62BiPdDgG9HP39/view) | 1058364638 | `cea2c20e1f30f88950c1bfebed02ab522e79707ae36d1cb1e8e76e34f40d1327` |
+
+## Starting system and recovery materials
+
+The board was running [FriendlyElec Debian 13](friendlyelec-debian-2026-12-14.md)
+from 250139901952-byte eMMC on `ffbf0000.mmc`. Ethernet was up and
+the SD slot was empty. Both the header button and ADS7846 input
+devices were registered. The MMC boot argument selected eMMC, the
+root argument selected p8, and ext4 was active on p8 and p9. SSH
+used the regular account. Administrative actions required interactive
+`sudo`.
+
+Before reusing the only card we rechecked the two Debian archive
+digests, the saved original Debian `resource` image and the
+[factory Ubuntu recovery set](README.md#backup-and-installation-checks)
+on the host. The manifest, loader area, first eight partition hashes,
+both GPTs, boot area sizes and compressed userdata stream passed.
+A recovery boot would require writing the working SD image again
+from a separate host. The factory recovery set does not include the
+current Debian settings.
+
+## Working SD image
+
+The 744628363-byte archive matched the SD manifest. We decompressed
+it on the host without modifying the image. The stream was 7799999488
+bytes with SHA-256
+`14d48e31faa4eb115048563e94be3a71cb85f71117f52c4155da9edc690181c2`.
+Both GPT headers and entry arrays passed CRC checks, the partition
+extents were disjoint and both p8 and p9 had ext4 signatures. The
+rootfs in the file began at 140 MiB and measured 2240 MiB.
+
+We compared the boot resources before using any previous build.
+For each resource table we checked non-overlapping extents and
+embedded hashes and extracted the Zero2 entry `rk3528-nanopi-rev01.dtb`.
+
+| Source | Files | SHA-256 of the entire 16 MiB partition |
+| --- | ---: | --- |
+| Factory Ubuntu from the [recovery run](README.md#resource-recovery-from-microsd) | 40 | `553d5b6b97512e00c2ab9d671ba30ae07324d3b1c1b52ea0b82ef3e961561297` |
+| Noble SD, 20260914 | 45 | `3e9da745a5ae9d5be2817b9c825834d972fdff320103c8f305059ac0d1bc7c64` |
+
+Both DTBs had SHA-256
+`26710bd01468a335202e4d5029ae0d3c41eb320ca766f2c9d9d60d9a06e18749`.
+The Noble SD partition also matched the original [Trixie eMMC partition](friendlyelec-debian-2026-12-14.md#offline-dtb-comparison)
+byte for byte. Reuse the DTS comparison only after checking the actual
+installed partition. Restoring an old factory image would discard
+other entries.
+
+We transferred the verified archive to a private directory on the
+running Debian system's memory-backed `/tmp` and checked SHA-256 again.
+The SD image had no injected keys, network or first-boot settings.
+
+### Offline build comparison
+
+The new table adds five entries and changes three of the 40 original
+files. The Zero2 DTB stayed identical. We ran the [offline build and
+repack commands](../../guides/friendlyelec-debian.md#compare-the-device-tree-offline)
+on the host using the Noble SD copy, the [pinned kernel source](https://github.com/friendlyarm/kernel-rockchip/tree/221af17f44d3b513b53b694d5b41614e53c5ab1b)
+and the [checked patch inputs](../../../tools/SHA256SUMS).
+The base tree matched the extracted DTB byte for byte. Both patches
+applied independently to the original source. The switch variant
+extended the combined SPI and touch tree.
+
+| Host build from the SD file | SHA-256 after padding to 16 MiB |
+| --- | --- |
+| Display only | `b2d711957129bc438ddd0278d6ec60b5f96af822de652ffc5198be254e3b429c` |
+| Display and touch | `0b3b85adc7c8636dd2782036cd82b4deb12708d5395c66fcd4e783fcf689c836` |
+| Display, touch and switch | `32ff31a7dc00873c2920ce14d85a75aa3b9282b43174ba3a7a5107adfe2a540d` |
+
+Both the vendor unpacker and a separate resource table reader
+confirmed that every variant preserved all 44 other files. This
+comparison wrote only host files. The working card uses the original
+image. Hardware tests require a separate check of the installed
+eMMC partition.
+
+## Installer image on the host
+
+The compressed eFlasher file matched its own official manifest.
+The 14744999936-byte stream had SHA-256
+`e976c33129031d7370d32e10b8ac956d2cf8008a21592e01ddee056e31d67e8d`.
+We checked both GPTs, the extent of the exFAT data volume and the
+Noble payload directory. The working SD has userdata at p9. On this
+installer card the exFAT volume is p1.
+
+The card contained one selected system with 12 payload files.
+The release information named `ubuntu-noble-core-arm64`, version
+`20260914`. Its `eflasher.conf` contained the following settings.
+
+```ini
+autoStart=ubuntu-noble-core-arm64
+autoExit=false
+autoRebootWhenSDBeEjected=true
+```
+
+With sparse holes expanded as zeroes, the payload's 2348810240-byte
+rootfs matched the unmodified working SD rootfs. The kernel, boot and
+resource files also matched their SD partitions after padding.
+The initial 209715200-byte userdata image differed from the SD
+userdata partition. This explains why account and network setup
+on the running SD does not transfer with this installer. The checks
+above concern downloaded files only.
+
+## SD write and readback
+
+After the operator inserted the previous Trixie installer card into
+the running eMMC system, we identified the approved 31268536320-byte
+SD by controller, device type, capacity, identifier digest and previous
+layout. It was on `ffc30000.mmc`, with no mounts, swaps or holders.
+The previous installer had its resource partition at p5 and the exFAT
+volume at p1.
+
+The operator started a temporary systemd job with interactive sudo.
+A Python 3 writer rechecked the board and both media, the compressed
+digest, raw digest and both GPTs, then opened the SD exclusively.
+It invalidated stale alternate GPT locations, wrote the decompressed
+image in 4 MiB blocks, called `fsync`, flushed the block buffer cache
+and compared every block against a second decompression.
+
+The write loop took 378.71 s. The readback took 154.18 s.
+All 7799999488 bytes matched. We checked the recorded raw digest again
+and used a read-only loop device with `debugfs` to identify Ubuntu
+24.04.3 LTS and the `pi` login in the newly written rootfs. The loop
+device was detached before reboot.

@@ -2,6 +2,12 @@
 
 [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [Маршруты](README.md) · [Матрица](../../reference/os-matrix.md)
 
+For the 20260914 release, see the [Noble Core procedure](../../guides/friendlyelec-ubuntu.md)
+and [dated record](../../reference/validation/friendlyelec-ubuntu-2026-12-14.md).
+The working SD has five more resource entries than the earlier factory
+system. Always compare the original DTB and save the complete partition
+from the actual installation.
+
 ## 1. Проверить рабочую SD и установить ОС на eMMC
 
 Для Ubuntu 24.04 Noble Core arm64 на RK3528 найдите два штатных файла.
