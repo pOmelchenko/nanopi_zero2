@@ -19,6 +19,7 @@
 | Менять цвет экрана при каждом нажатии кнопки FPC14 | [Кнопка в Ubuntu](docs/guides/ubuntu-gpio-button.md) · [Счётчик](docs/guides/ubuntu-gpio-button.md#color-counter-demo) |
 | Подготовить `resource.img` вручную на NanoPi | [Сборка DTB на плате](docs/guides/resource-image.md) |
 | Проверить дисплей, тачскрин и кнопку в Armbian с microSD | [SPI в Armbian](docs/guides/armbian-spi.md) · [Счётчик](docs/guides/armbian-spi.md#add-the-fpc14-button) |
+| [Armbian Ubuntu 26.04 Minimal](docs/guides/armbian-ubuntu.md) | [microSD → eMMC · #7](docs/reference/validation/armbian-ubuntu-2026-12-14.md) |
 | Перенести Armbian на eMMC | [Резервная копия и установка](docs/guides/armbian-emmc.md) · [Загрузка без карты](docs/guides/armbian-emmc.md#check-the-cardless-boot) |
 | Вывести тестовую таблицу при загрузке Armbian с eMMC | [Служба дисплея, проверка ввода и удаление](docs/guides/armbian-display-service.md) |
 | Включить датчик температуры RK3528 | [Наложение TSADC в Armbian и откат](docs/guides/armbian-temperature.md) · [Проверка на eMMC](docs/reference/validation/README.md#armbian-soc-temperature) |

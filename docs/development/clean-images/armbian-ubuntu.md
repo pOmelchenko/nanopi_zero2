@@ -2,58 +2,21 @@
 
 [№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [Маршруты](README.md) · [Матрица](../../reference/os-matrix.md)
 
-## 1. Выбрать сборку
+## Resolute Minimal · 26.11.0-trunk.137
 
-Кандидат в [каталоге Zero2](https://armbian.com/boards/nanopi-zero2) —
-Ubuntu 26.04 Resolute Minimal, Community `26.11.0-trunk.137`, current `6.18.64`.
-На 14.12.2026 [опубликованная сумма](https://dl.armbian.com/nanopi-zero2/Resolute_current_minimal.sha)
-указывала на этот архив. Запуск и локальную проверку архива ещё не проводили.
+- [Installation and device setup](../../guides/armbian-ubuntu.md)
+- [2026-12-14 · Image verification, SD, eMMC and test results](../../reference/validation/armbian-ubuntu-2026-12-14.md)
+- [Shared procedure](README.md) · [Hardware checks](checks.md)
 
-```text
-85ded87b0e541657481cadf1a05b9bf4ca7e01c605e700f1bfb1581e8bdd71cc  Armbian_community_26.11.0-trunk.137_Nanopi-zero2_resolute_current_6.18.64_minimal.img.xz
-```
+Use the verified archive linked in the guide. Record the filename, both
+digests and the signature verification. If the catalog changes, record the
+new candidate before testing. Compare the installer, loader, kernel, DTB
+and Python packages to the recorded release before reusing its steps.
 
-Сверьте имя, SHA-256 и подпись конкретного файла. Ссылка обновляется.
-При смене сборки зафиксируйте новый выбор в задаче. Запишите
-[отдельную карту и пройдите первый вход](card.md).
+## Remaining verification
 
-## 2. Перенести систему на eMMC
-
-Снимите [исходные показатели SD](README.md#baseline). Зафиксируйте
-версию установщика и проверьте поддержку режима `emmc` именно в этом
-выпуске. После [проверки целевого носителя](README.md#write-gate)
-[перенесите ОС через `armbian-install`](card.md#migrate).
-Опыт №19 относится к Debian. Заново подтвердите схему разделов, загрузчик,
-исключения и привязку к UUID. После [холодного старта](README.md#standalone)
-без карты подтвердите, что корень и загрузочные файлы находятся на eMMC.
-Проверьте, что сохранились пользователь, доступ по SSH и настройки сети.
-
-## 3. Проверить зависимости и включить периферию на eMMC
-
-1. Повторно снимите [исходное состояние](README.md#baseline), версию Armbian,
-   `fdtfile`, `overlay_prefix` и SHA-256 DTB. Сохраните параметры загрузки.
-   Сверьте SPI1, CS, IRQ, контакты и банк GPIO по дереву именно Ubuntu.
-2. Определите, какие пакеты из [списка для Armbian](../../guides/armbian-spi.md#prepare-the-board)
-   нужны. Проверьте `python3 -c 'import gpiod; print(gpiod.__version__, hasattr(gpiod, "request_lines"))'`.
-   Если системный модуль поддерживает API v2, оставьте его. Иначе проверьте
-   отдельное окружение с доступом к PIL и spidev. Пример для Ubuntu 24.04
-   требует проверки совместимости с версией Python в 26.04.
-3. Только при отсутствии нужных устройств соберите [наложения](../../../tools/target/overlays)
-   и проверьте их через `fdtoverlay` с фактическим DTB. Для совместимого дерева
-   последовательно проверьте [дисплей](../../guides/armbian-spi.md#check-the-display-alone),
-   [дисплей с тачскрином](../../guides/armbian-spi.md#enable-touch) и
-   [кнопку](../../guides/armbian-spi.md#add-the-fpc14-button).
-   Проверки носителя проводите для eMMC, карта остаётся извлечённой.
-   При несовпадении привязок остановитесь до обновления `user_overlays`.
-4. Проверьте тепловую зону. При отсутствии показаний сначала подтвердите
-   драйвер и привязку канала. [Опыт Debian](../../guides/armbian-temperature.md)
-   используйте для сравнения. Проверьте совместимость наложения отдельно,
-   не переносите проверочные команды между выпусками без сверки.
-
-## 4. Проверить результат и отмену
-
-Выполните [общие тесты](checks.md), включая кириллицу, перезапуск и
-холодный старт без карты. В [отчёте](README.md#record) укажите Python, путь к модулю
-gpiod, версию и воспроизводимые шаги. Удалите только добавленные наложения
-из параметров загрузки и отдельное окружение, если его создавали для опыта.
-Перезагрузитесь, сравните с исходным состоянием и проверьте повторную настройку.
+Replay the published guide independently from the stock archive on a
+fixture approved for replacement. Link the exact guide revision, record
+both baselines and compare the deviations. Reapplying overlays verifies
+the peripheral setup only. Direct USB-C installation belongs to
+[#31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
