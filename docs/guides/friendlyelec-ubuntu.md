@@ -120,18 +120,9 @@ archive, checksums and backups on a separate machine with a reader.
    that the installation finished.
 3. For the verified `autoRebootWhenSDBeEjected=true` setting, remove
    the card only after completion and allow automatic reboot. Keep the
-   card out for the remaining checks. Locate the board again and
-   complete first login on the independently installed Ubuntu.
-4. Save the [stock baseline](../development/clean-images/README.md#baseline).
-   Identify both root and writable data on eMMC. Check Ethernet SSH,
-   the actual kernel and the device tree. Look for an unexpected SD
-   device or a second `resource` label. Stop if the boot source is
-   ambiguous.
-5. Before installing packages or changing hardware support, shut down
-   Ubuntu cleanly. After the board stops, disconnect power, wait ten
-   seconds and reconnect with the slot empty. Reconfirm the boot
-   source, a new boot ID, SSH and the stock devices. Record this
-   cold start separately from the automatic reboot on card removal.
+   slot empty. Follow [the standalone checks](#confirm-a-standalone-ubuntu-boot)
+   for the first login, the [stock baseline](../development/clean-images/README.md#baseline)
+   and one cold start before changing the hardware configuration.
 
 ### Verify the installer selection
 
@@ -331,8 +322,11 @@ See the [maintenance comparison](../reference/os-matrix.md).
    Confirm that the installed partition still equals the stock
    file. Recheck that it has no mounts, swap or holders. Use the
    [partition write and readback procedure](resource-image.md)
-   with these verified inputs. Keep the existing kernel. Compare
-   **all 16 MiB** after flushing. Stop before reboot on any mismatch.
+   with these verified inputs. Its example uses an older factory
+   image and hash. Substitute the newly verified `spi1-touch.img`
+   for the example image and stop before its reboot command.
+   Keep the existing kernel. Flush the write and block cache, then
+   compare **all 16 MiB**. Stop on any mismatch.
 4. Check for the supplied `ads7846.ko` and any existing module
    policy. On a clean system with no conflicting file, follow the
    [module loading steps](friendlyelec-debian.md#keep-the-driver-available-after-reboot)
@@ -352,10 +346,31 @@ Look for `spidev` on CS0, `ads7846` on CS1 and one
 absent. In a trusted copy of [tools/target](../../tools/target),
 use `BUS=1` and `PY=/opt/ili9341/bin/python` for the
 [display and touch tests](../development/clean-images/checks.md).
-Use 500 kHz and inspect the table and Cyrillic text separately.
-Finish the five targets before the optional two-pass grid. Save
-the full SPI-enabled partition and match it with `spi1-touch.img`
-before proceeding.
+The regular account needed interactive sudo for the display. Start
+one program at a time in the trusted tools directory. Run each
+display line separately and press Ctrl+C after inspecting the image.
+
+```bash
+PY=/opt/ili9341/bin/python
+BUS=1
+sudo "$PY" -B test_ili9341.py --bus "$BUS" --device 0 --speed 500000 --hold
+sudo "$PY" -B test_ili9341.py --bus "$BUS" --device 0 --speed 500000 --hold --text 'Привет!'
+```
+
+Check the seven bars, orange diagonals and even grey grid, then the
+Cyrillic text. Release the display before starting the touch test.
+In the same shell, use a new directory for the coordinates.
+
+```bash
+run=$(mktemp -d) || exit 1
+sudo "$PY" -B test_xpt2046.py --bus "$BUS" --device 0 --speed 500000 \
+    --timeout 120 --output "$run/five.json"
+```
+
+Tap and release each yellow target once with the stylus. Confirm
+`EVDEV TOUCH OK` and five event pairs before the optional two-pass
+grid. Save the full SPI-enabled partition and match it with
+`spi1-touch.img` before proceeding.
 
 #### Reproduce the partial grid updates
 

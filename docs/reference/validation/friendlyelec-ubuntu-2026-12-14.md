@@ -13,13 +13,20 @@ Linux `6.1.141 #27` provide a comparison. The custom installer in
 [direct USB route](../../development/clean-images/usb.md) have separate
 acceptance criteria.
 
+We used the [board tools and procedure at 2d3105b](https://github.com/pOmelchenko/nanopi_zero2/tree/2d3105bcd0c2039fa2d7a1b5b79d4dfda77b50c6).
+The operator handled passwords locally. Host scripts used SSH and
+interactive sudo for the board operations. The card writer used Python
+3 on the previous Debian eMMC system. The eFlasher log identified a
+GUI build dated 2026-10-14.
+
 ## Stock inputs
 
 Both archives belong to the 20260914 release. We fetched the two
 checksum lists separately from the official share. The
 [mirror](https://appgobox.com/software/friendlyelec-nanopi-neo3-plus-nanopi-r28s-nanopi-zero2-official)
 served the archive data over HTTPS. The table gives the published
-digests for the compressed files.
+digests for the compressed files. We checked the official SHA-256
+lists. We did not verify a separate digital signature.
 
 | Archive and manifest | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -94,9 +101,8 @@ extended the combined SPI and touch tree.
 
 Both the vendor unpacker and a separate resource table reader
 confirmed that every variant preserved all 44 other files. This
-comparison wrote only host files. The working card uses the original
-image. Hardware tests require a separate check of the installed
-eMMC partition.
+comparison wrote only host files. We used the original working card image and
+[checked the installed partition separately](#original-emmc-resource).
 
 ## Installer image on the host
 
@@ -169,6 +175,7 @@ time.
 | Monitoring | Rockchip thermal driver present, `soc-thermal` 41.556 °C, no active swap, swappiness 60. |
 | Userspace | Python 3.12.3, DejaVu Core present. No gpiod tools or Python binding, Pillow, Python spidev, device-tree-compiler, evtest, spi-tools or sfdisk. |
 
+The operator changed the SD password before shutdown.
 We left the card's packages and peripheral settings unchanged. The
 read-only inspection used the running kernel and sysfs to distinguish
 the two MMC devices. Selecting the first partition labelled `resource`
@@ -470,3 +477,100 @@ differed from the suggested button timing. No key repeat was observed.
 The demo displayed each value from 1 through 8 once. The operator
 confirmed a yellow 8. Both SPI devices reported zero errors and
 timeouts.
+
+## Shared SPI and temperature
+
+The board sent 1,539 updates of a 160 × 32 pixel area in 300.033 s
+at 500 kHz, averaging 5.13 updates per second. The operator saw
+continuous bar movement and counters T1 and B1. The independent
+reader observed one 4.982 s finger contact and one 1.146 s button
+press inside it. Twenty-four region transfers began and ended
+inside the contact. No further contacts or presses were observed.
+
+| Observation | Result |
+| --- | ---: |
+| Region transfer median | 192.92 ms |
+| Nearest-rank p95 | 193.36 ms |
+| Longest region transfer | 200.19 ms |
+| SoC temperature during updates, 300 samples | 40.306–42.111 °C |
+| CS0 messages / bytes | 57,346 / 15,940,238 |
+| CS1 messages / bytes | 594 / 35,640 |
+| New errors or timeouts | 0 on both devices |
+
+The transfer times cover the call to `show_region` and exclude
+drawing the next image. SPI counter deltas cover the whole observation,
+including setup, final state and quiet intervals. The temperature
+range covers the timed loop only. This test measures partial refresh
+with one period of concurrent input. It establishes neither full-screen
+frame rate nor input performance under sustained gestures.
+
+## Peripheral rollback and restoration
+
+The bootloader uses one board DTB for SPI1 and the header switch.
+The checked files were the original Noble eMMC partition, the
+intermediate display and touch image, and the final combined image.
+We opened the eMMC resource partition exclusively and compared
+the installed bytes with the correct starting file before each
+transition. Each write used 1 MiB blocks, `fsync`, block cache
+invalidation and a byte comparison of the entire 16 MiB partition.
+
+| Change | Full readback | Boot without SD and Ethernet SSH |
+| --- | --- | --- |
+| Original → display and touch | Match | Both SPI drivers, touchscreen only |
+| Display and touch → add switch | Match | Both SPI drivers and both input names |
+| Combined → original and remove the test module setting | Match | SPI1 disabled, only the two ADC inputs, no loaded ads7846 |
+| Original → combined and restore the module setting | Match | Both SPI drivers and both input names |
+
+Each restart changed the boot ID. Both rollback boots showed
+42.111 °C when checked over SSH. We changed neither the thermal
+configuration nor the swap policy. This rollback retained the
+installed packages, password and public key. We did not restore
+a complete operating system or boot a rescue card in this step.
+We did not separately revert just the button to the intermediate
+checkpoint.
+
+## Short checks after reboot and cold start
+
+After restoring the combined image we ran the short test twice.
+The first run followed the software restart. For the second run the
+operator shut the board down, removed power and started it again
+with the slot empty. We verified seven distinct eMMC boots in all,
+from the first automatic start through the final cold start.
+
+| Observation | After restoring the combined image | After removing power |
+| --- | ---: | ---: |
+| SoC temperature at SSH check | 42.111 °C | 42.667 °C |
+| Stylus contacts / releases | 5 / 5 | 5 / 5 |
+| Finger contacts / releases | 1 / 1 | 1 / 1 |
+| Finger contact duration | 3.853 s | 4.176 s |
+| KEY_PROG1 presses / releases / repeats | 1 / 1 / 0 | 1 / 1 / 0 |
+| Press duration | 1.539 s | 1.475 s |
+| Quiet time observed after release | 33.73 s | 30.17 s |
+| New errors or timeouts on either SPI device | 0 | 0 |
+
+In each run the press and release fell inside the sixth contact.
+The operator confirmed the counter at 1, legible `Привет!` and an
+intact `ILI9341 OK` pattern. The event logs agreed with the physical
+counts. Both SPI drivers and input devices returned without manual
+module loading. The demo still requires an explicit start.
+
+The final system ran Linux `6.1.141 #61` from eMMC without microSD.
+Ethernet obtained a DHCP lease and SSH worked. Both wireless
+interfaces were down. The system had no failed units or active
+swap. The timezone was `Etc/UTC`, the system locale was unset and
+NTP reported synchronization on a later check. After removing the
+temporary package lists and uploads, the root filesystem reported
+216 GiB available.
+
+## Scope and next verification
+
+This completes the first hardware run for the
+[Ubuntu guide](../../guides/friendlyelec-ubuntu.md). The run used
+local helper scripts. Independent reproduction of the published
+guide from stock media remains open in
+[#29](https://github.com/pOmelchenko/nanopi_zero2/issues/29).
+The replay should include both cold starts, the resource comparisons
+and a check of the [low Y observation](#independent-touch-check).
+Wi-Fi access, a complete OS restore and
+[direct USB installation](https://github.com/pOmelchenko/nanopi_zero2/issues/31)
+were outside this run.
