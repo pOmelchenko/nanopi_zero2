@@ -15,6 +15,7 @@
 | Задача | Документ |
 | --- | --- |
 | Подключить дисплей и тачскрин, сверить контакты 30-контактного разъёма FPC | [Аппаратный справочник](docs/reference/hardware.md) |
+| Install Ubuntu with eFlasher and set up SPI1, touch and the FPC14 switch | [FriendlyElec Ubuntu 24.04 Core](docs/guides/friendlyelec-ubuntu.md) |
 | Install stock Debian with eFlasher, enable the display and inputs, and verify rollback | [FriendlyElec Debian 13 Core](docs/guides/friendlyelec-debian.md) |
 | Включить SPI1 и проверить дисплей с тачскрином на официальной Ubuntu | [FriendlyElec Ubuntu 24.04](docs/guides/ubuntu-spi.md) |
 | Менять цвет экрана при каждом нажатии кнопки FPC14 | [Кнопка в Ubuntu](docs/guides/ubuntu-gpio-button.md) · [Счётчик](docs/guides/ubuntu-gpio-button.md#color-counter-demo) |
@@ -40,7 +41,7 @@
 | [Armbian 26.11.0-trunk.137 на microSD](docs/reference/validation/README.md#armbian-on-microsd), Debian 13, ядро `6.18.64-current-rockchip64` | ILI9341 на `/dev/spidev0.0` при 500 кГц, XPT2046 через `ads7846` на CS1, повторная проверка при обновлении экрана после перезагрузки |
 | [Та же сборка Armbian на eMMC](docs/reference/validation/README.md#armbian-on-emmc) | Холодный старт без карты, SSH по Ethernet, обновление счётчика FPC14 и обмен с тачскрином. Полный возврат на Ubuntu не проверен |
 | Armbian 26.8, Debian 13, ядро `6.18.41-current-rockchip64` | Ранняя проверка только дисплея на `/dev/spidev0.0` |
-| Штатный eFlasher для FriendlyElec Ubuntu и Debian 13 | [Установка с microSD](docs/development/clean-images/eflasher.md) описана, обе проверки на плате впереди |
+| Stock FriendlyElec eFlasher, 20260914 | Verified all nine written images on [Ubuntu 24.04](docs/reference/validation/friendlyelec-ubuntu-2026-12-14.md#installation-and-readback) and [Debian 13](docs/reference/validation/friendlyelec-debian-2026-12-14.md#installation-and-readback) before the first eMMC boot |
 
 Результаты относятся к указанным сборкам и панели `2.8" TFT 240xRGBx320 V1.1`.
 Измерения собраны в [журнале испытаний](docs/reference/validation/README.md), открытые вопросы — в [разделе разработки](docs/development/README.md).

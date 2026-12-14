@@ -12,6 +12,7 @@ microSD через [перенос Armbian](development/clean-images/card.md#mig
 
 | Задача | Инструкция | Граница проверки |
 | --- | --- | --- |
+| Install Noble Core via eFlasher | [FriendlyElec Ubuntu 24.04](guides/friendlyelec-ubuntu.md) | [20260914 SD, eMMC and peripherals · Linux 6.1.141 #61](reference/validation/friendlyelec-ubuntu-2026-12-14.md) |
 | Включить SPI1, запустить ILI9341 и XPT2046 | [FriendlyElec Ubuntu](guides/ubuntu-spi.md) | Совместная работа на Ubuntu 24.04.3 с ядром `6.1.141 #27` |
 | Выбрать режим установки SPI в Ubuntu | [Режимы установки](guides/ubuntu-spi.md#choose-the-installation-mode-before-writing) | [Первая и повторная установка](reference/validation/README.md#ubuntu-installer-on-microsd) на microSD с проверкой дисплея на 500 кГц |
 | Проверить цвета и выравнивание на ILI9341 | [Начальная проверка на 500 кГц](guides/ubuntu-spi.md#check-the-full-pattern-at-500-khz) | [Передача целого кадра и отдельных строк](reference/validation/README.md#ili9341-transfer-comparison) при одной схеме подключения SPI1 |
