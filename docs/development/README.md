@@ -24,7 +24,7 @@
 - [Полный eFlasher-образ Ubuntu](ubuntu-image.md): сборка полного комплекта и его аппаратная установка не выполнены.
 - The [custom Debian build](friendlyelec-debian.md) has source checks only.
   The [stock Debian 13 run](../reference/validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot)
-  reached eMMC boot using the vendor installer.
+  verified the vendor installation, display, inputs and peripheral rollback.
 
 ## Незавершённые проверки
 
@@ -32,6 +32,7 @@
 | --- | --- |
 | XPT2046 в FriendlyElec Ubuntu | [Проверки по девяти точкам и за пять минут](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165) выявили разделение касаний и два выхода за диапазон Y. Учтите это при распознавании жестов |
 | Armbian | Измерить нагрузку от прерываний при длительной работе. Повторить калибровку и длительные тесты на выбранной сборке. Оценки точности и времени из Ubuntu относятся только к ней |
+| FriendlyElec Debian | [Replay the guide including a stock eMMC cold start](../guides/friendlyelec-debian.md#install-the-emmc-system) · [Early tap overrun](../reference/validation/friendlyelec-debian-2026-12-14.md#early-taps-during-a-display-transfer) |
 | Armbian Ubuntu | [Resolute Minimal · GPIO v2](../reference/validation/armbian-ubuntu-2026-12-14.md#ubuntu-packages-and-spi) · [#7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) |
 
 ## Как оформлять результат

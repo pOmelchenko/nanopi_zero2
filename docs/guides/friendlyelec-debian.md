@@ -73,6 +73,15 @@ erased.
    installing packages or touching the boot configuration. Keep the
    installer away from the board until it has been rewritten for recovery.
 
+For a qualification run, record two distinct power-disconnected starts
+with the slot empty. The automatic restart after ejection proves that
+the installed system can start by itself. Before changing peripherals,
+shut down the installed OS, wait for the board to stop, disconnect power,
+then start it again. Verify the eMMC boot source and collect the
+[stock baseline](#identify-the-active-system). Repeat the power cycle
+after restoring the working peripherals. The [first run](../reference/validation/friendlyelec-debian-2026-12-14.md#scope)
+recorded the automatic start for the stock baseline.
+
 ### Check eFlasher remotely
 
 If you miss the fast SYS phase, leave power and SD in place.
@@ -544,3 +553,28 @@ working combined image off the device.
    with five stylus taps, a separate finger contact with one button
    press, readable text and the full pattern. Repeat it after a clean
    shutdown and a power-disconnected start with no SD card.
+
+## Check both starts
+
+Use the same sequence after restoring the working image and after
+disconnecting and reconnecting power. Leave the installer card out.
+Check SSH, the boot source and the driver bindings each time. If the
+touchscreen is missing, record the failed autoload before intervening.
+
+1. Start independent readers for the switch and touchscreen. Allow
+   ten quiet seconds. Use the five-target check with the stylus only.
+   With the original script, wait for `TARGET` in the terminal before
+   tapping each yellow cross. The [recorded short checks](../reference/validation/friendlyelec-debian-2026-12-14.md#short-checks-after-reboot-and-cold-start)
+   used a test harness that started reading before drawing each target.
+2. After five accepted contacts, put the stylus aside. Start the
+   [counter](#check-the-switch-with-and-without-contact) and wait for
+   zero. Hold a finger anywhere on the panel, press and release the
+   switch once, then lift the finger. Confirm one on the screen.
+3. Leave both inputs alone for ten seconds. Stop the counter before
+   drawing the text and pattern. Use the [display commands](#enable-and-check-the-display-on-emmc)
+   to hold each image for inspection. Check every letter of `Привет!`,
+   the seven bars, the orange diagonals and the gray checkerboard.
+4. Save the two input traces for this boot. Expect six complete touch
+   pairs and one switch pair entirely inside the sixth touch. Check
+   for repeats, lost events and changes in the SPI error and timeout
+   counters. Record the SoC temperature and the operator's observations.

@@ -2,6 +2,27 @@
 
 [Issue #9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Procedure](../../guides/friendlyelec-debian.md) · [OS matrix](../os-matrix.md)
 
+## Scope
+
+We checked the stock SD release, installed the separate eFlasher
+payload and used the standalone eMMC system for the panel, touch,
+switch, simultaneous SPI traffic and temperature checks. We restored
+the original boot resources and returned to the working configuration.
+Both restarts reached SSH. The touchscreen driver loaded automatically
+after restoration.
+
+The [early tap experiment](#early-taps-during-a-display-transfer)
+reproduced a missed press in the original guided test. The concurrent
+reader was part of the test harness. The repository test program is
+unchanged.
+
+The [short checks](#short-checks-after-reboot-and-cold-start) passed
+after restoring the working configuration and again after removing
+and reconnecting power. The first standalone start after card ejection
+was automatic. A separate cold boot on the untouched eMMC system and
+an independent replay of the guide remain open. We used Ethernet for
+SSH on Debian. Wi-Fi and direct USB installation were outside this run.
+
 ## Inputs
 
 We used the [Zero2 catalog](https://download.friendlyelec.com/NanoPiZero2)
@@ -342,7 +363,7 @@ The five points were also the fitting data. This result measures
 the fit on those targets only. No system calibration was installed.
 After the five pairs were verified, we read back the new one-line
 [autoload file](../../guides/friendlyelec-debian.md#keep-the-driver-available-after-reboot)
-containing `ads7846`. Automatic loading still needs a fresh boot.
+containing `ads7846`. The [restart check](#configuration-rollback-and-restart) later confirmed automatic loading.
 
 ### SSH account and device access
 
@@ -481,6 +502,75 @@ action. No repeat events occurred.
 This test read both inputs throughout the run. Its successful result
 does not remove the [reader overrun during full-frame targets](#early-taps-during-a-display-transfer).
 
+## Configuration rollback and restart
+
+After the shared SPI run we returned the installed Debian system to
+the stock peripheral configuration, then restored the working setup.
+The card slot stayed empty. This exercised a rollback from a working
+system. We did not attempt an SD rescue of an unbootable system,
+reverse the eFlasher installation or remove user packages.
+
+For each transition, we checked the full installed image against the
+expected source, recorded GPIO and device state, wrote only the 16 MiB
+`resource` partition as a raw image and verified all bytes before
+restarting. We changed the module loading file separately on the root
+filesystem. We saved its original contents and mode and temporarily
+renamed it outside the `.conf` suffix. The second transition restored
+the original name. We used the [recorded digests](#offline-dtb-comparison)
+for both images. Ethernet SSH reached the board after each reboot.
+The three boot IDs were distinct. The controller, eMMC identity,
+kernel release and p8/p9 filesystems remained the same.
+
+| State | Active SPI1 | Inputs in addition to the two ADC devices | SoC at SSH check |
+| --- | --- | --- | ---: |
+| Before rollback | CS0 and CS1 | Header button and touchscreen | 43.222 °C |
+| Original partition and module file set aside | Disabled | None | 42.667 °C |
+| Working partition and file restored | CS0 and CS1 | Header button and touchscreen | 42.667 °C |
+
+On the stock boot we checked that the header node and SPI devices
+were absent, the touchscreen module was unloaded and the GPIO lines
+were available. We compared the partition again before restoring the
+working image. After restoration, `spidev` and `ads7846` were bound.
+The boot log recorded the button and touchscreen during startup.
+There was one of each input without a manual module load. The IRQ
+number changed, so subsequent checks resolved both inputs by name.
+The original swap configuration remained empty.
+
+## Short checks after reboot and cold start
+
+We tested the restored setup twice, first after the reboot above and
+again after shutdown, power removal and startup with an empty card
+slot. The second boot had a new boot ID. Both times, Ethernet SSH
+reached the same eMMC system. The complete 16 MiB partition matched
+the working image. CS0 used `spidev`, CS1 used `ads7846` and both
+named input devices were present before running any test. No manual
+driver load was needed.
+
+| Observation | After restoration | After power removal |
+| --- | ---: | ---: |
+| SoC temperature at SSH check | 42.667 °C | 42.111 °C |
+| Temperature range during test | 40.306–42.111 °C | 40.306–42.667 °C |
+| Observer duration | 108.010 s | 107.009 s |
+| Quiet time before first and after last input | 33.303 / 29.461 s | 17.727 / 34.234 s |
+| Stylus contacts followed by finger contacts | 5 + 1 | 5 + 1 |
+| Finger contact duration | 5.146 s | 4.576 s |
+| Button press duration within finger contact | 1.957 s | 1.543 s |
+| Extra presses, repeats or unmatched releases | 0 | 0 |
+| New SPI errors or timeouts on either device | 0 | 0 |
+
+For each yellow target, a worker started reading touch events before
+the harness drew the frame. This used the repository's target and
+capture helpers with the [concurrent read order](#early-taps-during-a-display-transfer).
+A separate observer monitored both input streams throughout. It saw
+six alternating `BTN_TOUCH` press/release pairs. Both edges of the
+single `KEY_PROG1` press fell inside the sixth contact.
+
+The operator confirmed the counter changed from zero to one, the
+Cyrillic text `Привет!` was legible and the `ILI9341 OK` pattern was
+intact on both runs. Each image stayed on the panel until the operator
+acknowledged it in the terminal. The configured system remained on
+eMMC with the display demo available for manual use.
+
 ## Maintenance
 
 The [OS matrix](../os-matrix.md#changing-peripherals-after-installation)
@@ -504,8 +594,8 @@ working SD release's stock partition. Its SHA-256 also matched the
 installer payload padded to partition size. This gives a known rollback
 file for this device. It covers only the boot resources. We rebuilt all
 three variants from this copy and compared each with its offline build.
-All matched. A successful rollback still requires a write, readback,
-boot and SSH check.
+All matched. We subsequently checked the [rollback and restored setup](#configuration-rollback-and-restart)
+with full readback, reboot and SSH.
 
 ## Offline DTB comparison
 

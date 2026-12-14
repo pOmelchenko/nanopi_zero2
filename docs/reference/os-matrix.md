@@ -3,9 +3,13 @@
 **Цель для каждой ОС** — получить на eMMC рабочую систему, которая
 загружается без карты и обслуживает дисплей, тачскрин и кнопку.
 
-2026-12-14 · 2/4 · microSD → eMMC · [Armbian Debian](validation/README.md#clean-armbian-debian) · [Armbian Ubuntu](validation/armbian-ubuntu-2026-12-14.md#standalone-boot)
+2026-12-14 · 3/4 first runs · microSD → eMMC · [Armbian Debian](validation/README.md#clean-armbian-debian) · [Armbian Ubuntu](validation/armbian-ubuntu-2026-12-14.md#standalone-boot) · [FriendlyElec Debian](validation/friendlyelec-debian-2026-12-14.md#short-checks-after-reboot-and-cold-start)
 
-Independent guide replay remains open for both releases.
+The count covers first hardware runs through the configured cold start.
+Independent guide replay remains open for all three releases. For
+FriendlyElec Debian the [first eMMC boot](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot)
+was automatic after card removal. A separate cold boot before peripheral
+setup remains to be checked.
 
 [Методика и бланк испытания](../development/clean-images/README.md) ·
 [Журнал](validation/README.md) · [План №26](https://github.com/pOmelchenko/nanopi_zero2/issues/26) ·
@@ -34,7 +38,7 @@ Independent guide replay remains open for both releases.
 | Прежние опыты с microSD | [Карта восстановления](validation/README.md#ubuntu-installer-on-microsd) | Нет данных | Нет данных | [Проверено на подготовленной карте](validation/README.md#armbian-on-microsd) |
 | [Штатный eFlasher с microSD](../development/clean-images/eflasher.md) | Описано | [Installed · 9/9 images verified](validation/friendlyelec-debian-2026-12-14.md#installation-and-readback) | — | — |
 | [Перенос через `armbian-install`](../development/clean-images/card.md#migrate) | — | — | [GPT, ext4, UUID](validation/armbian-ubuntu-2026-12-14.md#first-login-and-transfer) | [Проверено до настройки периферии](validation/README.md#clean-armbian-debian) |
-| Холодный старт с eMMC без microSD | [Заводская ОС](validation/README.md#resource-recovery-from-microsd) | [Automatic reboot after ejection](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) · cold start pending | [eMMC](validation/armbian-ubuntu-2026-12-14.md#standalone-boot) | [Проверено](validation/README.md#clean-emmc-devices) |
+| Холодный старт с eMMC без microSD | [Заводская ОС](validation/README.md#resource-recovery-from-microsd) | [Configured system verified](validation/friendlyelec-debian-2026-12-14.md#short-checks-after-reboot-and-cold-start) · [stock cold start open](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) | [eMMC](validation/armbian-ubuntu-2026-12-14.md#standalone-boot) | [Проверено](validation/README.md#clean-emmc-devices) |
 | Доступ по SSH | [Ethernet](validation/README.md#resource-recovery-from-microsd) | [Ethernet · SD + eMMC](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) | [Ethernet + Wi-Fi · SD, eMMC](validation/armbian-ubuntu-2026-12-14.md#standalone-boot) | [Ethernet и Wi-Fi с карты и eMMC](validation/README.md#clean-emmc-devices) |
 
 В Armbian переносится работающая система. Для FriendlyElec нужны два
@@ -62,7 +66,7 @@ the SoC temperature on first boot.
 | --- | --- | --- | --- | --- |
 | Change SPI or add the switch | [Repack the board DTB](../guides/resource-image.md) | [One DTB for SPI and the switch](validation/friendlyelec-debian-2026-12-14.md#first-boot-with-both-chip-selects-and-the-switch) | [Select overlay files](../guides/armbian-ubuntu.md) | [Select overlay files](validation/README.md#clean-emmc-devices) |
 | What to save | Original 16 MiB `resource` | [Original 16 MiB `resource`](validation/friendlyelec-debian-2026-12-14.md#maintenance) | `armbianEnv.txt` and any affected overlays | `armbianEnv.txt` and any affected overlays |
-| Rollback evidence | [Partition restored from SD on factory Ubuntu](validation/README.md#resource-recovery-from-microsd) | Verified original copy, restore pending | [Restored files, rebooted and checked SSH](validation/armbian-ubuntu-2026-12-14.md#rollback-and-restarts) | [Checked saved configurations](validation/README.md#clean-restarts), no rollback boot |
+| Rollback evidence | [Partition restored from SD on factory Ubuntu](validation/README.md#resource-recovery-from-microsd) | [Stock and working `resource` · readback, reboot and SSH](validation/friendlyelec-debian-2026-12-14.md#configuration-rollback-and-restart) | [Restored files, rebooted and checked SSH](validation/armbian-ubuntu-2026-12-14.md#rollback-and-restarts) | [Checked saved configurations](validation/README.md#clean-restarts), no rollback boot |
 
 These observations apply to the stated releases and boot procedures.
 The earlier FriendlyElec Ubuntu evidence comes from the factory system.
@@ -90,8 +94,8 @@ Its clean installation remains open in [#29](https://github.com/pOmelchenko/nano
 | XPT2046 на CS1, `ads7846` | [Проверено](validation/README.md#ubuntu-installer-on-microsd) | [5/5](validation/friendlyelec-debian-2026-12-14.md#five-touch-targets) · [9 + 9, 21 contacts](validation/friendlyelec-debian-2026-12-14.md#independent-grid) · [early tap overrun](validation/friendlyelec-debian-2026-12-14.md#early-taps-during-a-display-transfer) | [5/5 · 9 + 9 (19 BTN_TOUCH)](validation/armbian-ubuntu-2026-12-14.md#touch) | [Пять точек на eMMC](validation/README.md#clean-emmc-devices) |
 | Кнопка FPC14 и счётчик | [Проверено на eMMC](../guides/ubuntu-gpio-button.md) | [8/8 · KEY_PROG1 · 4 during touch](validation/friendlyelec-debian-2026-12-14.md#button) | [8/8 · KEY_PROG1](validation/armbian-ubuntu-2026-12-14.md#button) | [microSD](validation/README.md#fpc14-on-armbian-microsd) и [8 из 8 на eMMC](validation/README.md#clean-emmc-devices) |
 | Обновление при касании | [Пять минут](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165) | [300 s · 1,539 region updates · T1 B1](validation/friendlyelec-debian-2026-12-14.md#shared-spi-and-temperature) | [300 s · 160 × 32](validation/armbian-ubuntu-2026-12-14.md#shared-spi-and-temperature) | [5 минут частичных обновлений на eMMC](validation/README.md#clean-mixed) |
-| Температура SoC после перезагрузки | Нет данных | [44.333 °C after CS0 restart](validation/friendlyelec-debian-2026-12-14.md#display-on-emmc) · cold start pending | [TSADC · reboot + cold boot](validation/armbian-ubuntu-2026-12-14.md#rollback-and-restarts) | [TSADC, оба запуска](validation/README.md#clean-restarts), [прежние 703 измерения](validation/README.md#armbian-soc-temperature) |
-| Повтор после перезагрузки и снятия питания | Нет данных о полном наборе | Нет данных | [5 + 1 · KEY_PROG1 · UTF-8 · ILI9341 OK](validation/armbian-ubuntu-2026-12-14.md#rollback-and-restarts) | [Пять точек, палец и кнопка, таблица, температура](validation/README.md#clean-restarts) |
+| Температура SoC после перезагрузки | Нет данных | [42.667 °C after reboot · 42.111 °C after cold start](validation/friendlyelec-debian-2026-12-14.md#short-checks-after-reboot-and-cold-start) | [TSADC · reboot + cold boot](validation/armbian-ubuntu-2026-12-14.md#rollback-and-restarts) | [TSADC, оба запуска](validation/README.md#clean-restarts), [прежние 703 измерения](validation/README.md#armbian-soc-temperature) |
+| Повтор после перезагрузки и снятия питания | Нет данных о полном наборе | [5 + 1 · KEY_PROG1 · UTF-8 · ILI9341 OK](validation/friendlyelec-debian-2026-12-14.md#short-checks-after-reboot-and-cold-start) | [5 + 1 · KEY_PROG1 · UTF-8 · ILI9341 OK](validation/armbian-ubuntu-2026-12-14.md#rollback-and-restarts) | [Пять точек, палец и кнопка, таблица, температура](validation/README.md#clean-restarts) |
 | Дополнительно — таблица при загрузке без входа | Нет данных | Нет данных | Нет данных | [Проверено на eMMC](validation/README.md#unattended-display-on-armbian), служба удалена |
 
 На этой проводке [при 1 МГц возникали искажения](validation/README.md#ili9341-transfer-comparison).
