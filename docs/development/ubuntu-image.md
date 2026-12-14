@@ -1,8 +1,6 @@
 # Полный eFlasher-образ FriendlyElec Ubuntu
 
-В примерах SSH и SCP откройте Bash на компьютере и задайте адрес платы командой `read -r -p "Адрес платы: " BOARD`. Сверьте пользователя и отпечаток SSH при первом входе.
-
-Для проверки штатного образа с нуля выберите [установку Ubuntu с microSD через штатный eFlasher](clean-images/friendlyelec-ubuntu.md).
+Для проверки штатного образа с нуля выберите [установку Ubuntu с microSD через штатный eFlasher](../guides/installation/friendlyelec-ubuntu.md).
 Сборка своего образа — отдельный опыт.
 
 **Стадия разработки.** Для `ubuntu-noble-core-arm64` описан порядок сборки.
@@ -54,7 +52,9 @@ SPI-разделы DTS.
 ### 2. Применить изменение DTS
 
 ```bash
-NANOPI_SPI_REPO=/path/to/nanopi-zero2-spi
+read -r -p 'Абсолютный путь к локальному репозиторию nanopi_zero2: ' NANOPI_SPI_REPO
+test -f "${NANOPI_SPI_REPO:?}/tools/SHA256SUMS" || exit 1
+(cd "$NANOPI_SPI_REPO" && sha256sum -c tools/SHA256SUMS) || exit 1
 PATCH="$NANOPI_SPI_REPO/tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch"
 # Для подключённого XPT2046 используйте общий патч вместо варианта только для дисплея:
 # PATCH="$NANOPI_SPI_REPO/tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1-touch.patch"
@@ -116,60 +116,13 @@ eMMC.** Сохраните данные и подготовьте способ �
 
 ## Обновление только resource.img на тестовой плате
 
-Обновление одного раздела быстрее полной установки, но при ошибке плата может
-перестать загружаться. Используйте этот вариант только для разработки при наличии
-UART и загрузочной карты восстановления.
+Если нужна только периферия на уже установленной ОС, сначала проверьте `uname -a`. Используйте раздел от этой установки. Не записывайте файл из самостоятельно собранного комплекта поверх штатной системы.
 
-Скопируйте собранный файл на плату.
+- Для ядра `6.1.141 #61` выпуска 20260914 [сохраните исходные 16 МиБ](../guides/peripherals/friendlyelec.md#backup), соберите вариант из этой копии и [сверьте исходное состояние и результат](../guides/peripherals/friendlyelec.md#apply).
+- Для прежней Ubuntu с ядром `6.1.141 #27` используйте [сборку на плате](../guides/resource-image.md). Состав раздела у этих версий различается.
 
-```bash
-scp ubuntu-noble-core-arm64/resource.img \
-  "pi@${BOARD:?Укажите адрес платы}":/home/pi/resource.img.new
-```
-
-На обследованной плате `resource` — `/dev/mmcblk2p4`. Перед записью проверьте
-это повторно.
-
-```bash
-lsblk -o NAME,PATH,SIZE,PARTLABEL,FSTYPE,MOUNTPOINTS /dev/mmcblk2
-lsblk -n -o PARTLABEL /dev/mmcblk2p4
-```
-
-Вторая команда обязана вывести только:
-
-```text
-resource
-```
-
-Сначала сохраните текущий раздел.
-
-```bash
-sudo dd \
-  if=/dev/mmcblk2p4 \
-  of=/home/pi/resource.img.before-spi \
-  bs=1M status=progress conv=fsync
-
-sha256sum /home/pi/resource.img.before-spi
-sha256sum /home/pi/resource.img.new
-```
-
-Только после проверки PARTLABEL и резервной копии запишите новый ресурс.
-
-```bash
-sudo dd \
-  if=/home/pi/resource.img.new \
-  of=/dev/mmcblk2p4 \
-  bs=1M status=progress conv=fsync
-
-sync
-sudo reboot
-```
-
-На другой разметке нельзя вслепую использовать `/dev/mmcblk2p4`: запись не в
-тот раздел может сделать систему незагружаемой.
+При расхождении после записи оставьте питание включённым и остановитесь до выяснения причины.
 
 ## Проверка готового решения
 
-После сборки и установки выполните [проверки Ubuntu](../guides/ubuntu-spi.md),
-сохраните версии и хеши образов, результаты холодной загрузки, дисплея,
-тачскрина и восстановления. До этого полный образ остаётся сборочным вариантом.
+Для [№8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) нужны собственный полный комплект, установка на подготовленном стенде, проверка загрузки с eMMC, SSH, вывода на дисплей, перезапуска и возврата к исходной конфигурации. Зафиксируйте версии, размеры, хеши и [результаты испытаний](../reference/validation/README.md). Опыт со штатным eFlasher и замена одного раздела подтверждают только свои сценарии.

@@ -62,11 +62,24 @@ apt-get "${opts[@]}" install --no-install-recommends --no-remove \
 APT
 ```
 
-На компьютере скачайте [готовый пакет gpiod 2.2.1 для CPython 3.12 и Linux aarch64](https://pypi.org/project/gpiod/2.2.1/#files). Сверьте SHA-256 с индексом. Передайте файл на плату командой `scp "${opts[@]}" "$wheel" "$host:zero2/"`, задав `wheel` путём к файлу. На плате выполните `cd "$HOME/zero2"`. Для чистой установки выполните следующий блок. Если окружение уже существует, сначала проверьте его без замены.
+На компьютере скачайте [готовый пакет gpiod 2.2.1 для CPython 3.12 и Linux aarch64](https://pypi.org/project/gpiod/2.2.1/#files). Сверьте имя файла и SHA-256 с индексом. В том же окне Bash, где [копировали инструменты](tools.md), укажите каталог загрузки. Оставьте `host` и `opts` от сеанса SSH. Массив `opts` из блока APT существует только на плате.
+
+```bash
+read -r -p 'Абсолютный путь к каталогу с пакетом: ' downloads
+wheel=gpiod-2.2.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
+(
+    cd "${downloads:?}" &&
+    echo "71700d4d2eb7d3b573a01ea7a05a676538fa19d2cf1eab9e4f1f56feceda2754  $wheel" | shasum -a 256 -c - &&
+    scp "${opts[@]}" "$wheel" "${host:?}:zero2/"
+)
+```
+
+После успешного копирования выполните следующий блок в сеансе SSH на плате. Если окружение уже существует, сначала проверьте его без замены.
 
 ```bash
 (
     set -eu
+    cd "$HOME/zero2"
     wheel=gpiod-2.2.1-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
     test "$(dpkg --print-architecture)" = arm64
     python3 -c 'import sys; assert sys.version_info[:2] == (3, 12)'
@@ -105,7 +118,8 @@ APT
     test "$(sudo blockdev --getsize64 "$p")" = 16777216
     mountpoint=$(lsblk -dnro MOUNTPOINT "$p")
     test -z "$mountpoint"
-    test -z "$(ls -A /sys/block/mmcblk2/mmcblk2p4/holders)"
+    holders=$(ls -A /sys/block/mmcblk2/mmcblk2p4/holders)
+    test -z "$holders"
     if grep -Fq "$p" /proc/swaps; then exit 1; fi
     dir=$(mktemp -d "$HOME/zero2/resource.XXXXXXXX")
     sudo dd if="$p" bs=1M count=16 iflag=fullblock status=none >"$dir/stock.img"

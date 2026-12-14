@@ -1,9 +1,7 @@
 # FriendlyElec Debian 13: сборочный маршрут SPI1
 
-В примерах SSH и SCP откройте Bash на компьютере и задайте адрес платы командой `read -r -p "Адрес платы: " BOARD`. Сверьте пользователя и отпечаток SSH при первом входе.
-
 **Стадия разработки.** Для зафиксированных исходников проверены DTS, применимость
-патча и скрипты сборки. Изменённый Debian на плате ещё не запускали.
+патча и скрипты сборки. Собственный полный установщик Debian на плате ещё не проверяли.
 Для [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) использовали
 [штатный установщик Debian](../guides/installation/friendlyelec-debian.md).
 Сборка собственного установщика — самостоятельный эксперимент.
@@ -43,7 +41,9 @@ git clone --depth 1 --branch nanopi6-v6.1.y \
 ### 2. Применить патч к DTS производителя
 
 ```bash
-NANOPI_SPI_REPO=/path/to/nanopi-zero2-spi
+read -r -p 'Абсолютный путь к локальному репозиторию nanopi_zero2: ' NANOPI_SPI_REPO
+test -f "${NANOPI_SPI_REPO:?}/tools/SHA256SUMS" || exit 1
+(cd "$NANOPI_SPI_REPO" && sha256sum -c tools/SHA256SUMS) || exit 1
 
 git -C kernel-rk3528 apply --check \
   "$NANOPI_SPI_REPO/tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch"
@@ -100,9 +100,6 @@ uname -a
 od -An -tc /proc/device-tree/spi@ff9d0000/status
 ls -l /sys/class/spi_master/
 ls -l /dev/spidev*
-
-gpiodetect
-gpioinfo /dev/gpiochip4
 ```
 
 Ожидаются `okay` и `/dev/spidev1.0`. Фактическое имя всегда имеет приоритет:
@@ -112,38 +109,9 @@ gpioinfo /dev/gpiochip4
 
 ### 6. Скопировать тест, установить зависимости и вывести текст
 
-Скопируйте скрипт с рабочей станции из корня репозитория.
+Используйте [общую процедуру копирования](../guides/peripherals/tools.md) и [список пакетов Debian 13](../guides/peripherals/friendlyelec.md#debian). Перед установкой сверьте версии и наличие зависимостей в собственной сборке. Проверьте `sudo gpiodetect` и `sudo gpioinfo -c gpiochip4 0 4 22` для libgpiod v2. **Не используйте линии 19–21 GPIO4.**
 
-```bash
-scp tools/target/test_ili9341.py "root@${BOARD:?Укажите адрес платы}":/root/
-```
-
-Следующие команды выполните на NanoPi.
-
-```bash
-apt-get update
-apt-get install -y \
-  fonts-dejavu-core \
-  gpiod \
-  python3 \
-  python3-libgpiod \
-  python3-pil \
-  python3-spidev \
-  spi-tools
-
-python3 -c \
-  'from gpiod.line import Direction, Value; print("libgpiod v2 API: OK")'
-
-python3 /root/test_ili9341.py \
-  --gpiochip /dev/gpiochip4 \
-  --dc 22 --reset 0 \
-  --bus 1 --device 0 --speed 500000 \
-  --text 'Привет чат! Чо как?'
-```
-
-Перед запуском сверьте GPIO4 и `/dev/gpiochip4`. При другой нумерации укажите
-фактический путь. Смещения RESET=0 и DC=22 сохраняются. **Не используйте линии
-19/20/21** — в DTS производителя они связаны с ШИМ-регуляторами GPU, CPU и логики.
+Если CS0 и GPIO соответствуют [схеме](../reference/hardware.md), выполните [проверку таблицы и текста](../guides/peripherals/display.md#test) на 500 кГц. Для этого опыта SPI уже включена при сборке. Не записывайте поверх неё раздел `resource` из штатного комплекта.
 
 ## Критерии проверки
 
