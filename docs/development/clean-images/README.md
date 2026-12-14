@@ -11,9 +11,9 @@
 | Порядок | ОС и задача | Что загрузить с microSD | Как установить на eMMC |
 | --- | --- | --- | --- |
 | 1 | [Armbian Debian 13](armbian-debian.md) · [№28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) | Trixie Minimal | [Перенос работающей ОС](card.md#migrate) |
-| 2 | [FriendlyElec Ubuntu 24.04](friendlyelec-ubuntu.md) · [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) | Noble Core, образ `-sd-` | [Штатный eFlasher](eflasher.md) |
-| 3 | [FriendlyElec Debian 13](friendlyelec-debian.md) · [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) | Trixie Core, образ `-sd-` | [Штатный eFlasher](eflasher.md) |
-| 4 | [Armbian Ubuntu 26.04](armbian-ubuntu.md) · [№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) | Resolute Minimal | [Перенос работающей ОС](card.md#migrate) |
+| 2 | [Armbian Ubuntu 26.04](armbian-ubuntu.md) · [№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) | Resolute Minimal | [Перенос работающей ОС](card.md#migrate) |
+| 3 | [FriendlyElec Ubuntu 24.04](friendlyelec-ubuntu.md) · [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) | Noble Core, образ `-sd-` | [Штатный eFlasher](eflasher.md) |
+| 4 | [FriendlyElec Debian 13](friendlyelec-debian.md) · [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) | Trixie Core, образ `-sd-` | [Штатный eFlasher](eflasher.md) |
 
 [Прямая запись по USB-C](usb.md) проходит отдельно в [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
 Её результат не влияет на приёмку этих четырёх установок. [Первый прогон Armbian Debian](../../reference/validation/README.md#clean-armbian-debian)

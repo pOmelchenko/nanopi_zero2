@@ -30,7 +30,7 @@
 | --- | --- |
 | XPT2046 в FriendlyElec Ubuntu | [Проверки по девяти точкам и за пять минут](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165) выявили разделение касаний и два выхода за диапазон Y. Учтите это при распознавании жестов |
 | Armbian | Измерить нагрузку от прерываний при длительной работе. Повторить калибровку и длительные тесты на выбранной сборке. Оценки точности и времени из Ubuntu относятся только к ней |
-| Armbian Ubuntu | Проверить системный libgpiod v2 в Resolute Minimal, при необходимости подготовить отдельное окружение |
+| Armbian Ubuntu | [Resolute Minimal · GPIO v2](../reference/validation/armbian-ubuntu-2026-12-14.md#ubuntu-packages-and-spi) · [#7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) |
 
 ## Как оформлять результат
 
@@ -48,8 +48,8 @@
 
 - Дисплей и ввод в Ubuntu · [№3](https://github.com/pOmelchenko/nanopi_zero2/issues/3) · [№4](https://github.com/pOmelchenko/nanopi_zero2/issues/4) · [№5](https://github.com/pOmelchenko/nanopi_zero2/issues/5) · [№13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
 - Кнопка на разъёме · [Ubuntu №2](https://github.com/pOmelchenko/nanopi_zero2/issues/2) · [Armbian на microSD №17](https://github.com/pOmelchenko/nanopi_zero2/issues/17) · [Результаты Armbian](../reference/validation/README.md#fpc14-on-armbian-microsd)
-- Чистые установки · [Методика №32](https://github.com/pOmelchenko/nanopi_zero2/issues/32) · [Armbian Debian №28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) · [FriendlyElec Ubuntu №29](https://github.com/pOmelchenko/nanopi_zero2/issues/29)
-- Продолжение серии · [FriendlyElec Debian №9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Armbian Ubuntu №7](https://github.com/pOmelchenko/nanopi_zero2/issues/7)
+- Чистые установки · [Методика №32](https://github.com/pOmelchenko/nanopi_zero2/issues/32) · [Armbian Debian №28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) · [Armbian Ubuntu №7](https://github.com/pOmelchenko/nanopi_zero2/issues/7)
+- Продолжение серии · [FriendlyElec Ubuntu №29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [FriendlyElec Debian №9](https://github.com/pOmelchenko/nanopi_zero2/issues/9)
 - Предыдущая методика · [№27](https://github.com/pOmelchenko/nanopi_zero2/issues/27) · Первая карта Armbian · [№6](https://github.com/pOmelchenko/nanopi_zero2/issues/6) · Собственный eFlasher · [№8](https://github.com/pOmelchenko/nanopi_zero2/issues/8)
 - Автозапуск · [№10](https://github.com/pOmelchenko/nanopi_zero2/issues/10) · [Служба Armbian](../guides/armbian-display-service.md) · [Результаты и ограничения на eMMC](../reference/validation/README.md#unattended-display-on-armbian)
 

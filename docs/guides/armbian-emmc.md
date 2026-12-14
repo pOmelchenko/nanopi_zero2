@@ -12,6 +12,8 @@
   На карте уже работают [дисплей, тачскрин и кнопка](armbian-spi.md).
   Начните с [определения обоих носителей](#identify-both-media).
 
+[Ubuntu 26.04 Minimal · #7](armbian-ubuntu.md) · [SD → eMMC, Ubuntu boot hashes](../reference/validation/armbian-ubuntu-2026-12-14.md#first-login-and-transfer)
+
 **Установка заменяет всю таблицу разделов и содержимое eMMC.**
 При проверке уже установленной ОС без переустановки переходите
 к [проверке запуска](#check-the-cardless-boot).
