@@ -10,12 +10,17 @@ import json
 import os
 import select
 import struct
+import sys
 import time
+from collections.abc import Iterator
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 
+EV_SYN = 0x00
+SYN_REPORT = 0
+SYN_DROPPED = 3
 EV_KEY = 0x01
 EV_ABS = 0x03
 BTN_TOUCH = 0x14A
@@ -110,33 +115,78 @@ def drain(fd: int) -> None:
             return
 
 
-def capture_touch(fd: int, timeout: float = 60) -> dict[str, int]:
+def read_events(fd: int, timeout: float) -> Iterator[tuple[int, int, int, bool]]:
+    """Mark the end of each read so we never query live axes behind buffered events."""
     deadline = time.monotonic() + timeout
-    pressed = False
-    values: dict[str, int] = {}
-    while time.monotonic() < deadline:
-        ready, _, _ = select.select([fd], [], [], 0.5)
+    while (remaining := deadline - time.monotonic()) > 0:
+        ready, _, _ = select.select([fd], [], [], remaining)
         if not ready:
+            break
+        try:
+            data = os.read(fd, INPUT_EVENT.size * 64)
+        except BlockingIOError:
             continue
-        data = os.read(fd, INPUT_EVENT.size * 64)
-        for offset in range(0, len(data), INPUT_EVENT.size):
-            event = data[offset : offset + INPUT_EVENT.size]
-            if len(event) != INPUT_EVENT.size:
-                continue
-            _, _, event_type, code, value = INPUT_EVENT.unpack(event)
-            if event_type == EV_ABS:
-                if code == ABS_X:
-                    values["event_x"] = value
-                elif code == ABS_Y:
-                    values["event_y"] = value
-                elif code == ABS_PRESSURE:
-                    values["pressure"] = value
-            elif event_type == EV_KEY and code == BTN_TOUCH:
-                if value:
-                    pressed = True
-                elif pressed and "event_x" in values and "event_y" in values:
-                    return values
-    raise TimeoutError("no complete BTN_TOUCH press/release received")
+        if not data or len(data) % INPUT_EVENT.size:
+            raise OSError("Поток событий тачскрина оборвался.")
+        count = len(data) // INPUT_EVENT.size
+        for i, (_, _, event_type, code, value) in enumerate(INPUT_EVENT.iter_unpack(data), 1):
+            yield event_type, code, value, i == count
+
+
+def fill_unchanged_axes(fd: int, contact: dict[str, int]) -> None:
+    # evdev can omit unchanged coordinates, especially on a stationary retry.
+    missing = {
+        key: read_abs_info(fd, axis)["value"]
+        for key, axis in (("event_x", ABS_X), ("event_y", ABS_Y))
+        if key not in contact
+    }
+    # A report queued during the ioctl could already describe another contact.
+    if missing and not select.select([fd], [], [], 0)[0]:
+        contact.update(missing)
+
+
+def capture_touch(fd: int, timeout: float = 60) -> dict[str, int]:
+    contact: dict[str, int] | None = None
+    released = False
+    dropped = False
+    for event_type, code, value, last_in_read in read_events(fd, timeout):
+        if event_type == EV_SYN and code == SYN_DROPPED:
+            # Discard the partial report. Never infer a new tap from a held pen.
+            contact = None
+            released = False
+            dropped = True
+        elif event_type == EV_SYN and code == SYN_REPORT:
+            if dropped:
+                dropped = False
+                print("SYN_DROPPED. Отпустите стилус и повторите эту мишень.",
+                      file=sys.stderr, flush=True)
+            elif contact is not None:
+                if last_in_read:
+                    fill_unchanged_axes(fd, contact)
+                if not released:
+                    continue
+                if "event_x" in contact and "event_y" in contact:
+                    return contact
+                contact = None
+                released = False
+                print("Неполные координаты. Повторите эту мишень.",
+                      file=sys.stderr, flush=True)
+        elif dropped:
+            continue
+        elif event_type == EV_KEY and code == BTN_TOUCH:
+            if value == 1:
+                contact = {}
+                released = False
+            elif value == 0 and contact is not None:
+                released = True
+        elif event_type == EV_ABS and contact is not None and not released:
+            if code == ABS_X:
+                contact["event_x"] = value
+            elif code == ABS_Y:
+                contact["event_y"] = value
+            elif code == ABS_PRESSURE:
+                contact["pressure"] = value
+    raise TimeoutError("Время ожидания полного касания истекло.")
 
 
 def fit_axis(samples: list[dict[str, int]], event_key: str, pixel_key: str):
@@ -221,4 +271,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        raise SystemExit(str(error)) from error
