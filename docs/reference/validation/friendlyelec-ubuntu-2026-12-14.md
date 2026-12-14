@@ -1,6 +1,6 @@
 # FriendlyElec Ubuntu 24.04 Core on NanoPi Zero2 · 2026-12-14
 
-[Issue #29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [Procedure](../../development/clean-images/friendlyelec-ubuntu.md) · [OS matrix](../os-matrix.md)
+[Issue #29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [Guide](../../guides/friendlyelec-ubuntu.md) · [Procedure](../../development/clean-images/friendlyelec-ubuntu.md) · [OS matrix](../os-matrix.md)
 
 ## Scope
 
@@ -182,10 +182,59 @@ and SHA-256. U-Boot, dtbo, resource, kernel, boot and recovery still
 matched the corresponding partitions of the image. The 4 MiB `misc`
 partition, originally all zeroes, now had SHA-256
 `2efd8c7a656603857f2d7fdd4b379bd2ac4b257efba71692930c056c21b7c055`.
-This difference was observed after boot. All bytes had matched before
-the first restart. We recorded the change without attributing it to a
-particular boot component.
+We checked again after shutdown, before changing the card contents.
+The digest was the same. There were 170 nonzero bytes, all in sector
+4 of the partition, counting from zero. All bytes had matched the
+image before first boot. We did not identify which component wrote
+the data.
 
 The minimal installation provided `lsblk` and `blockdev`. We used
 those tools in the privileged check without adding the missing
 `sfdisk` package.
+
+## Preparing the installer card
+
+After shutdown we started the board with an empty slot. Ethernet
+SSH confirmed the previous Debian system, the same 250139901952-byte
+MMC and the active p8 and p9 on that device. The operator then inserted
+the original 31268536320-byte SD and approved replacing its contents
+with the Ubuntu installer. We confirmed the SD identity, controller,
+previous layout, access mode and absence of mounts, swaps and holders.
+
+The installer archive was larger than the available space in the
+memory-backed `/tmp`. We staged it in a private temporary directory
+under `/var/tmp` in Debian. The operator used the Debian account for
+interactive sudo. The card job rechecked the compressed and raw
+digests, both GPTs, the current boot ID and both physical devices.
+It opened the SD exclusively and checked the former Ubuntu SD
+partition signatures before writing.
+
+The installer card and the [Debian installer](friendlyelec-debian-2026-12-14.md#installer-inspection)
+had the same partition layout. Full partition SHA-256 digests matched
+across the two installer images for U-Boot, misc, dtbo, resource,
+kernel, boot, recovery and rootfs. Only userdata differed. This check
+concerns the **installer environment**. The OS selected for eMMC must
+be checked in the exFAT volume, including `eflasher.conf` and the
+selected directory's `info.conf`.
+
+The writer streamed the archive onto the card in 708.31 seconds,
+flushed the device and invalidated the block cache. It then read
+all 14,744,999,936 written bytes in 288.90 seconds and compared each
+chunk with a fresh decompression. The card matched byte for byte
+with SHA-256
+`e976c33129031d7370d32e10b8ac956d2cf8008a21592e01ddee056e31d67e8d`.
+The previous backup GPT at the physical end of the card was clear.
+
+We read the exFAT directory directly from the card. The sole
+installation choice was `ubuntu-noble-core-arm64` for `rk3528`,
+version `20260914`. All 12 file names and sizes matched. The
+digests of `info.conf`, `parameter.txt` and `resource.img` also
+matched the host inspection. The controls were
+`autoStart=ubuntu-noble-core-arm64`, `autoExit=false` and
+`autoRebootWhenSDBeEjected=true`.
+
+The card job exited successfully without rebooting. We confirmed the
+same Debian boot, no mounts, swap or holders on the SD and removed
+the two verified staging files from Debian. **At this checkpoint
+only the installer card was ready.** Booting it initiates a separate
+destructive installation on eMMC.

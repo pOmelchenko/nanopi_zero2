@@ -48,6 +48,57 @@ current boot source. Do not boot from the old installer.
    card and no external writer, start the previous eMMC system first.
    Check its boot source and insert the card only after startup.
 
+### Reuse one microSD safely
+
+On this run the board itself was the card writer. Each system must
+run from a different device than the one about to be written.
+
+| Running system | Card in slot | Next action |
+| --- | --- | --- |
+| Previous eMMC OS | Previous installer inserted after boot | Write and verify the working Noble SD, then reboot |
+| Noble SD | Working SD, now the boot device | Save results, shut down, disconnect power and remove the card |
+| Previous eMMC OS again | Empty at startup | Verify the eMMC boot, then insert the working SD |
+| Previous eMMC OS | Working SD, now unused | Write and verify eFlasher, then stop before rebooting |
+| eFlasher after an approved restart | Installer card | Keep power and card in place until completion is confirmed |
+
+The return to the previous eMMC system provides a running card writer.
+The account and password at this point belong to the previous OS.
+For a separate USB reader, leave the board off while changing the
+card image on the host.
+
+Check free space on the machine that will write the card. The
+[20260914 archives](../reference/validation/friendlyelec-ubuntu-2026-12-14.md#stock-inputs)
+together take 1.68 GiB. Extracting both to disk would require another
+21.0 GiB. A writer that streams gzip can keep the compressed files
+on the host and verify the full decompressed bytes on the card.
+On the board, check `df -h /tmp /var/tmp` before staging a copy. Our
+installer archive fit in `/var/tmp` on eMMC. The memory-backed
+`/tmp` had less than the required 1,058,364,638 bytes free. Retain the
+recovery files off the board.
+
+On this release, run the following checks before each change of medium.
+They also work on the minimal Ubuntu SD without `sfdisk`.
+
+```bash
+tr ' ' '\n' </proc/cmdline | grep -E '^(storagemedia|root)='
+findmnt -no SOURCE,FSTYPE,OPTIONS -T /
+ls -1 /sys/fs/ext4
+lsblk -bo NAME,TYPE,SIZE,PARTLABEL,MOUNTPOINTS
+for device in /sys/block/mmcblk[0-9]; do
+    test -r "$device/device/type" || continue
+    readlink -f "$device"
+    cat "$device/device/type"
+done
+cat /proc/swaps
+```
+
+The [SD boot](../reference/validation/friendlyelec-ubuntu-2026-12-14.md#stock-sd-boot)
+selected SD p8 and used p9 for writable data. When back on eMMC,
+look for `storagemedia=emmc` and the two active ext4 filesystems on
+the MMC controller. Before writing the SD, check its type, controller,
+capacity and identity. Stop if it holds any active filesystem, swap
+or dependent block device. Both media can have a `resource` partition.
+
 ## Install Ubuntu on eMMC
 
 Do not start this step while the only copy of required data or the
@@ -81,3 +132,35 @@ archive, checksums and backups on a separate machine with a reader.
    seconds and reconnect with the slot empty. Reconfirm the boot
    source, a new boot ID, SSH and the stock devices. Record this
    cold start separately from the automatic reboot on card removal.
+
+### Verify the installer selection
+
+The Debian and Ubuntu installer environments can look identical.
+Check the **card's exFAT volume** after the full raw comparison.
+The [two releases](../reference/validation/friendlyelec-ubuntu-2026-12-14.md#preparing-the-installer-card)
+differed only in this partition. On the host, use a read-only view
+of the verified installer volume. If the running kernel still shows
+the old partition map, do not trust a stale partition number. Read
+the new GPT directly or inspect the verified card in a separate
+reader with the board powered down.
+
+| Check on the 20260914 card | Expected value |
+| --- | --- |
+| `eflasher.conf` | `autoStart=ubuntu-noble-core-arm64`, `autoExit=false`, `autoRebootWhenSDBeEjected=true` |
+| `ubuntu-noble-core-arm64/info.conf` | `require-board=rk3528`, `os-id=ubuntu-noble-core-arm64`, `version=20260914` |
+| `ubuntu-noble-core-arm64/parameter.txt` | GPT, rootfs from sector `0x46000`, size `0x460000` sectors, growing userdata from `0x4a6000` |
+
+Stop if the card selects a different OS, the release is unexpected
+or the target is unclear. With this configuration, the **next boot**
+from the card starts installation. Keep the current system running
+until ready to replace it. If postponing installation, safely eject
+the idle installer from the running system before shutting down.
+
+### Check the installer before ejecting the card
+
+During the approved installation, use the [remote status checks](friendlyelec-debian.md#check-eflasher-remotely)
+if the LED sequence is unclear. Confirm this board, eMMC capacity and
+the **Ubuntu** selection. Keep the card and power connected until
+the write completes. Follow the [vendor's ejection procedure](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2#Flash_Official_OS_to_eMMC)
+only after successful completion. The new system starts on ejection.
+Leave the installer out of the slot.
