@@ -412,7 +412,9 @@ Expect exactly one touchscreen input and one `NanoPi Zero2 header button`.
 If the driver fails to bind, inspect the kernel log for `ads7846` and
 `spi1.1` before changing anything else. Once bound, use the
 [five-target test](../development/clean-images/checks.md) on bus 1 at
-500 kHz. Count physical taps and both edges of `BTN_TOUCH` independently.
+500 kHz. In the original test, wait for the corresponding `TARGET`
+line before each tap. Count physical taps and both edges of `BTN_TOUCH`
+independently.
 
 ### Keep the driver available after reboot
 
@@ -453,10 +455,11 @@ trusted directory containing both display and touch scripts. Stop any
 other display process. Start a separate evdev reader before drawing and
 let it run until at least ten seconds after the last release.
 
-1. With the stylus, tap the center of each yellow target once. Wait for
-   the next yellow cross before tapping again. The green cross confirms
-   that the last target was accepted. At 500 kHz a full-screen update
-   takes several seconds.
+1. With the original script, wait for both the yellow cross and the
+   corresponding `TARGET` line in the terminal. Tap the center once
+   with the stylus. A green cross acknowledges the sample. Repeat only
+   when the next `TARGET` line appears. At 500 kHz a frame took about
+   2.86 s and an [early tap could overflow the waiting reader’s queue](../reference/validation/friendlyelec-debian-2026-12-14.md#early-taps-during-a-display-transfer).
 2. Follow the nine targets in row order, then the same nine in reverse.
    Leave the switch alone during both passes. Record actual taps,
    including any retries. Save A and B in separate files.

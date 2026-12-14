@@ -392,6 +392,46 @@ The cross can be visible before the transfer ends. The grid log did
 not record queue overruns on that file descriptor. Timing on its own
 cannot distinguish delayed handling from lost events.
 
+## Early taps during a display transfer
+
+The operator suspected that targets accepted input only after the
+screen finished updating. We repeated the three affected positions
+in the same order without another boot or any device configuration
+change. The operator reported one stylus tap per yellow cross and saw
+`3 / 3`. Each tap was read through independent evdev file descriptors.
+The test displayed the same full frames at 500 kHz.
+
+- One reader started before `display.show()` and stayed active on a
+  worker thread during the transfer. Its sample advanced the test.
+- The other started consuming the queue immediately after the call
+  returned, as in the original script. Both descriptors were already
+  open and drained before each frame. Both used the same
+  `capture_touch` parser. We logged the input records including
+  `EV_SYN` on each read. If the concurrent reader had finished and
+  the delayed reader had no more input for 0.5 s, the harness marked
+  a missing sample instead of requesting another tap.
+- A third reader counted both touch and switch events throughout.
+
+| Target | Full-frame transfer | First press read relative to frame end | Concurrent / delayed input records | Concurrent / delayed result |
+| --- | ---: | ---: | ---: | --- |
+| Center (120, 160) | 2.852 s | +6.047 s | 184 / 184 | Same sample |
+| Top center (120, 18) | 2.852 s | +0.001 s | 145 / 145 | Same sample |
+| Top left (18, 18) | 2.872 s | −1.347 s | 151 / 25 | Accepted / missing press |
+
+At top left, the concurrent reader saw release 0.891 s before frame
+completion. The delayed reader's first record was `SYN_DROPPED`.
+Its remaining records included the release but no matching press.
+The concurrent reader accepted (217, 413) with no overrun. Across the
+run the observer saw three press/release pairs, no switch events and
+no new errors or timeouts on either chip select.
+
+This reproduces **loss in the delayed reader's evdev queue** for a
+tap that finished during a frame transfer. The hardware input reached
+the concurrent reader during the same transfer. The earlier grid run
+lacked per-reader overrun traces, so its three retries cannot each be
+attributed to this mechanism. For the unmodified script, wait for the
+terminal's `TARGET` line before tapping the cross.
+
 ## Maintenance
 
 The [OS matrix](../os-matrix.md#changing-peripherals-after-installation)
