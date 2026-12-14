@@ -6,7 +6,8 @@
 **[Матрица четырёх ОС](docs/reference/os-matrix.md)** показывает, что проверено
 на плате. [Основной сценарий для всех четырёх ОС](docs/development/clean-images/README.md) —
 загрузка с microSD, установка на eMMC и проверка периферии без карты.
-Начинаем с [Armbian Debian](docs/development/clean-images/armbian-debian.md).
+Для [Armbian Debian](docs/development/clean-images/armbian-debian.md) проверили
+[перенос до включения периферии](docs/guides/armbian-emmc.md#clean-transfer).
 [Прямую установку с ПК по USB-C](docs/development/clean-images/usb.md) проверяем отдельно.
 
 ## Начать работу
