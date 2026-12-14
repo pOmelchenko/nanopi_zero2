@@ -1,6 +1,6 @@
 # Полный eFlasher-образ FriendlyElec Ubuntu
 
-Для проверки штатного образа с нуля выберите [прямую установку Ubuntu по USB-C](clean-images/friendlyelec-ubuntu.md).
+Для проверки штатного образа с нуля выберите [установку Ubuntu с microSD через штатный eFlasher](clean-images/friendlyelec-ubuntu.md).
 Сборка своего образа — отдельный опыт.
 
 **Стадия разработки.** Для `ubuntu-noble-core-arm64` описан порядок сборки.

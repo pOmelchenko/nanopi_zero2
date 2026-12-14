@@ -2,9 +2,11 @@
 
 [Сравнить четыре варианта ОС](reference/os-matrix.md) по результатам загрузки,
 установки на eMMC и проверки периферии.
-[План четырёх чистых установок](development/clean-images/README.md) включает
-[USB-C](development/clean-images/usb.md), [проверку карты](development/clean-images/card.md),
-[тесты на плате](development/clean-images/checks.md) и [бланк отчёта](development/clean-images/README.md#record).
+[Основной сценарий](development/clean-images/README.md) ведёт от рабочей
+microSD через [перенос Armbian](development/clean-images/card.md#migrate)
+или [установку FriendlyElec](development/clean-images/eflasher.md)
+к [тестам на eMMC](development/clean-images/checks.md) и [отчёту](development/clean-images/README.md#record).
+[Запись с ПК по USB-C](development/clean-images/usb.md) проверяем отдельно.
 
 ## Руководства
 
