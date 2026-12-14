@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import time
+from pathlib import Path
 
 import gpiod
 import spidev
@@ -17,6 +19,37 @@ DEFAULT_GPIOCHIP = "/dev/gpiochip4"
 # DC: FPC pin 25 / GPIO4_C6; RESET: FPC pin 23 / GPIO4_A0.
 DEFAULT_DC = 22
 DEFAULT_RESET = 0
+POWER_LINES = {19, 20, 21}
+
+
+def is_gpio4(gpiochip: str) -> bool:
+    chip = Path(gpiochip).resolve()
+    if chip.name == "gpiochip4":
+        return True
+    # Check aliases of the device node and kernels that renumber the banks.
+    dev = chip.stat().st_rdev
+    sysdev = Path("/sys/dev/char") / f"{os.major(dev)}:{os.minor(dev)}"
+    controller = sysdev.resolve(strict=True)
+    if controller.name == "gpiochip4" or "ffb20000.gpio" in controller.parts:
+        return True
+    if not any(part.endswith(".gpio") for part in controller.parts):
+        raise ValueError(f"Не удалось определить контроллер GPIO для {gpiochip}")
+    return False
+
+
+def check_display_lines(gpiochip: str, dc: int, reset: int) -> None:
+    for role, line in (("DC", dc), ("RESET", reset)):
+        if line not in POWER_LINES:
+            continue
+        try:
+            reserved = is_gpio4(gpiochip)
+        except OSError as error:
+            raise ValueError(f"{role}={line}: не удалось проверить банк {gpiochip}") from error
+        if reserved:
+            raise ValueError(
+                f"GPIO4, линия {line} управляет питанием платы. "
+                f"Использовать её для {role} нельзя. Проверьте DC=22 и RESET=0."
+            )
 
 
 class ILI9341:
@@ -30,6 +63,7 @@ class ILI9341:
         speed_hz: int,
         rotation: int,
     ) -> None:
+        check_display_lines(gpiochip, dc, reset)
         self.dc = dc
         self.reset = reset
         self.rotation = rotation
@@ -345,4 +379,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
