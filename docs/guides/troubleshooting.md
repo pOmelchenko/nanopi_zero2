@@ -11,13 +11,13 @@
 2. Убедитесь, что `DC` подключён к FPC25, а `RESET` — к FPC23.
 3. Никогда не передавайте скрипту `--dc 19`, `--dc 20`, `--dc 21`,
    `--reset 19`, `--reset 20` или `--reset 21` для `/dev/gpiochip4`.
-4. На FriendlyElec Ubuntu начните с [таблицы на 500 кГц](ubuntu-spi.md#check-the-full-pattern-at-500-khz).
+4. Для каждой из четырёх ОС начните с [таблицы на 500 кГц](peripherals/display.md#test).
    Не включайте `--read-id`. В общей схеме SDO дисплея отключён.
 
 ### Подсветка есть, изображения нет
 
 Проверьте `CS`, `DC`, `RESET`, MOSI и SCK, затем наличие `/dev/spidev1.0`
-в FriendlyElec Ubuntu или `/dev/spidev0.0` в указанной сборке Armbian.
+в FriendlyElec Debian и Ubuntu или `/dev/spidev0.0` в указанной сборке Armbian.
 `LED` управляет только подсветкой и сам по себе не подтверждает работу SPI.
 MISO для первой проверки можно не подключать.
 
@@ -27,19 +27,17 @@ MISO для первой проверки можно не подключать.
 общей земли и укорачиванием проводов отключите питание. После каждого
 изменения повторяйте проверку на том же образе.
 
-```bash
-# Armbian Debian с пакетным libgpiod v2:
-python3 /root/test_ili9341.py --speed 500000
+В сеансе SSH [выберите BUS и PY](peripherals/tools.md#session) и оставайтесь в каталоге `$HOME/zero2/tools/target`.
 
-# FriendlyElec Ubuntu с подготовленным виртуальным окружением:
-sudo /opt/ili9341/bin/python /home/pi/test_ili9341.py --bus 1 --speed 500000 --hold
+```bash
+sudo "${PY:?}" test_ili9341.py --bus "${BUS:?}" --device 0 --speed 500000 --hold
 ```
 
 <a name="compare-ili9341-address-windows"></a>
 
 ### Сравнение адресных окон ILI9341
 
-На [стенде с Ubuntu](../reference/validation/README.md#ili9341-transfer-comparison) завершите предыдущий тест сочетанием Ctrl+C.
+Следующие две команды относятся к прежней FriendlyElec Ubuntu с ядром `#27` и файлами в `/home/pi`. На [этом стенде](../reference/validation/README.md#ili9341-transfer-comparison) завершите предыдущий тест сочетанием Ctrl+C.
 Не меняйте проводку. Сравните результат при 500 кГц с той же таблицей при 1 МГц.
 Запускайте тесты по отдельности. Перед нажатием Ctrl+C осмотрите готовый кадр.
 
@@ -82,7 +80,7 @@ PY
 ### Вместо кириллицы квадраты
 
 ```bash
-apt-get install --reinstall -y fonts-dejavu-core
+sudo apt-get install --reinstall fonts-dejavu-core
 ls -l /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 ```
 
@@ -92,6 +90,8 @@ ls -l /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 и наличие `ADS7846 Touchscreen`. Определяйте `/dev/input/eventX` по имени устройства. Проверка, сообщения драйвера производителя и признаки
 сбоя описаны в [справочнике дисплея и тачскрина](../reference/display-and-touch.md).
 
+Если `spi1.1` есть, а вход отсутствует, в FriendlyElec 20260914 [проверьте модуль ads7846](peripherals/friendlyelec.md#touch). Если пропадают только ранние касания, дождитесь [строки TARGET](peripherals/touchscreen.md#test) в терминале.
+
 ## UART
 
 Отладочный UART NanoPi Zero2 работает на нестандартной скорости:
@@ -100,14 +100,12 @@ ls -l /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 1500000 baud, 8N1
 ```
 
-В проверенной конфигурации на macOS адаптер появился как
-`/dev/cu.usbserial-31110`. `pyserial-miniterm` корректно работал с этой
-скоростью, тогда как `screen` мог показывать нечитаемые символы:
+На macOS сравните список портов до и после подключения адаптера. На стенде работал `pyserial-miniterm`, а `screen` мог показывать нечитаемые символы.
 
 ```bash
-python3 -m serial.tools.miniterm \
-  /dev/cu.usbserial-31110 1500000 \
-  --raw
+ls /dev/cu.*
+read -r -p 'Путь к порту адаптера: ' port
+test -c "$port" && python3 -m serial.tools.miniterm "$port" 1500000 --raw
 ```
 
 Если вся система на кристалле зависла и UART не отвечает, выключите и снова включите питание.
@@ -118,7 +116,9 @@ python3 -m serial.tools.miniterm \
 
 ### Восстановление раздела resource на eMMC с microSD
 
-Используйте [проверенную конфигурацию](../reference/validation/README.md#resource-recovery-from-microsd) только при совпадении модели NanoPi Zero2,
+**При загружающейся FriendlyElec 20260914 с ядром `#61`** используйте [откат на самой eMMC](peripherals/friendlyelec.md#undo) для Ubuntu или Debian. Если загрузка нарушена, понадобится обычная загрузочная SD и копия именно вашей установки. Восстановление с карты на `#61` отдельно не проверяли. Не переносите туда образы прежней Ubuntu.
+
+Следующая процедура относится к ядру `6.1.141 #27`. Используйте [проверенную конфигурацию](../reference/validation/README.md#resource-recovery-from-microsd) только при совпадении модели NanoPi Zero2,
 ядра и разметки. Обеспечьте стабильное питание и доступ по Ethernet или через
 консоль UART (`1500000 8N1`). **Полная установка eFlasher может перезаписать ОС.**
 Для восстановления нужен самостоятельный загрузочный образ SD без автоматической
@@ -130,7 +130,8 @@ python3 -m serial.tools.miniterm \
    Копии установщика находятся в `/var/lib/nanopi-zero2-spi1/backups/`.
    Перед выбором образа сверьте их содержимое с сохранённой описью.
 2. При отключённом питании вставьте подготовленную карту и загрузитесь.
-   Проверьте метку восстановления, ключ узла SSH, ядро и устройство загрузки.
+   Проверьте ключ узла SSH, ядро и устройство загрузки. Файл `/etc/nanopi-rescue`
+   создавали специально на карте из №5. На обычной SD такой метки может не быть.
    На стенде в командной строке было `storagemedia=sd`, корень находился на карте.
    Остановитесь, если eMMC используется для монтирования, подкачки или активного
    отображения устройства.

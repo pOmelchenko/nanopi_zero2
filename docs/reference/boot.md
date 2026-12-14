@@ -1,9 +1,10 @@
 # ОС и загрузочная схема NanoPi Zero2
 
-В официальных образах FriendlyElec DTB находится в `resource.img`. Armbian
-использует `/boot/armbianEnv.txt` и пользовательский файл `.dtbo`.
-Сверьте образ с [матрицей ОС](os-matrix.md) и выберите способ настройки SPI
-в [руководствах](../README.md).
+Для установки откройте [матрицу ОС](os-matrix.md). При выборе инструкции проверьте производителя образа и полную строку `uname -a`. Одного названия Ubuntu или Debian недостаточно.
+
+- **FriendlyElec 20260914, ядро `6.1.141 #61`**. После установки через eFlasher [проверьте источник загрузки](../guides/installation/eflasher.md#storage). В Debian и Ubuntu один раздел `resource` на 16 МиБ содержит 45 файлов. Сохраняйте его целиком перед [подготовкой нового DTB](../guides/peripherals/friendlyelec.md#backup).
+- **Прежняя FriendlyElec Ubuntu, ядро `6.1.141 #27`**. При том же размере раздела в нём было 40 файлов. Даже при совпадении DTB [состав образа отличается](validation/friendlyelec-ubuntu-2026-12-14.md#working-sd-image). Используйте только свою копию.
+- **Armbian Community 26.11, ядро `6.18.64-current-rockchip64`**. На eMMC с Debian и Ubuntu загрузчик читает `/boot/armbianEnv.txt`. [Наложения SPI, кнопки и датчика температуры](../guides/peripherals/armbian.md#enable) выбираются отдельно.
 
 ## Общая архитектура
 
@@ -42,8 +43,7 @@ CONFIG_SPI_SPIDEV=y
 меняет только DTS NanoPi Zero2: включает SPI1 и добавляет `spidev@0`. Ожидаемый
 путь к устройству — `/dev/spidev1.0`.
 
-В `sd-fuse_rk3528` файл `dtbo.img` используется для OverlayFS корневой файловой системы.
-В Armbian наложения на дерево устройств применяются отдельно.
+В этих конфигурациях FriendlyElec для изменения SPI используется `resource`. Оставьте `dtbo` без изменений. Пути верхнего слоя OverlayFS можно увидеть командой `findmnt -no OPTIONS /`.
 
 ## Цели сборки
 
@@ -88,7 +88,7 @@ compatible: friendlyelec,nanopi-zero2, rockchip,rk3528a
 |---|---|---:|---|
 | `/dev/mmcblk2p1` | `uboot` | 4 МиБ | U-Boot |
 | `/dev/mmcblk2p2` | `misc` | 4 МиБ | служебный раздел |
-| `/dev/mmcblk2p3` | `dtbo` | 4 МиБ | OverlayFS FriendlyElec, отдельно от наложений Armbian |
+| `/dev/mmcblk2p3` | `dtbo` | 4 МиБ | служебный образ `dtbo.img` |
 | `/dev/mmcblk2p4` | `resource` | 16 МиБ | DTB и загрузочные ресурсы |
 | `/dev/mmcblk2p5` | `kernel` | 40 МиБ | образ ядра |
 | `/dev/mmcblk2p6` | `boot` | 32 МиБ | служебный загрузочный раздел |
@@ -124,11 +124,8 @@ spi0 = &spi0;
 spi1 = &spi1;
 ```
 
-После включения контроллера в Ubuntu ожидается `/dev/spidev1.0`, в проверенной
+После включения контроллера в FriendlyElec Ubuntu и Debian ожидается `/dev/spidev1.0`, в проверенной
 сборке Armbian — `/dev/spidev0.0`.
-
-В FriendlyElec раздел `dtbo` и файл `dtbo.img` служат для OverlayFS. Файлы
-наложений Armbian настраивают дерево устройств.
 
 ## Armbian
 
@@ -140,7 +137,7 @@ spi1 = &spi1;
 После [установки той же сборки на eMMC](../guides/armbian-emmc.md) разметка GPT содержит область загрузчика
 16 МиБ и один раздел ext4. На карте загрузочный раздел был отдельным.
 На eMMC `findmnt -T /boot` и `findmnt -T /` указывают на одну файловую систему.
-Разметка Ubuntu с разделом `resource` после переноса исчезает.
+Разметка FriendlyElec Ubuntu с разделом `resource` после переноса исчезает.
 
 В [раннем испытании 26.8](validation/README.md#earlier-armbian-display-check) использовался тот же `/dev/spidev0.0`, но префикс
 наложений отличался.

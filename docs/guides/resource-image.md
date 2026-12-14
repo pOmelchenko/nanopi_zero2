@@ -1,5 +1,7 @@
 # Нативная сборка resource.img на NanoPi Zero2
 
+**Только для прежней Ubuntu с ядром `6.1.141 #27`.** Для выпуска 20260914 с ядром `#61` используйте [инструкцию для 45 файлов](peripherals/friendlyelec.md#backup).
+
 В примерах SSH и SCP откройте Bash на компьютере и задайте адрес платы командой `read -r -p "Адрес платы: " BOARD`. Сверьте пользователя и отпечаток SSH при первом входе.
 
 Подготовка DTB на официальной Ubuntu 24.04.3 с ядром `6.1.141 #27`.
@@ -9,7 +11,8 @@
 
 Ниже описан ручной эквивалент [`enable_spi1.sh`](../../tools/target/enable_spi1.sh) для ядра `6.1.141 #27`.
 Меняется только DTB внутри раздела `resource`. Ядро и модули остаются заводскими.
-Понадобится UART или загрузочная карта восстановления.
+Подготовьте загрузочную карту восстановления и сохраните её вне платы. UART пригодится для диагностики.
+После `sudo -i` работайте в одной оболочке Bash. При любой ошибке остановитесь. Если оболочка завершилась, не вставляйте следующий блок.
 
 С рабочей станции скопируйте патч.
 
@@ -26,6 +29,18 @@ scp tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch \
 
 ```bash
 sudo -i
+```
+
+В открывшейся оболочке root проверьте, что загружена eMMC без microSD.
+
+```bash
+set -euo pipefail
+test "$(uname -r)" = 6.1.141
+[[ "$(uname -v)" == '#27 '* ]]
+grep -qw 'storagemedia=emmc' /proc/cmdline
+grep -qw 'root=/dev/mmcblk2p8' /proc/cmdline
+test ! -b /dev/mmcblk0
+test "$(cat /sys/block/mmcblk2/device/type)" = MMC
 apt-get update
 apt-get install -y \
   bc bison build-essential device-tree-compiler flex git \
@@ -33,16 +48,20 @@ apt-get install -y \
 
 BUILD=/root/nanopi-spi-build
 KERNEL="$BUILD/kernel-rk3528"
-mkdir -p "$BUILD"
+mkdir -m 700 "$BUILD"
 
-git clone --depth 1 --branch nanopi6-v6.1.y \
-  https://github.com/friendlyarm/kernel-rockchip.git "$KERNEL"
+git init -q "$KERNEL"
+git -C "$KERNEL" fetch --depth 1 https://github.com/friendlyarm/kernel-rockchip.git \
+  221af17f44d3b513b53b694d5b41614e53c5ab1b
+git -C "$KERNEL" checkout --detach FETCH_HEAD
 test "$(git -C "$KERNEL" rev-parse HEAD)" = \
   221af17f44d3b513b53b694d5b41614e53c5ab1b
 
-cp /home/pi/official-friendlyelec-spi1.patch "$BUILD/"
-# Для варианта с тачскрином скопировать сюда общий патч с именем
-# official-friendlyelec-spi1-touch.patch.
+# Оставьте одну строку выбора патча для загруженного файла.
+name_patch=official-friendlyelec-spi1.patch
+# name_patch=official-friendlyelec-spi1-touch.patch
+PATCH="$BUILD/$name_patch"
+cp "/home/pi/$name_patch" "$PATCH"
 ```
 
 Если коммит не совпал, остановитесь, сопоставьте исходники с образом
@@ -56,12 +75,26 @@ mapfile -t TARGETS < <(lsblk -rpn -o PATH,PARTLABEL | \
   awk '$2 == "resource" { print $1 }')
 test "${#TARGETS[@]}" -eq 1
 TARGET=${TARGETS[0]}
-test "$(lsblk -n -o PARTLABEL "$TARGET")" = resource
+check_target() {
+  test "$TARGET" = /dev/mmcblk2p4
+  test -b "$TARGET"
+  test ! -b /dev/mmcblk0
+  test "$(lsblk -dnro PKNAME "$TARGET")" = mmcblk2
+  test "$(lsblk -dnro PARTLABEL "$TARGET")" = resource
+  test "$(blockdev --getsize64 "$TARGET")" = 16777216
+  mounts=$(lsblk -dnro MOUNTPOINTS "$TARGET")
+  test -z "$mounts"
+  holders=$(ls -A /sys/block/mmcblk2/mmcblk2p4/holders)
+  test -z "$holders"
+  if grep -Fq "$TARGET" /proc/swaps; then exit 1; fi
+}
+check_target
 
 test ! -e "$BUILD/resource.img.original"
 dd if="$TARGET" of="$BUILD/resource.img.original" \
   bs=1M status=progress conv=fsync
-sha256sum "$BUILD/resource.img.original"
+cmp "$TARGET" "$BUILD/resource.img.original"
+echo "553d5b6b97512e00c2ab9d671ba30ae07324d3b1c1b52ea0b82ef3e961561297  $BUILD/resource.img.original" | sha256sum -c -
 
 cd "$KERNEL"
 make ARCH=arm64 nanopi6_linux_defconfig
@@ -72,6 +105,7 @@ ORIGINAL="$BUILD/resource-original-unpacked"
 test ! -e "$ORIGINAL"
 scripts/resource_tool --unpack \
   --image="$BUILD/resource.img.original" "$ORIGINAL"
+test "$(find "$ORIGINAL" -type f | wc -l)" -eq 40
 
 cmp arch/arm64/boot/dts/rockchip/rk3528-nanopi-rev01.dtb \
   "$ORIGINAL/rk3528-nanopi-rev01.dtb"
@@ -85,10 +119,6 @@ cmp arch/arm64/boot/dts/rockchip/rk3528-nanopi-rev01.dtb \
 Примените патч, соберите новый DTB и перепакуйте все файлы раздела.
 
 ```bash
-# Только дисплей. Для подключённого тачскрина выбрать вместо него
-# official-friendlyelec-spi1-touch.patch. Эти патчи взаимоисключающие.
-PATCH="$BUILD/official-friendlyelec-spi1.patch"
-
 git apply --check "$PATCH"
 git apply "$PATCH"
 git diff --check
@@ -113,6 +143,7 @@ truncate -s "$RESOURCE_SIZE" "$BUILD/resource.img.spi"
 ```bash
 NEW="$BUILD/resource-new-unpacked"
 scripts/resource_tool --unpack --image="$BUILD/resource.img.spi" "$NEW"
+test "$(find "$NEW" -type f | wc -l)" -eq 40
 
 for file in "$ORIGINAL"/*; do
   name=${file##*/}
@@ -128,20 +159,25 @@ test "$(fdtget "$NEW/rk3528-nanopi-rev01.dtb" \
   /spi@ff9d0000/spidev@0 compatible)" = rohm,dh2228fv
 ```
 
-Выполните запись только после всех проверок. Затем прочтите раздел и сравните с образом.
+Сохраните копию `resource.img.original` вне платы и там сверьте хеш. Для прежней Ubuntu ожидается 40 файлов. Если в каталоге распаковки другой состав, остановитесь. Только после всех проверок выполните запись в той же оболочке root. Оставьте питание включённым до успешной проверки всех 16 МиБ.
 
 ```bash
-dd if="$BUILD/resource.img.spi" of="$TARGET" \
-  bs=1M status=progress conv=fsync
-sync
-dd if="$TARGET" of="$BUILD/resource.img.readback" \
-  bs=1M status=none
-cmp "$BUILD/resource.img.spi" "$BUILD/resource.img.readback"
-sha256sum "$BUILD/resource.img.spi" "$BUILD/resource.img.readback"
-reboot
+(
+  set -euo pipefail
+  check_target
+  test "$(stat -c %s "$BUILD/resource.img.spi")" = 16777216
+  cmp "$BUILD/resource.img.original" "$TARGET"
+  dd if="$BUILD/resource.img.spi" of="$TARGET" \
+    bs=1M status=progress conv=fsync
+  sync
+  dd if="$TARGET" of="$BUILD/resource.img.readback" \
+    bs=1M iflag=direct,fullblock status=none
+  cmp "$BUILD/resource.img.spi" "$BUILD/resource.img.readback"
+  sha256sum "$BUILD/resource.img.spi" "$BUILD/resource.img.readback"
+)
 ```
 
-На проверенной сборке оба хеша после записи были
+При совпадении образа и обратной копии выполните `reboot` отдельно. При ошибке не перезапускайте плату. На проверенной сборке **только с дисплеем** оба хеша после записи были
 `0fa020c4b3d754efd39ad543dbf43a6a1c5cd9eb719408c65faf03caae021df1`.
 
 ## После перезагрузки

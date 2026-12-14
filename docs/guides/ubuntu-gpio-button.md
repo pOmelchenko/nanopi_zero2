@@ -2,6 +2,8 @@
 
 # Кнопка на разъёме NanoPi Zero2 в FriendlyElec Ubuntu
 
+При ядре `6.1.141 #61` используйте [общий вариант с кнопкой для выпуска 20260914](peripherals/friendlyelec.md#apply) и [проверку FPC14](peripherals/button.md). Инструкция ниже относится к ядру `#27`.
+
 Кнопка передаёт в Linux события `KEY_PROG1` (148). Действие при нажатии
 выбирает приложение. [Фрагмент дерева устройств](../../tools/dependencies/friendlyelec-kernel/nanopi-zero2-gpio-button.dtsi) подходит к заводскому DTS,
 варианту с ILI9341 и варианту с ILI9341 и XPT2046. Все три собрали на плате.
@@ -95,12 +97,23 @@ tools/target/build_gpio_button.sh "$kernel" \
 ```bash
 (
     set -euo pipefail
+    test "$(uname -r)" = 6.1.141
+    [[ "$(uname -v)" == '#27 '* ]]
+    grep -qw 'storagemedia=emmc' /proc/cmdline
+    grep -qw 'root=/dev/mmcblk2p8' /proc/cmdline
+    test ! -b /dev/mmcblk0
+    test "$(cat /sys/block/mmcblk2/device/type)" = MMC
     test -b "$resource"
+    test "$resource" = /dev/mmcblk2p4
+    holders=$(ls -A /sys/block/mmcblk2/mmcblk2p4/holders)
+    test -z "$holders"
+    if grep -Fq "$resource" /proc/swaps; then exit 1; fi
     test "$(lsblk -dn -o PKNAME "$resource")" = mmcblk2
     test "$(lsblk -dn -o PARTLABEL "$resource")" = resource
     mounts=$(lsblk -dn -o MOUNTPOINTS "$resource")
     test -z "$mounts"
     size=$(sudo blockdev --getsize64 "$resource")
+    test "$size" = 16777216
     test "$size" = "$(stat -c %s "$run/resource.button.img")"
     sudo cmp "$run/resource.before-button.img" "$resource"
     sudo dd if="$run/resource.button.img" of="$resource" bs=1M conv=fsync status=progress
@@ -152,14 +165,14 @@ EV_KEY  KEY_PROG1  value 0
 ## Цветной счётчик
 
 Проверьте [подключение ILI9341](../reference/hardware.md) и [окружение дисплея в Ubuntu](ubuntu-spi.md#установить-runtime).
-Демонстрационная программа использует SPI1 CS0 на 1 МГц, RESET на FPC23
-и DC на FPC25. Остановите другие программы вывода. Держите `button_display.py`,
+В исходном опыте использовали SPI1 CS0 на 1 МГц, RESET на FPC23
+и DC на FPC25. Для первого запуска укажите 500 кГц, как при [проверке таблицы](ubuntu-spi.md#check-the-full-pattern-at-500-khz). Остановите другие программы вывода. Держите `button_display.py`,
 `button_counter.py` и `test_ili9341.py` в одном каталоге.
 
 Запускайте из корня репозитория платы. Для выхода нажмите Ctrl+C.
 
 ```bash
-sudo /opt/ili9341/bin/python tools/target/button_display.py
+sudo /opt/ili9341/bin/python tools/target/button_display.py --bus 1 --speed 500000
 ```
 
 Сначала на мятном фоне отображается ноль. Каждое нажатие увеличивает счётчик
@@ -174,7 +187,7 @@ sudo /opt/ili9341/bin/python tools/target/button_display.py
 
 ```bash
 sudo systemd-run --collect --unit=nanopi-button-demo \
-  /opt/ili9341/bin/python -Bu "$PWD/tools/target/button_display.py"
+  /opt/ili9341/bin/python -Bu "$PWD/tools/target/button_display.py" --bus 1 --speed 500000
 sudo journalctl -b -u nanopi-button-demo -n 12 -o cat
 ```
 
