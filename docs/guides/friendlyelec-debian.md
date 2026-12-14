@@ -288,3 +288,63 @@ For each variant, compare the SHA-256 values with the [recorded outputs](../refe
 The comparison checks the new DTB and all 44 unchanged entries after
 unpacking. Keep the original file for [recovery](../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd).
 A successful repack alone does not establish a working boot or peripheral support.
+
+## Enable and check the display on eMMC
+
+For this release, the display-only image is `spi1.img`. The ILI9341
+uses SPI1 CS0. The bootloader reads the board DTB from `resource`.
+Adding a file to an Armbian overlay directory has no effect on this
+boot path. The running kernel and modules stay in place.
+
+Before the first change, [identify the active system](#identify-the-active-system)
+and verify [recovery readiness](../development/clean-images/README.md#write-gate).
+Use stable power. Keep eFlasher out of the slot, including during reboot.
+Keep an ordinary working SD image and a way to write it independently.
+Stop if you cannot recover the board or the installed tree differs
+from the [recorded inputs](../reference/validation/friendlyelec-debian-2026-12-14.md#offline-dtb-comparison).
+
+1. Resolve the eMMC and its `resource` partition again on the board.
+   Check the controller, device type and capacity. Confirm that there is
+   one such partition, with no mounts, swaps or holders. On this unit it
+   was partition 4 starting at sector 40960, length 32768 sectors of 512
+   bytes. **Never use the whole eMMC as the output device.**
+2. Use the complete partition backup taken from this board. Keep it
+   off the board and transfer a copy and the [verified repack](#compare-the-device-tree-offline)
+   to a root-owned working directory. Compare the installed bytes with
+   the expected starting image and check both file digests. For the
+   first change the starting image is stock and the target is `spi1.img`.
+3. With authorization for that transition, use the [partition write and
+   readback procedure](resource-image.md) with the Debian files and the
+   verified partition. Its example Ubuntu image and digest belong to
+   another release. On this run a local helper opened the partition
+   exclusively, wrote 1 MiB blocks, called `fsync`, flushed the block
+   cache and compared all 16 MiB. Keep power connected. On any failure
+   stop before reboot, verify the original backup and restore the
+   previous contents. Reboot only after the full readback matches.
+4. Reconnect over Ethernet. Verify the changed boot ID, active eMMC
+   partitions and installed image again. Check the live SPI1 status
+   and CS0 driver. CS1 should be absent for the display-only image.
+
+Run these checks on the target from a trusted copy of
+[tools/target](../../tools/target). Use one display process at a time.
+The `--hold` option lets the operator inspect each image before continuing.
+
+```bash
+cat /proc/sys/kernel/random/boot_id
+tr -d '\0' </proc/device-tree/spi@ff9d0000/status
+echo
+readlink -f /sys/bus/spi/devices/spi1.0/driver
+test -c /dev/spidev1.0 || exit 1
+sudo /usr/bin/python3 -B test_ili9341.py --bus 1 --device 0 --speed 500000 --hold
+```
+
+Look for seven color bars, `ILI9341 OK`, orange diagonals and an even
+gray checkerboard. Stop with Ctrl+C, then run the second command.
+
+```bash
+sudo /usr/bin/python3 -B test_ili9341.py --bus 1 --device 0 --speed 500000 --text 'Привет!' --hold
+```
+
+Confirm that all letters and the exclamation mark are readable. Stop
+with Ctrl+C to release RESET and DC before testing touch. A missed frame
+only requires another display command. See the [panel results](../reference/validation/friendlyelec-debian-2026-12-14.md#display-on-emmc).

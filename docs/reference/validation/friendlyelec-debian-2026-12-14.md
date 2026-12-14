@@ -252,8 +252,32 @@ the dependency check passed.
 The system Python binding reported `2.2.0` and exposed `request_lines`.
 Using the board tool's rendering functions in memory, we checked the
 seven bar colors and distinct glyph masks for all seven characters in
-`Привет!` in two 240 × 320 frames. SPI1 remained disabled. The physical
-display still needs visual confirmation.
+`Привет!` in two 240 × 320 frames. SPI1 was disabled during this
+offline check. See the [subsequent panel test](#display-on-emmc).
+
+## Display on eMMC
+
+The SPI1 CS0 image came from the [installed partition copy](#maintenance).
+Before writing we checked the board, eMMC controller and identity, boot
+source, absence of an SD card, partition bounds and all 16 MiB of the
+original contents. GPIO4 lines 0 and 22 were free. The write targeted
+only the unmounted `resource` partition. We flushed the write, discarded
+the block cache and compared the full partition with `spi1.img` before
+rebooting.
+
+A changed boot ID and SSH over Ethernet confirmed the restart. The
+root and data filesystems remained on eMMC. The running SPI1 controller
+reported `okay`, CS0 used `spidev` at `/dev/spidev1.0` and CS1 was absent.
+There were still only two ADC input devices. We compared the partition
+again after boot.
+
+The operator saw the ILI9341 test pattern at 500 kHz. The timed text
+frame was too brief for the operator to confirm. A separate run held the
+same 240 × 320 UTF-8 frame until the operator confirmed that `Привет!`
+was readable. It needed no additional reboot or partition write.
+After both runs the CS0 counters showed 1,382 messages, 614,618 bytes,
+zero errors and zero timeouts. The stock `soc-thermal` sensor read
+44.333 °C at that point.
 
 ## Maintenance
 
