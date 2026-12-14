@@ -5,6 +5,8 @@
 систем откройте [матрицу ОС](../os-matrix.md). Незавершённые проверки
 перечислены в [разделе разработки](../../development/README.md).
 
+[FriendlyElec Debian 13 Core · 2026-12-14](friendlyelec-debian-2026-12-14.md) · [#9](https://github.com/pOmelchenko/nanopi_zero2/issues/9)
+
 [Armbian Ubuntu 26.04 Minimal · 2026-12-14](armbian-ubuntu-2026-12-14.md) · [#7](https://github.com/pOmelchenko/nanopi_zero2/issues/7)
 
 ## FriendlyElec Ubuntu — физическая проверка 2026-08-01

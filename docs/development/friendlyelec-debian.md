@@ -12,6 +12,10 @@
 задают входные условия. Для работы на уже проверенной системе выберите
 [FriendlyElec Ubuntu](../guides/ubuntu-spi.md).
 
+Use [500 kHz on this harness](../reference/validation/README.md#ili9341-transfer-comparison).
+For the distribution files, follow the [stock Debian guide](../guides/friendlyelec-debian.md).
+The full image build below is a separate experiment.
+
 ## Официальный Debian 13
 
 Перед началом сверьтесь с [матрицей ОС](../reference/os-matrix.md).
@@ -137,7 +141,7 @@ python3 -c \
 python3 /root/test_ili9341.py \
   --gpiochip /dev/gpiochip4 \
   --dc 22 --reset 0 \
-  --bus 1 --device 0 --speed 1000000 \
+  --bus 1 --device 0 --speed 500000 \
   --text 'Привет чат! Чо как?'
 ```
 

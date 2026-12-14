@@ -1,0 +1,266 @@
+# FriendlyElec Debian 13 Core on NanoPi Zero2 · 2026-12-14
+
+[Issue #9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Procedure](../../guides/friendlyelec-debian.md) · [OS matrix](../os-matrix.md)
+
+## Inputs
+
+We used the [Zero2 catalog](https://download.friendlyelec.com/NanoPiZero2)
+and the [FriendlyElec boot instructions](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2).
+The official file share supplied a separate checksum list for each
+directory. Google Drive reported a download limit for the large files.
+The [mirror](https://appgobox.com/software/friendlyelec-nanopi-neo3-plus-nanopi-r28s-nanopi-zero2-official)
+served the archives. The expected digests came from FriendlyElec.
+
+| Official file | Published SHA-256 |
+| --- | --- |
+| [rk3528-sd-debian-trixie-core-6.1-arm64-20260914.img.gz](https://drive.google.com/file/d/1WZ3Zk1ZP0WoBN9JdQZK1wLY5gt48GuAx/view) · [SD manifest](https://drive.google.com/file/d/1v3v4z5VrcJGo19oBeqD77MBn9NsIbqMV/view) | `b3d96a547b2cd4de037bf6cbb601bc9b394403836736042423d6cd74b6a21de5` |
+| [rk3528-eflasher-debian-trixie-core-6.1-arm64-20260914.img.gz](https://drive.google.com/file/d/1YZyAXjS5vgyBtdHyoj4RkwAvdYhFFFRf/view) · [eFlasher manifest](https://drive.google.com/file/d/16kkW6iyBFHTXbySU4F62BiPdDgG9HP39/view) | `ea4ea82fad8ed4ad36de44273b7ac0dc4f0e6afd8412a6e89b35f478172541bf` |
+
+## Fixture and preparation
+
+- NanoPi Zero2, RK3528, 2 GiB RAM. PCB revision unconfirmed.
+- [Wiring](../hardware.md) for the 2.8-inch V1.1 ILI9341 panel,
+  XPT2046 and SS-5GLC switch on FPC14 and FPC16.
+- [Starting revision](https://github.com/pOmelchenko/nanopi_zero2/tree/c8dfcfaa79a3d6c7c7b5830bfe4855431b6d8ad4) of the board tools and procedure.
+- The board booted [Armbian Ubuntu](armbian-ubuntu-2026-12-14.md) from
+  250139901952-byte eMMC on `ffbf0000.mmc`. Both root and the boot
+  configuration resolved to its first partition. Ethernet and Wi-Fi were up.
+- The 31268536320-byte SD on `ffc30000.mmc` had two idle partitions.
+  The operator approved its reuse. We checked type, controller, hashed
+  card identifiers, capacity, partition tables, mounts and swap before
+  preparing the SD write. The partition maps were saved on the host.
+
+## Recovery materials
+
+We rechecked the [earlier factory Ubuntu backup](README.md#backup-and-installation-checks)
+on the host, including the archive manifest, loader area, first eight
+partitions, both GPTs, boot areas and compressed userdata stream.
+The stock Armbian Ubuntu archive matched the digest from #7.
+These files do not reproduce the configured Armbian installation.
+
+## Working SD image
+
+The 641424334-byte archive matched the SD manifest. The decompressed
+image measured 7799999488 bytes with SHA-256
+`fdf3ef68954d198022620db13b2c1526107bbb0cb84ea696447d208efe35ad42`.
+We checked gzip integrity, the primary and secondary GPT headers and
+partition arrays including CRCs, non-overlapping extents and the ext4
+signatures. The nine entries included `resource` at 20 MiB, `rootfs`
+at 140 MiB and `userdata` last. These offsets describe the file only.
+
+The host supplied the archive to a private RAM directory on the running
+Armbian system. The board checked the archive and decompressed hashes and
+GPT again. A temporary Python 3 writer checked card identity and idle
+state, opened the native SD exclusively, cleared the obsolete end-of-card
+GPT and wrote from offset zero. No first-boot settings were injected.
+
+The writer used 4 MiB blocks, `fsync` and a block buffer flush,
+then read the full image back and compared each block with a second
+decompression. All 7799999488 bytes matched the SD digest. The write
+took 376.57 s and the comparison 142.93 s. With a read-only loop over
+the rootfs extent, `debugfs` showed Debian 13 Trixie, modules for
+6.1.141 and the `pi` account. We also recorded the public Ed25519
+host key fingerprint privately for comparison after boot.
+
+## Stock SD boot
+
+After reboot, SSH as `pi` with an operator key worked over Ethernet.
+The router provided DHCP and the link negotiated 1000 Mbit/s full duplex.
+Wi-Fi was disconnected. The Ed25519 host key seen on this first boot
+matched the one shipped in the SD filesystem. This key alone cannot
+identify a unique board. We kept credentials and fingerprints private.
+
+| Check | Observation before peripheral setup |
+| --- | --- |
+| OS | Debian 13.3 Trixie, Linux `6.1.141 #61`, 2026-09-14 |
+| Board | FriendlyElec NanoPi Zero2, `friendlyelec,nanopi-zero2`, `rockchip,rk3528a` |
+| Boot | Both storage arguments said `sd`. The kernel selected `/dev/mmcblk0p8` on `ffc30000.mmc`. |
+| Root | OverlayFS with lower `/root`, upper `/data/root` and work `/data/work`. The only active ext4 instances in sysfs were SD p8 and p9. |
+| Partitions | SD p4 `resource` 16 MiB, p8 `rootfs` 1728 MiB, p9 `userdata` grew to 29309779456 bytes. The earlier eMMC system was on `mmcblk2` and unmounted. |
+| SPI and input | Alias `spi1` pointed at disabled `/spi@ff9d0000`. No SPI devices. The spidev driver was registered and `ads7846.ko` present. Only `adc-keys` and `adc2-keys` supplied input events. |
+| GPIO | Five chips. GPIO1 at `ffaf0000`, GPIO4 at `ffb20000`. |
+| Monitoring | `soc-thermal` read 43778 m°C. No active swap, swappiness 60. |
+| Userspace | Python 3.13.5, dtc and evtest installed. Missing gpiod, its Python binding, Pillow, Python spidev, DejaVu Core and spi-tools. No packages installed during the SD check. |
+
+The merged root did not expose a `/data` directory. Looking at `df /data`
+or `findmnt /` alone would have missed the storage devices.
+
+The kernel journal showed `data=/dev/mmcblk0p9` and ext4 mounts
+for both p8 and p9. We exported the observations to the host before
+shutdown. After the operator removed the SD and powered up the board,
+the original Armbian SSH key worked again. Both `/` and
+`/boot/armbianEnv.txt` resolved to eMMC p1, and the slot was empty.
+
+## Installer inspection
+
+The 955151248-byte archive matched the eFlasher manifest. Gzip and
+both GPTs passed the same checks. The decompressed image measured
+14744999936 bytes with SHA-256
+`51c8b17e4c0b8983379e45bdd35c11a5c37ba66ece9ed5bfc7a8a42cd4fbca88`.
+The first GPT entry holds an exFAT volume with `eflasher.conf` and
+one OS directory. We checked the following values in the archive.
+
+```ini
+autoStart=debian-trixie-core-arm64
+autoExit=false
+autoRebootWhenSDBeEjected=true
+```
+
+The 12 files in the OS directory included `info.conf` for Debian 13
+Core, RK3528, version `20260914`. Its `parameter.txt` describes a
+separate system with growing `userdata`. Expanding the sparse
+`rootfs.img` with zero-filled gaps gave 1811939328 bytes and SHA-256
+`19f00dd8d665e4e13b7e8548c3b66699b6871c88d9e561b1056a456f5a8d22bc`,
+the same as the clean SD rootfs. The initial userdata extents differ.
+The U-Boot, misc, dtbo, resource, kernel and boot files matched the
+corresponding SD partitions after zero padding to partition size.
+These comparisons cover distribution files only. Installation uses the
+embedded copy, so credentials added to the working SD stay on that SD.
+
+## Installer card verification
+
+With Armbian Ubuntu running from eMMC, the operator inserted the same
+working SD. Its identity, capacity, idle state and stock resource digest
+were verified again. The operator approved overwriting the SD with the
+installer. The board checked the archive in RAM, the full decompressed
+digest and both GPTs before opening the card for exclusive writes.
+
+The same writer completed the image in 719.07 s. After flushing the
+device, it read and compared all 14744999936 bytes in 267.44 s. The
+readback digest matched the [installer image](#installer-inspection).
+We opened the card read-only and checked the three installer settings
+again, all 12 payload names and sizes, plus the hashes of `info.conf`,
+`parameter.txt` and `resource.img`. The selection was Debian 13 Core
+for RK3528, version 20260914. We removed the temporary staging files
+from RAM. The board was still running Armbian from eMMC at this point.
+
+## Installation and readback
+
+The operator authorized replacing the disposable Armbian Ubuntu system.
+Before reboot we checked both controller paths, capacities, device identities,
+the running root and the eFlasher selection again. The on-board eFlasher
+booted from SD p9 and mounted its exFAT partition on `/mnt/sdcard`.
+It reported build 2026-10-14. The embedded Debian release was 20260914.
+
+We used [eFlasher SSH](https://wiki.friendlyelec.com/wiki/index.php/EFlasher#Remote_Login_to_eFlasher)
+on Ethernet and checked both storage identities before trusting the
+status. The operator was away from the board. We have no visual record
+of the LED transitions. The installer log confirmed a successful discard
+of the 250139901952-byte eMMC, creation of a nine-entry GPT and completion
+of all nine file writes. Its last line was `all done.`. The card monitor
+reported `waiting_user` with an empty error string. SYS used the timer
+trigger with 1000 ms on and 1000 ms off at the time of inspection.
+
+With eMMC unmounted, `sfdisk --verify` reported no errors. Both GPT
+header and entry CRCs passed, and both partition tables agreed. We
+checked the starts and sizes against `parameter.txt`. A read-only
+inspection of p8 with `debugfs` identified Debian 13.3 Trixie.
+
+All nine readback SHA-256 digests matched the files in the installer.
+For sparse files we compared the expanded image with zero-filled gaps.
+The loader starts at sector 64. Each remaining comparison starts at
+the beginning of its named partition.
+
+| Image | Bytes compared | SHA-256 |
+| --- | ---: | --- |
+| `idbloader` | 309248 | `1b85c9fc51728c3673aa2473f79b0db9d43ea157940f8636a5c4dbd0ebaf3553` |
+| `uboot` | 4194304 | `5e3c62cfca964715e9d21bfe2b36bbc63ee4a650bdac7e1615faa237d97aa0f6` |
+| `misc` | 49152 | `2aae7dc846aaf25f1cadf55f1666862046c6db9d65d84bdc07fa039dac405606` |
+| `dtbo` | 880 | `5f89c8259fd24b9e9e7885d29bbe95fe7c464bd6fe67d0d2780984344d960343` |
+| `resource` | 10523648 | `c24f49d0a75c4b936e58a960443f63499b3df290d32415200d269e23b9b0762e` |
+| `kernel` | 36132884 | `be7bc0b28ceef4f884061931b20be2a7b8f76018b966abcecb383b0b6bef6e27` |
+| `boot` | 8379340 | `0364dc5b66a036eb9284320e9c39e8327a47fed4489efaafc2aa4535ca5ccc55` |
+| `rootfs` | 1811939328 | `19f00dd8d665e4e13b7e8548c3b66699b6871c88d9e561b1056a456f5a8d22bc` |
+| `userdata` | 209715200 | `2c25bd0f37c202e36c9b05abfa722b775f5365a53d9a716cfa19c212ae105991` |
+
+The entire 16 MiB `resource` matched the [stock digest](#offline-dtb-comparison).
+The installer had no image for `recovery` and skipped p7. Its 32 MiB
+read as zeros. The `userdata` partition covers 248181145088 bytes.
+Only its initial 200 MiB image was compared. This readback precedes the
+first standalone boot, when filesystem contents can change.
+
+## First standalone boot
+
+After the operator removed the card with power connected, the installer
+stopped responding and the installed system came up on Ethernet. We
+confirmed SSH using the operator's key for `pi`. The DHCP address
+changed. The Ed25519 **host** key matched the stock key from the working
+SD despite the independent installation. We treated it as shared.
+This was the automatic reboot on ejection. A power-disconnected cold
+start is a separate check.
+
+- Debian 13.3 Trixie on Linux `6.1.141 #61`, NanoPi Zero2, same model
+  and compatible strings as on SD. No failed systemd units.
+- No SD device. The sole MMC on `ffbf0000.mmc` matched the expected
+  eMMC. Both storage arguments read `emmc`. The kernel selected
+  `/dev/mmcblk2p8` and the journal identified `/dev/mmcblk2p9` as
+  the data device. Both were active ext4 filesystems. The merged root
+  reported 229 GiB with OverlayFS upper and work directories on the
+  data filesystem.
+- Ethernet negotiated 1000 Mbit/s full duplex. NetworkManager was active.
+  Wi-Fi was disconnected at baseline.
+- SPI1 was disabled. The kernel had spidev, `ads7846.ko` and gpio-keys.
+  The only inputs were `adc-keys` and `adc2-keys`. GPIO1 and GPIO4
+  matched the controller addresses on the working SD. Python and the
+  missing package set matched the SD baseline.
+- The built-in Rockchip thermal driver exposed `soc-thermal` at
+  40931 m°C. Swap was inactive and swappiness was 60.
+- Both boots logged zero-sized reserved memory regions for `drm-logo`
+  and `drm-cubic-lut` before any peripheral changes.
+
+## Maintenance
+
+The [OS matrix](../os-matrix.md#changing-peripherals-after-installation)
+compares the files and partitions involved in a peripheral change.
+On [Armbian Debian](README.md#clean-emmc-devices) and
+[Armbian Ubuntu](armbian-ubuntu-2026-12-14.md#rollback-and-restarts)
+we could change the SPI overlay independently of the button and thermal
+overlays. We saved the boot configuration on both builds. The Ubuntu
+run also verified boot and SSH after restoring the original selection.
+
+For this FriendlyElec Debian release the three variants contain the SPI
+and switch configuration in one DTB inside `resource`. Even a single
+pin change in this procedure involves checking the complete repack and
+reading the partition back after writing. Temperature worked at baseline
+without a separate TSADC change. These differences concern the work needed
+to change peripherals. They do not measure performance or stability.
+
+After standalone boot, we saved all 16777216 bytes of the installed
+`resource` partition on the host. The copy was byte-identical to the
+working SD release's stock partition. Its SHA-256 also matched the
+installer payload padded to partition size. This gives a known rollback
+file for this device. It covers only the boot resources. We rebuilt all
+three variants from this copy and compared each with its offline build.
+All matched. A successful rollback still requires a write, readback,
+boot and SSH check.
+
+## Offline DTB comparison
+
+We tested the [build steps](../../guides/friendlyelec-debian.md#compare-the-device-tree-offline)
+on the SD distribution's `resource` and compared it with `resource.img`
+from the eFlasher payload. The installer file was 10523648 bytes
+(SHA-256 `c24f49d0a75c4b936e58a960443f63499b3df290d32415200d269e23b9b0762e`).
+After padding it to 16 MiB, the full stock partition digest matched the
+working SD. Of the 45 entries, only `rk3528-nanopi-rev01.dtb` contained
+the Zero2 model and compatible string. Its 104451 bytes matched the
+unmodified build from the [pinned source](https://github.com/friendlyarm/kernel-rockchip/tree/221af17f44d3b513b53b694d5b41614e53c5ab1b).
+This identifies a reproducible DTS input. It does not identify the
+exact Git revision of the shipped kernel binary. The file has the SoC
+compatible `rockchip,rk3528`. The running SD reported `rockchip,rk3528a`.
+
+Both independent patches passed `git apply --check`. The
+[input hashes](../../../tools/SHA256SUMS) cover both patches and the
+button include. DTC 1.8.1 emitted the same seven clock and duplicate
+address warnings for the base and each variant. The vendor resource tool
+compiled on macOS with a format warning in its debug log. We compared
+its unpacked files with an independent resource table reader that
+checked file extents and embedded hashes. The 44 other files were
+byte-identical for each repack. A separate run of the guide commands
+produced identical images.
+
+| Variant | DTB SHA-256 | 16 MiB resource SHA-256 |
+| --- | --- | --- |
+| Stock | `26710bd01468a335202e4d5029ae0d3c41eb320ca766f2c9d9d60d9a06e18749` | `3e9da745a5ae9d5be2817b9c825834d972fdff320103c8f305059ac0d1bc7c64` |
+| SPI1 CS0 | `79e93f887e4634bbc624ca36a3f7eac272bb7e81aea9c9dc19a289fe35fe58d7` | `b2d711957129bc438ddd0278d6ec60b5f96af822de652ffc5198be254e3b429c` |
+| SPI1 CS0 + CS1 | `234bc308fdbbe209bcd66246131d4ac3249ae432a90afe7ab0d6b4b0940bd22a` | `0b3b85adc7c8636dd2782036cd82b4deb12708d5395c66fcd4e783fcf689c836` |
+| Both CS + switch | `af01f4b303e450d3e355974642998c6531f1a8a793279234331b6e1ace7902db` | `32ff31a7dc00873c2920ce14d85a75aa3b9282b43174ba3a7a5107adfe2a540d` |

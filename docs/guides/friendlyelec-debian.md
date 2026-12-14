@@ -1,0 +1,282 @@
+# FriendlyElec Debian 13 Core on NanoPi Zero2
+
+[Issue #9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Test record](../reference/validation/friendlyelec-debian-2026-12-14.md) · [OS matrix](../reference/os-matrix.md)
+
+## Choose the image for each boot
+
+For the [four-OS test](../development/clean-images/README.md), verify
+the working SD first. For installation alone, the
+[eFlasher procedure](../development/clean-images/eflasher.md) starts
+from its own installer card. The eMMC receives an independent system.
+Plan for two first logins. Set up Wi-Fi and peripherals on eMMC once.
+
+| Card contents | What happens when powered on | What to check |
+| --- | --- | --- |
+| `rk3528-sd-debian-trixie-core-6.1-arm64-20260914.img.gz` | Debian runs from SD | Boot source, Ethernet, SSH and stock devices |
+| `rk3528-eflasher-debian-trixie-core-6.1-arm64-20260914.img.gz` | **The installer can immediately overwrite eMMC** | Approval, recovery, installation progress and completion |
+| Empty slot | The installed OS starts from eMMC | First login, storage, network and stock devices, then peripheral setup |
+
+Download both files from the [Zero2 catalog](https://download.friendlyelec.com/NanoPiZero2).
+Use the matching `sha256sum.txt` from **each** directory under
+`01_Official images`. See the [recorded inputs](../reference/validation/friendlyelec-debian-2026-12-14.md#inputs).
+Verify the compressed digest before decompressing. Keep the two archives,
+their checksums and all required backups off the board.
+
+## Check the working SD
+
+1. Confirm the [wiring](../reference/hardware.md) with power disconnected.
+   Leave FPC24 disconnected. Connect Ethernet to a DHCP router.
+2. Identify the disposable SD by type, controller, size and mounts.
+   [Write and verify](../development/clean-images/eflasher.md) the **SD**
+   image first. Compare exactly the decompressed byte count. Preserve the
+   original first-boot state, including SSH, network and device tree.
+3. Boot from that card. Check the DHCP lease and SSH host key against
+   a trusted source. Use the regular account in the
+   [FriendlyElec Debian Core instructions](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2#Work_with_Debian_Core).
+   Change the factory password with `passwd`. Install your own public key
+   if needed and verify a second session. Keep separate known-hosts files
+   for SD and eMMC, even if the router assigns the same address.
+4. Save the [baseline](../development/clean-images/README.md#baseline).
+   Capture the kernel boot media, partition names and upper layer of the
+   root filesystem as described in the [storage checks](../development/clean-images/eflasher.md).
+   Confirm which controller supplies the kernel, resource and writable data
+   before making changes. Save the evidence off the card.
+5. Keep this working card available for recovery if possible. With one
+   card, verify that a separate host and reader can recreate it from
+   the saved SD image even if the board no longer boots. Keep the
+   installer separate from recovery media. Never boot eFlasher for rescue.
+
+## Install the eMMC system
+
+Separate this step from testing the working SD. Proceed only after the
+[write checks](../development/clean-images/README.md#write-gate), including
+authorization to erase the specific eMMC, backups and independent recovery.
+Do not start this step while the only way back depends on the system being
+erased.
+
+1. With one card, shut down the working SD system before removing its
+   boot medium. Prepare the eFlasher card with a reader or boot the old
+   eMMC system first, then insert the unused card into the running board.
+   Check the source of `/`, the mount list and the identity of both
+   devices again. Save the SD evidence off-board.
+2. Write and verify the full **eFlasher** image against its own digest.
+   Confirm that `eflasher.conf` selects `debian-trixie-core-arm64`.
+   Treat every subsequent power-on with this card as a possible erase.
+3. Follow [FriendlyElec's installation steps](../development/clean-images/eflasher.md).
+   Wait for the complete sequence on SYS. Slow flashing during startup
+   is followed by fast flashing while writing and then slow flashing
+   again. If uncertain, use the [remote status check](#check-eflasher-remotely). Never
+   interrupt a write or restart with the installer card still inserted.
+4. Once completion is confirmed, follow the release's ejection procedure.
+   Check the boot source again with the slot empty. Start a fresh login,
+   set credentials and check SSH. Record the second baseline before
+   installing packages or touching the boot configuration. Keep the
+   installer away from the board until it has been rewritten for recovery.
+
+### Check eFlasher remotely
+
+If you miss the fast SYS phase, leave power and SD in place.
+For this release, use the [vendor's eFlasher SSH instructions](https://wiki.friendlyelec.com/wiki/index.php/EFlasher#Remote_Login_to_eFlasher)
+on an isolated or trusted network. The installer uses a fixed Ethernet
+address by default. Check for an address conflict and confirm the board
+and both storage devices. The previous operating system's DHCP address
+and user account need not work here. A stock SSH host key alone cannot
+identify a unique board.
+
+Run these read-only commands in the **installer** session.
+
+```bash
+tr -d '\0' </proc/device-tree/model
+echo
+findmnt -no SOURCE -T /
+lsblk -bo NAME,TYPE,SIZE,FSTYPE,PARTLABEL,MOUNTPOINT
+tail -n 16 /tmp/eflasher-gui.log
+cat /tmp/sd_monitor.json
+```
+
+Check the target size, OS name and final result. On the [tested release](../reference/validation/friendlyelec-debian-2026-12-14.md#installation-and-readback)
+the log ended with `all done.` and the monitor showed
+`waiting_user` with no error. If these indicators disagree or are
+missing, keep power connected and check the installer console.
+Never start a second flash to obtain status.
+
+Once completion is confirmed, close the installer session. For this
+release, eject the card **with power still connected** as described in
+[Flash Official OS to eMMC](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2#Flash_Official_OS_to_eMMC).
+The installer is configured to reboot on card removal. Keep the card
+out for the standalone boot. Reconnecting power with it inserted can
+start the installation again.
+
+## Identify the active system
+
+On each boot record the actual names. Run these read-only commands in
+Bash. Check the type, size and controller together. Both systems can
+have a partition labelled `resource` when a card is inserted.
+
+```bash
+cat /etc/os-release
+uname -rv
+tr ' ' '\n' </proc/cmdline | grep -E '^(storagemedia|androidboot.storagemedia|root)='
+findmnt -no SOURCE,FSTYPE,OPTIONS -T /
+lsblk -bo NAME,TYPE,SIZE,FSTYPE,PARTLABEL,MOUNTPOINTS
+ls /sys/fs/ext4
+for d in /sys/block/mmcblk[0-9]; do
+    readlink -f "$d"
+    cat "$d/device/type"
+done
+tr -d '\0' </proc/device-tree/model
+echo
+tr -d '\0' </proc/device-tree/aliases/spi1
+echo
+tr -d '\0' </proc/device-tree/spi@ff9d0000/status
+echo
+ls /sys/bus/spi/devices/
+grep -H . /sys/class/input/event*/device/name
+grep -H . /sys/class/thermal/thermal_zone*/{type,temp}
+cat /proc/swaps
+```
+
+With this SD image the kernel selected p8 for `rootfs`. The two
+active ext4 instances in `/sys/fs/ext4` were p8 and p9 on the SD
+controller `ffc30000.mmc`. The merged root used an OverlayFS upper
+directory under `/data`, even though that path was hidden after boot.
+For eMMC expect the active partitions on the MMC controller
+`ffbf0000.mmc`. Resolve the devices again before every write.
+
+### SSH on the test network
+
+Both the SD and the eMMC installations advertised the same preinstalled
+Ed25519 host key after boot.
+A shared key cannot distinguish boards. Keep first login on a trusted
+network. Check the host key on a physical console if available. On a
+persistent installation use unique server keys and confirm the new
+fingerprints via a trusted channel before updating the host key record.
+The user's public login key is independent of the server identity.
+
+## Prepare the display software
+
+On the target, save the baseline first. The stock eMMC already had
+`python3`, `evtest`, `device-tree-compiler` and a working temperature
+sensor. Use the Debian packages for the missing GPIO, SPI, Pillow and
+font support. Run the following in a terminal as the operator.
+
+```bash
+sudo apt-get update &&
+sudo apt-get install --no-install-recommends --no-remove \
+    gpiod python3-libgpiod python3-pil python3-spidev fonts-dejavu-core
+```
+
+Check the system interpreter and the physical GPIO banks before
+changing the boot configuration.
+
+```bash
+/usr/bin/python3 - <<'PY'
+from PIL import Image, ImageFont
+import gpiod
+import spidev
+assert hasattr(gpiod, "request_lines")
+print(gpiod.__version__)
+ImageFont.truetype("DejaVuSans.ttf", 18).getmask("Привет!")
+PY
+sudo gpiodetect
+sudo gpioinfo -c gpiochip4 0 4 22
+sudo gpioinfo -c gpiochip1 12
+```
+
+For the [recorded wiring](../reference/hardware.md), GPIO4 lines 0,
+4 and 22 serve RESET, the touch interrupt and DC respectively. GPIO1
+line 12 serves the button. Confirm the bank mapping and that these
+lines are free. Installing userspace packages alone leaves SPI1 disabled.
+
+## Compare the device tree offline
+
+These commands build files on the host. See the [build results](../reference/validation/friendlyelec-debian-2026-12-14.md#offline-dtb-comparison)
+for their scope. No command in this section writes a device.
+
+Use a clean checkout of [FriendlyElec's kernel source](https://github.com/friendlyarm/kernel-rockchip/tree/221af17f44d3b513b53b694d5b41614e53c5ab1b)
+at the exact commit below. Use Bash, Git, a C compiler, patch, DTC 1.8.1,
+Python 3 and shasum. Start in the board repository root. Set `KERNEL`
+to the absolute path of the kernel checkout. Set `STOCK` to the absolute
+path of the verified **file** containing the entire original 16 MiB
+resource partition. Keep a second copy off the board. Check its digest
+and the entry list before unpacking. For deployment, take this backup
+from the actual installed system. Stop on any mismatch.
+
+```bash
+set -euo pipefail
+export LC_ALL=C
+: "${KERNEL:?Set the path to the vendor checkout}"
+: "${STOCK:?Set the path to the verified resource partition backup}"
+KERNEL=$(cd "$KERNEL" && pwd -P)
+assets="$PWD/tools/dependencies/friendlyelec-kernel"
+rev=221af17f44d3b513b53b694d5b41614e53c5ab1b
+test "$(git -C "$KERNEL" rev-parse HEAD)" = "$rev"
+test -z "$(git -C "$KERNEL" status --porcelain)"
+shasum -c -a 256 tools/SHA256SUMS
+test "$(wc -c <"$STOCK")" -eq 16777216
+work=$(mktemp -d)
+work=$(cd "$work" && pwd -P)
+d=arch/arm64/boot/dts/rockchip
+name=rk3528-nanopi-rev01
+mkdir -p "$work/$d"
+cc -O2 "$KERNEL/scripts/resource_tool.c" -o "$work/resource_tool"
+"$work/resource_tool" --unpack --image="$STOCK" "$work/original"
+test "$(find "$work/original" -type f | wc -l)" -eq 45
+
+build_tree() {
+    cc -E -nostdinc -undef -D__DTS__ -x assembler-with-cpp \
+      -I "$KERNEL/include" -I "$KERNEL/$d" "$work/$d/$name.dts" \
+      -o "$work/$1.pp"
+    dtc -@ -b 0 -I dts -O dtb -o "$work/$1.dtb" "$work/$1.pp"
+    shasum -a 256 "$work/$1.dtb"
+}
+cp "$KERNEL/$d/$name.dts" "$work/$d/"
+build_tree base
+cmp "$work/base.dtb" "$work/original/$name.dtb"
+for variant in spi1 spi1-touch; do
+    change="$assets/official-friendlyelec-$variant.patch"
+    git -C "$KERNEL" apply --check "$change"
+    cp "$KERNEL/$d/$name.dts" "$work/$d/"
+    patch -d "$work" -F 0 -p1 <"$change"
+    build_tree "$variant"
+done
+cat "$assets/nanopi-zero2-gpio-button.dtsi" >>"$work/$d/$name.dts"
+build_tree all
+printf 'Build directory %s\n' "$work"
+```
+
+The first patch enables CS0. The second includes both chip selects
+and the touch interrupt. Each starts from the original source. Adding
+the switch to the second variant also requires GPIO1_B4 to be free.
+Before using the results, check the [pin assignments](../reference/hardware.md).
+Keep the same shell and working directory for the following checks.
+
+```bash
+for variant in spi1 spi1-touch all; do
+    pack="$work/$variant-files"
+    image="$work/$variant.img"
+    check="$work/$variant-unpacked"
+    cp -R "$work/original" "$pack"
+    cp "$work/$variant.dtb" "$pack/$name.dtb"
+    (cd "$pack" && "$work/resource_tool" --dtbname --pack --image="$image" *)
+    python3 - "$image" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+if not 0 < p.stat().st_size <= 16777216:
+    raise SystemExit("Invalid image size")
+with p.open("r+b") as output:
+    output.truncate(16777216)
+PY
+    "$work/resource_tool" --unpack --image="$image" "$check"
+    diff -qr "$pack" "$check"
+    diff -qr -x "$name.dtb" "$work/original" "$check"
+    cmp "$work/$variant.dtb" "$check/$name.dtb"
+    shasum -a 256 "$image"
+done
+```
+
+For each variant, compare the SHA-256 values with the [recorded outputs](../reference/validation/friendlyelec-debian-2026-12-14.md#offline-dtb-comparison).
+The comparison checks the new DTB and all 44 unchanged entries after
+unpacking. Keep the original file for [recovery](../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd).
+A successful repack alone does not establish a working boot or peripheral support.
