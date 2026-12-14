@@ -115,7 +115,8 @@ def drain(fd: int) -> None:
             return
 
 
-def read_events(fd: int, timeout: float) -> Iterator[tuple[int, int, int, int, int]]:
+def read_events(fd: int, timeout: float) -> Iterator[tuple[int, int, int, bool]]:
+    """Mark the end of each read so we never query live axes behind buffered events."""
     deadline = time.monotonic() + timeout
     while (remaining := deadline - time.monotonic()) > 0:
         ready, _, _ = select.select([fd], [], [], remaining)
@@ -127,14 +128,28 @@ def read_events(fd: int, timeout: float) -> Iterator[tuple[int, int, int, int, i
             continue
         if not data or len(data) % INPUT_EVENT.size:
             raise OSError("Поток событий тачскрина оборвался.")
-        yield from INPUT_EVENT.iter_unpack(data)
+        count = len(data) // INPUT_EVENT.size
+        for i, (_, _, event_type, code, value) in enumerate(INPUT_EVENT.iter_unpack(data), 1):
+            yield event_type, code, value, i == count
+
+
+def fill_unchanged_axes(fd: int, contact: dict[str, int]) -> None:
+    # evdev can omit unchanged coordinates, especially on a stationary retry.
+    missing = {
+        key: read_abs_info(fd, axis)["value"]
+        for key, axis in (("event_x", ABS_X), ("event_y", ABS_Y))
+        if key not in contact
+    }
+    # A report queued during the ioctl could already describe another contact.
+    if missing and not select.select([fd], [], [], 0)[0]:
+        contact.update(missing)
 
 
 def capture_touch(fd: int, timeout: float = 60) -> dict[str, int]:
     contact: dict[str, int] | None = None
     released = False
     dropped = False
-    for _, _, event_type, code, value in read_events(fd, timeout):
+    for event_type, code, value, last_in_read in read_events(fd, timeout):
         if event_type == EV_SYN and code == SYN_DROPPED:
             # Discard the partial report. Never infer a new tap from a held pen.
             contact = None
@@ -145,8 +160,12 @@ def capture_touch(fd: int, timeout: float = 60) -> dict[str, int]:
                 dropped = False
                 print("SYN_DROPPED. Отпустите стилус и повторите эту мишень.",
                       file=sys.stderr, flush=True)
-            elif released:
-                if contact is not None and "event_x" in contact and "event_y" in contact:
+            elif contact is not None:
+                if last_in_read:
+                    fill_unchanged_axes(fd, contact)
+                if not released:
+                    continue
+                if "event_x" in contact and "event_y" in contact:
                     return contact
                 contact = None
                 released = False

@@ -67,6 +67,26 @@ class TouchEventTests(unittest.TestCase):
                    DOWN, (3, 1, 2), REPORT, UP, REPORT] + tap(3, 4))
         self.assertEqual(self.capture(7), {"event_x": 3, "event_y": 4})
 
+    def test_retry_uses_kernel_state_for_an_unchanged_axis(self):
+        self.feed([DOWN, (3, 0, 320), DROPPED, REPORT, UP, REPORT],
+                  [DOWN, (3, 1, 421), REPORT], [UP, REPORT])
+        self.env["read_abs_info"] = MagicMock(return_value={"value": 319})
+        self.select.side_effect = lambda r, w, e, t: (r if t else [], [], [])
+        self.assertEqual(self.capture(7), {"event_x": 319, "event_y": 421})
+        self.env["read_abs_info"].assert_called_once_with(7, 0)
+
+    def test_stationary_tap_with_both_axes_unchanged(self):
+        self.feed([DOWN, REPORT, UP, REPORT])
+        self.env["read_abs_info"] = MagicMock(side_effect=[{"value": 13}, {"value": 21}])
+        self.select.side_effect = lambda r, w, e, t: (r if t else [], [], [])
+        self.assertEqual(self.capture(7), {"event_x": 13, "event_y": 21})
+
+    def test_snapshot_cannot_take_an_axis_from_a_later_queued_tap(self):
+        self.feed([DOWN, (3, 0, 1), REPORT, UP, REPORT], tap(3, 4))
+        self.env["read_abs_info"] = MagicMock(return_value={"value": 4})
+        # select() also reports readable after the ioctl, so the state is ahead.
+        self.assertEqual(self.capture(7), {"event_x": 3, "event_y": 4})
+
     def test_retries_do_not_extend_timeout(self):
         self.feed([DROPPED, REPORT], [DROPPED, REPORT])
         self.env["time"].monotonic.side_effect = [0, 0, 0.9, 1.1]
