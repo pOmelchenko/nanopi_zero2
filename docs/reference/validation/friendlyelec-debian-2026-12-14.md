@@ -359,6 +359,39 @@ switch events. Both `/dev/spidev1.0` and `/dev/gpiochip4` were
 to draw its targets. We ran it with interactive sudo and left device
 permissions intact. The GPIO device covers all 32 lines of bank 4.
 
+## Independent grid
+
+The panel stayed in portrait orientation. Each pass had nine stylus
+targets at X = 18, 120 and 221 and Y = 18, 160 and 301. The guide's
+[two-pass method](../../guides/friendlyelec-debian.md#measure-touch-accuracy)
+uses the last reported coordinate pair per accepted tap. We kept both
+linear coefficients from A for each axis when evaluating B.
+
+| Pass | Targets saved | Independent BTN_TOUCH pairs | Radial RMS | Largest radial error |
+| --- | ---: | ---: | ---: | ---: |
+| A, row order | 9 | 9 | 1.71 px | 2.58 px |
+| B, reverse order | 9 | 12 | 1.83 px | 2.85 px |
+
+The largest residual on A was at (120, 18) and on B at (120, 301).
+Observed coordinates across both passes stayed within the reported
+limits. X spanned 136–3328 and Y spanned 378–3618. The observer saw no
+button events, no input during the first and last ten seconds and no
+new SPI errors or timeouts over 185.01 s. The temperature ranged from
+40.306 to 42.111 °C.
+
+The operator reported tapping again when some targets failed to advance.
+The independent reader saw 21 press/release pairs for 18 accepted
+samples. The additional contacts were near B5 (120, 160), B8 (120, 18)
+and B9 (18, 18). The time from the first release to the next press
+was about 9.44, 7.83 and 4.80 s respectively. The operator did not
+separately count each retry. These pairs do not establish contact bounce.
+
+In the [tested script](https://github.com/pOmelchenko/nanopi_zero2/blob/c8dfcfaa79a3d6c7c7b5830bfe4855431b6d8ad4/tools/target/test_xpt2046.py#L182-L191),
+the call to `capture_touch` follows a synchronous full-screen transfer.
+The cross can be visible before the transfer ends. The grid log did
+not record queue overruns on that file descriptor. Timing on its own
+cannot distinguish delayed handling from lost events.
+
 ## Maintenance
 
 The [OS matrix](../os-matrix.md#changing-peripherals-after-installation)
