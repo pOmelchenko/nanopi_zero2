@@ -166,6 +166,14 @@ sudo apt-get install --no-install-recommends --no-remove \
     gpiod python3-libgpiod python3-pil python3-spidev fonts-dejavu-core
 ```
 
+On the stock APT 3.0.3 build, repeated delayed-item warnings during
+slow downloads warrant a memory check. See the [incident and verified retry](../reference/validation/friendlyelec-debian-2026-12-14.md#display-software-and-memory-pressure).
+If an installation stops, check whether APT or dpkg is still active
+and review the kernel log. Once both processes have exited, run
+`sudo dpkg --audit` and check the package state. On this board the
+archives were already cached and repeating the install step succeeded.
+A successful download alone does not confirm installation.
+
 Check the system interpreter and the physical GPIO banks before
 changing the boot configuration.
 

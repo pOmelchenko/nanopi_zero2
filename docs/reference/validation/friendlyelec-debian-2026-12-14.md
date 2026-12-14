@@ -208,6 +208,53 @@ start is a separate check.
 - Both boots logged zero-sized reserved memory regions for `drm-logo`
   and `drm-cubic-lut` before any peripheral changes.
 
+## Display software and memory pressure
+
+The operator used the [display package commands](../../guides/friendlyelec-debian.md#prepare-the-display-software)
+with the configured Aliyun mirror. Updating the indexes took about
+15 minutes and produced repeated delayed-item warnings for the
+backports source index. The subsequent install fetched 4945 kB in
+9 min 28 s. The transaction requested 25 new packages and no upgrades
+or removals.
+
+The SSH observer stalled near the end of the download. ICMP still
+replied and TCP connections to SSH opened, but the server did not send
+a banner within 95 seconds. At 16:18:25 UTC the kernel logged a global
+out-of-memory event and killed `apt-get`. Its anonymous resident memory
+was 1759048 KiB. The board reported 1968 MiB RAM and no active swap.
+A separate diagnostic download of signed Debian indexes occupied 57 MiB
+of tmpfs during this period. That attempt ran as an unprivileged user
+and stopped at the dpkg frontend lock without installing packages. We
+removed its temporary files and kept the configured sources and swap
+settings unchanged.
+
+The stock filesystem and running OS both had APT 3.0.3. The warnings
+and memory pressure are consistent with
+[Debian bug #1152704](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1152704).
+We did not trace allocations or isolate the effect of the additional
+tmpfs usage. The Debian changelog for 3.0.4 records a fix for the warning
+accumulation. The configured repositories offered that version.
+An upgrade simulation selected only `apt`, `libapt-pkg7.0` and
+`apt-utils`. We did not perform the upgrade.
+
+SSH recovered without a board reboot. All 25 package archives were in
+the system cache. After the operator repeated the installation, all 25
+packages reported `install ok installed`. The dpkg audit was clean and
+the dependency check passed.
+
+| Component | Installed version |
+| --- | --- |
+| gpiod and python3-libgpiod | `2.2.1-2+deb13u1` |
+| python3-pil | `11.1.0-5+deb13u4` |
+| python3-spidev | `3.6-1+b6` |
+| fonts-dejavu-core | `2.37-8` |
+
+The system Python binding reported `2.2.0` and exposed `request_lines`.
+Using the board tool's rendering functions in memory, we checked the
+seven bar colors and distinct glyph masks for all seven characters in
+`Привет!` in two 240 × 320 frames. SPI1 remained disabled. The physical
+display still needs visual confirmation.
+
 ## Maintenance
 
 The [OS matrix](../os-matrix.md#changing-peripherals-after-installation)
