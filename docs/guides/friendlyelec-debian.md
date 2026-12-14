@@ -289,6 +289,23 @@ The comparison checks the new DTB and all 44 unchanged entries after
 unpacking. Keep the original file for [recovery](../guides/troubleshooting.md#restore-the-emmc-resource-partition-from-microsd).
 A successful repack alone does not establish a working boot or peripheral support.
 
+### Check access before starting an interactive test
+
+Check permissions on the running board after enabling the devices.
+Use the input names to match them to the current event paths.
+
+```bash
+id
+ls -l /dev/spidev1.0 /dev/gpiochip4 /dev/input/event*
+grep -H . /sys/class/input/event*/device/name
+```
+
+With the [tested account](../reference/validation/friendlyelec-debian-2026-12-14.md#ssh-account-and-device-access),
+SSH key authentication provided access to evdev. The target and
+counter programs also needed permission to draw. Run them in an
+interactive terminal with `sudo` as shown below. Leave the password
+in that terminal and the device modes unchanged.
+
 ## Enable and check the display on eMMC
 
 For this release, the display-only image is `spi1.img`. The ILI9341
@@ -425,3 +442,30 @@ it still contains exactly the line `ads7846`. Preserve any pre-existing
 configuration. Removing the file changes future boots. Restore the
 saved `resource` separately to undo the device tree change, verify the
 full readback and check the next boot.
+
+## Measure touch accuracy
+
+The five-target check verifies basic input. For an independent estimate,
+keep the panel in the same position and follow the
+[two-pass grid procedure](../development/clean-images/checks.md).
+Set `BUS=1` and `PY=/usr/bin/python3` in the same test shell. Use a
+trusted directory containing both display and touch scripts. Stop any
+other display process. Start a separate evdev reader before drawing and
+let it run until at least ten seconds after the last release.
+
+1. With the stylus, tap the center of each yellow target once. Wait for
+   the next yellow cross before tapping again. The green cross confirms
+   that the last target was accepted. At 500 kHz a full-screen update
+   takes several seconds.
+2. Follow the nine targets in row order, then the same nine in reverse.
+   Leave the switch alone during both passes. Record actual taps,
+   including any retries. Save A and B in separate files.
+3. Compute a linear mapping for each axis from A. Apply those same
+   coefficients to B. The per-pass error shown on the second green
+   screen uses a fresh fit to B. Use the independent B residuals from
+   the terminal for the report. Compare the observed coordinate extrema
+   with the driver's advertised ranges before deciding how to handle
+   edge taps.
+
+This leaves the system calibration unchanged. Keep the final coordinates
+from each press separate from any median-based measurements.

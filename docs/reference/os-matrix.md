@@ -44,6 +44,11 @@ Independent guide replay remains open for both releases.
 Самостоятельная сборка [Ubuntu №8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) и
 [Debian](../development/friendlyelec-debian.md) учитывается отдельно.
 
+The [test account and device permissions](validation/friendlyelec-debian-2026-12-14.md#ssh-account-and-device-access)
+also affected operator steps. The Armbian runs used root SSH sessions.
+On FriendlyElec Debian the operator used `pi` over SSH and entered a
+sudo password for commands that draw on the display.
+
 ## Changing peripherals after installation
 
 For repeated wiring experiments on this Zero2, both tested Armbian builds

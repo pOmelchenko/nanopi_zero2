@@ -344,6 +344,21 @@ After the five pairs were verified, we read back the new one-line
 [autoload file](../../guides/friendlyelec-debian.md#keep-the-driver-available-after-reboot)
 containing `ads7846`. Automatic loading still needs a fresh boot.
 
+### SSH account and device access
+
+The Armbian test sessions used a root SSH key. This Debian session
+used the operator's key for `pi` and interactive `sudo`. This was a
+choice of login and permissions in these runs. It is independent of
+the difference between Armbian overlays and the FriendlyElec boot
+partition.
+
+After enabling both inputs we checked the actual device nodes and
+permissions. The `input` group gave `pi` access to the touch and
+switch events. Both `/dev/spidev1.0` and `/dev/gpiochip4` were
+`root:root` with mode `0600`. Even a touch test needs display access
+to draw its targets. We ran it with interactive sudo and left device
+permissions intact. The GPIO device covers all 32 lines of bank 4.
+
 ## Maintenance
 
 The [OS matrix](../os-matrix.md#changing-peripherals-after-installation)
