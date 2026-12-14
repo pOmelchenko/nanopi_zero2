@@ -2,6 +2,8 @@
 
 # Дисплей ILI9341 и тачскрин XPT2046 в Armbian с microSD
 
+Эта инструкция нужна для проверки периферии на карте. Для установки с нуля выберите [Armbian Debian 13](installation/armbian-debian.md) или [Armbian Ubuntu 26.04](installation/armbian-ubuntu.md). В этих сценариях [периферию настраивают на eMMC](peripherals/armbian.md).
+
 Используйте [проверенный образ Debian 13 Minimal и контрольные суммы](../reference/validation/README.md#armbian-on-microsd) из [№6](https://github.com/pOmelchenko/nanopi_zero2/issues/6).
 Инструкция относится к NanoPi Zero2, Armbian Community `26.11.0-trunk.137`
 и ядру `6.18.64-current-rockchip64`. Образ непрерывной сборки меняется.
@@ -50,7 +52,7 @@ gpioinfo -c gpiochip4 0 4 22
 Убедитесь, что `gpiochip4` соответствует банку `gpio4` по адресу `ffb20000.gpio`
 и линии 0 и 22 свободны. Скрипту дисплея нужен API libgpiod v2. Для Armbian
 на базе Ubuntu 24.04 с libgpiod 1.x можно подготовить виртуальное окружение
-с `gpiod==2.2.1`. На плате этот вариант пока не проверяли.
+с `gpiod==2.2.1`. На плате этот вариант пока не проверяли. В проверенной Armbian Ubuntu 26.04 используется системный Python с libgpiod v2. Для неё пропустите блок ниже.
 
 <details>
 <summary>Дополнительная настройка Python для Ubuntu 24.04</summary>

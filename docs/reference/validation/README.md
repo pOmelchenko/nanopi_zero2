@@ -11,6 +11,8 @@
 
 [Armbian Ubuntu 26.04 Minimal · 2026-12-14](armbian-ubuntu-2026-12-14.md) · [#7](https://github.com/pOmelchenko/nanopi_zero2/issues/7)
 
+[Armbian Debian 13 Minimal · 2026-12-14](#clean-armbian-debian) · [#28](https://github.com/pOmelchenko/nanopi_zero2/issues/28)
+
 ## FriendlyElec Ubuntu — физическая проверка 2026-08-01
 
 | Параметр | Конфигурация |
