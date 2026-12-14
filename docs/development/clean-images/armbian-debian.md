@@ -1,8 +1,10 @@
 # Armbian Debian 13 Minimal с microSD на eMMC
 
-[№28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
+При повторе проверьте, как мастер первого входа задаёт локаль, и сравните настройки до и после переноса. Сверку файлов при откате и загрузку после отката запишите отдельно.
 
 [Пошаговое руководство](../../guides/installation/armbian-debian.md) · [Результаты первого прогона](../../reference/validation/README.md#clean-armbian-debian) · [Бланк повторной проверки](README.md#record)
+
+[№28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
 
 ## 1. Проверить и записать образ
 

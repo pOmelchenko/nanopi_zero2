@@ -2,11 +2,11 @@
 
 # Автоматическая проверка ILI9341 при загрузке Armbian
 
-Служба systemd включается по желанию. Она один раз выводит тестовую таблицу
+Сначала [выведите таблицу вручную](peripherals/display.md#test). Если она должна появляться при каждой загрузке, настройте службу systemd. Служба один раз выводит таблицу
 и удерживает две линии дисплея до остановки. [Протокол испытания](../reference/validation/README.md#unattended-display-on-armbian) по [№10](https://github.com/pOmelchenko/nanopi_zero2/issues/10)
 относится к NanoPi Zero2 с Armbian Community Debian 13 Minimal `26.11.0-trunk.137`,
 ядром `6.18.64-current-rockchip64` и systemd 257 на eMMC. Счётчик кнопки
-запускают вручную. Перед запуском [счётчика](armbian-spi.md#add-the-fpc14-button) или другой программы, которая
+запускают вручную. Перед запуском [счётчика](peripherals/button.md#цветной-счётчик) или другой программы, которая
 пишет на дисплей, остановите службу.
 
 <a name="what-gets-access"></a>

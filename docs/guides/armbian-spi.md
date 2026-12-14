@@ -2,7 +2,9 @@
 
 # Дисплей ILI9341 и тачскрин XPT2046 в Armbian с microSD
 
-Эта инструкция нужна для проверки периферии на карте. Для установки с нуля выберите [Armbian Debian 13](installation/armbian-debian.md) или [Armbian Ubuntu 26.04](installation/armbian-ubuntu.md). В этих сценариях [периферию настраивают на eMMC](peripherals/armbian.md).
+Здесь NanoPi работает с карты Armbian Debian 13. Настройки останутся на microSD. Сначала познакомьтесь с [модулем и его подключением](../reference/display-and-touch.md). Проверку можно завершить после вывода изображения, сенсор и кнопка подключаются по желанию.
+
+Если собираетесь работать с eMMC, выберите [Armbian Debian 13](installation/armbian-debian.md) или [Armbian Ubuntu 26.04](installation/armbian-ubuntu.md), а затем при необходимости [включите устройства на eMMC](peripherals/armbian.md).
 
 Используйте [проверенный образ Debian 13 Minimal и контрольные суммы](../reference/validation/README.md#armbian-on-microsd) из [№6](https://github.com/pOmelchenko/nanopi_zero2/issues/6).
 Инструкция относится к NanoPi Zero2, Armbian Community `26.11.0-trunk.137`
@@ -16,8 +18,7 @@
 загрузки. Оставьте её раздел `resource` без изменений. После проверки карты
 переходите к [переносу на eMMC](armbian-emmc.md), только если готовы заменить всю установленную систему.
 
-Отключите питание и следуйте [схеме подключения](../reference/display-and-touch.md). Оставьте SDO дисплея свободным.
-Подключите T_DO к FPC20, T_IRQ к FPC4, RESET к FPC23, DC к FPC25.
+При отключённом питании соедините провода по [таблице модуля](../reference/display-and-touch.md#wiring). Для проверки одного дисплея достаточно столбца ILI9341. До включения тачскрина подключите и столбец XPT2046. Оставьте SDO дисплея свободным.
 **Не занимайте FPC24 и линии 19, 20 и 21 GPIO4. Их запрос может остановить плату.**
 
 <a name="prepare-the-board"></a>
@@ -68,14 +69,14 @@ python3 -m venv --system-site-packages /opt/ili9341
 
 </details>
 
-На рабочей станции укажите адрес платы для SSH в `BOARD`. Выполните команды
-из корня репозитория NanoPi.
+На компьютере откройте Bash в корне репозитория NanoPi. [Найдите адрес своей платы](installation/access.md#address) и проверьте ключ сервера. Для этого опыта на карте уже был настроен доступ root по SSH. Если входите обычным пользователем с sudo, воспользуйтесь [копированием в домашний каталог](peripherals/tools.md) и скорректируйте пути вместо `/root/`.
 
 ```bash
-ssh root@"$BOARD" 'mkdir -p /root/qualification6'
-scp tools/target/overlays/rk3528-spidev*.dts \
+read -r -p 'Текущий IPv4 NanoPi: ' BOARD
+ssh "${opts[@]}" "root@${BOARD:?Проверьте адрес NanoPi}" 'mkdir -p /root/qualification6'
+scp "${opts[@]}" tools/target/overlays/rk3528-spidev*.dts \
   tools/target/test_ili9341.py tools/target/test_xpt2046.py \
-  root@"$BOARD":/root/qualification6/
+  "root@${BOARD:?Проверьте адрес NanoPi}":/root/qualification6/
 ```
 
 <a name="check-the-display-alone"></a>
@@ -224,7 +225,7 @@ grep . /sys/bus/spi/devices/spi0.*/statistics/{errors,timedout}
 
 ## Подключение кнопки FPC14
 
-Подключите [нормально разомкнутый выключатель](ubuntu-gpio-button.md#connect-the-switch) между FPC14 (GPIO1_B4)
+Подключите [кнопку по схеме](peripherals/button.md#wiring) между FPC14 (GPIO1_B4)
 и FPC16 (земля). Перед изменением проводки отключите питание. [Наложение кнопки](../../tools/target/overlays/rk3528-fpc14-button.dts)
 добавляет вход с подтяжкой вверх, активным низким уровнем и подавлением
 дребезга 20 мс. Узлы SPI сохраняются. В [испытании №17](../reference/validation/README.md#fpc14-on-armbian-microsd) использовали наложение
@@ -234,10 +235,11 @@ grep . /sys/bus/spi/devices/spi0.*/statistics/{errors,timedout}
 выбранную [при подготовке](#prepare-the-board).
 
 ```bash
-ssh root@"$BOARD" 'mkdir -p /root/nanopi-button-demo'
-scp tools/target/overlays/rk3528-fpc14-button.dts \
+read -r -p 'Текущий IPv4 NanoPi: ' BOARD
+ssh "${opts[@]}" "root@${BOARD:?Проверьте адрес NanoPi}" 'mkdir -p /root/nanopi-button-demo'
+scp "${opts[@]}" tools/target/overlays/rk3528-fpc14-button.dts \
   tools/target/button_counter.py tools/target/button_display.py \
-  tools/target/test_ili9341.py root@"$BOARD":/root/nanopi-button-demo/
+  tools/target/test_ili9341.py "root@${BOARD:?Проверьте адрес NanoPi}":/root/nanopi-button-demo/
 ```
 
 На плате от root проверьте, что `/` и `/boot` расположены на нужной карте,

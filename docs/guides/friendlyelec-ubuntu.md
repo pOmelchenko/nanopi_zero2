@@ -4,6 +4,8 @@
 
 **[Открыть пошаговую инструкцию](installation/friendlyelec-ubuntu.md)** · [Матрица ОС](../reference/os-matrix.md)
 
+Здесь сохранены ссылки из прежней версии руководства. Установка заканчивается [загрузкой с eMMC и проверкой SSH](installation/friendlyelec-ubuntu.md#ready).
+
 ## Ссылки на отдельные этапы
 
 <a name="choose-the-right-card"></a>
@@ -30,6 +32,8 @@
 <a name="confirm-a-standalone-ubuntu-boot"></a>
 
 [Проверка загрузки](installation/eflasher.md#storage)
+
+### Дополнительные устройства
 
 <a name="save-the-original-resource"></a>
 

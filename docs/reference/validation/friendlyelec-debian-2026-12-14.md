@@ -2,7 +2,7 @@
 
 # FriendlyElec Debian 13 Core на NanoPi Zero2 · 2026-12-14
 
-[Задача №9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Методика](../../guides/installation/friendlyelec-debian.md) · [Матрица ОС](../os-matrix.md) · [Установка](../../guides/installation/friendlyelec-debian.md)
+[Задача №9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Методика](../../development/clean-images/friendlyelec-debian.md) · [Матрица ОС](../os-matrix.md) · [Установка](../../guides/installation/friendlyelec-debian.md)
 
 <a name="scope"></a>
 
@@ -30,7 +30,7 @@
 ## Стенд и подготовка
 
 - NanoPi Zero2, RK3528, 2 ГиБ ОЗУ. Ревизия платы неизвестна.
-- [Подключение](../hardware.md) дисплея 2,8″ V1.1 с ILI9341, XPT2046 и кнопки SS-5GLC на FPC14 и FPC16.
+- [Дисплей 2,8″ V1.1 с ILI9341 и XPT2046](../display-and-touch.md#wiring) и [кнопка SS-5GLC](../../guides/peripherals/button.md#wiring) на FPC14 и FPC16.
 - [Версия инструментов и методики](https://github.com/pOmelchenko/nanopi_zero2/tree/c8dfcfaa79a3d6c7c7b5830bfe4855431b6d8ad4) на начало испытаний.
 - [Armbian Ubuntu](armbian-ubuntu-2026-12-14.md) работала с eMMC на 250139901952 байта (`ffbf0000.mmc`). Корень и загрузочная конфигурация на первом разделе. Ethernet и Wi-Fi активны.
 - SD на 31268536320 байт (`ffc30000.mmc`) с двумя свободными от использования разделами. Владелец разрешил перезапись. Проверили типы, контроллеры, хеши идентификаторов, ёмкости, разметку, монтирование и подкачку. Сохранили карты разделов на компьютере.

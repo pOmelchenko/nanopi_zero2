@@ -1,8 +1,10 @@
 # FriendlyElec Debian 13 Core с microSD на eMMC
 
-[№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
+В первом прогоне установщик сам перезагрузил плату. При повторе отдельно подтвердите холодный старт чистой eMMC до изменения устройств. Затем проверьте автозагрузку драйвера сенсора и зафиксируйте момент каждого касания относительно отрисовки.
 
 [Пошаговое руководство](../../guides/installation/friendlyelec-debian.md) · [Результаты первого прогона](../../reference/validation/friendlyelec-debian-2026-12-14.md) · [Бланк повторной проверки](README.md#record)
+
+[№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
 
 ## 1. Проверить рабочую SD и установить ОС на eMMC
 

@@ -1,6 +1,12 @@
 # Разработка и квалификация NanoPi Zero2
 
-Для установки выберите [проверенную сборку и её руководство](../reference/os-matrix.md). Для испытания нового выпуска или независимого повтора начните с [методики](clean-images/README.md).
+Этот раздел нужен для проверки нового образа, повторения опыта на другой плате или сборки своего установщика. Если вы хотите просто запустить Linux, выберите [готовый образ и инструкцию](../reference/os-matrix.md).
+
+## Как спланировать испытание
+
+1. Сравните свою плату и выпуск ОС с [отчётами о предыдущих испытаниях](../reference/validation/README.md).
+2. Для повторной установки с карты возьмите [общую методику](clean-images/README.md) и дополнение для своего образа. Для USB-C используйте [отдельный план](clean-images/usb.md).
+3. Запишите, что наблюдали на плате и какие проверки выполнили только на компьютере. В разделе [проверки устройств](clean-images/checks.md) есть порядок действий для оператора.
 
 ## Незавершённые проверки
 
@@ -27,9 +33,11 @@
 - Дисплей и ввод в Ubuntu · [№3](https://github.com/pOmelchenko/nanopi_zero2/issues/3) · [№4](https://github.com/pOmelchenko/nanopi_zero2/issues/4) · [№5](https://github.com/pOmelchenko/nanopi_zero2/issues/5) · [№13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)
 - Кнопка на разъёме · [Ubuntu №2](https://github.com/pOmelchenko/nanopi_zero2/issues/2) · [Armbian на microSD №17](https://github.com/pOmelchenko/nanopi_zero2/issues/17) · [Результаты Armbian](../reference/validation/README.md#fpc14-on-armbian-microsd)
 - Чистые установки · [Методика №32](https://github.com/pOmelchenko/nanopi_zero2/issues/32) · [Armbian Debian №28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) · [Armbian Ubuntu №7](https://github.com/pOmelchenko/nanopi_zero2/issues/7)
-- Продолжение серии · [FriendlyElec Debian №9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [FriendlyElec Ubuntu №29](https://github.com/pOmelchenko/nanopi_zero2/issues/29)
+- Чистые установки с eFlasher · [FriendlyElec Debian №9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) · [FriendlyElec Ubuntu №29](https://github.com/pOmelchenko/nanopi_zero2/issues/29)
 - Предыдущая методика · [№27](https://github.com/pOmelchenko/nanopi_zero2/issues/27) · Первая карта Armbian · [№6](https://github.com/pOmelchenko/nanopi_zero2/issues/6) · Собственный eFlasher · [№8](https://github.com/pOmelchenko/nanopi_zero2/issues/8)
 - Автозапуск · [№10](https://github.com/pOmelchenko/nanopi_zero2/issues/10) · [Служба Armbian](../guides/armbian-display-service.md) · [Результаты и ограничения на eMMC](../reference/validation/README.md#unattended-display-on-armbian)
+
+Изменения самой документации прослеживаются по задачам [структуры руководств](https://github.com/pOmelchenko/nanopi_zero2/issues/38), [сверки справочника](https://github.com/pOmelchenko/nanopi_zero2/issues/40) и [обзора платы и навигации](https://github.com/pOmelchenko/nanopi_zero2/issues/47).
 
 В задачах указаны условия проверки и принятые решения. Результат испытания
 относится только к описанной конфигурации.

@@ -1,13 +1,17 @@
 # Нативная сборка resource.img на NanoPi Zero2
 
-**Только для прежней Ubuntu с ядром `6.1.141 #27`.** Для выпуска 20260914 с ядром `#61` используйте [инструкцию для 45 файлов](peripherals/friendlyelec.md#backup).
+Здесь показано, как вручную изменить описание SPI1 в загрузочном образе прежней Ubuntu с ядром `6.1.141 #27`. Если нужна готовая процедура для этого ядра, воспользуйтесь [установщиком SPI](ubuntu-spi.md). Для выпуска 20260914 с ядром `#61` используйте [инструкцию для 45 файлов](peripherals/friendlyelec.md#backup).
 
-В примерах SSH и SCP откройте Bash на компьютере и задайте адрес платы командой `read -r -p "Адрес платы: " BOARD`. Сверьте пользователя и отпечаток SSH при первом входе.
+Для SSH и SCP [найдите адрес своей платы](installation/access.md#address) в текущей сети. В этом примере используется штатный пользователь `pi`. В Bash на компьютере сохраните переменную `BOARD`. Если вы выбрали отдельный файл известных узлов, работайте в том же окне с массивом `opts`. При обычном входе используйте `opts=()`. После перезагрузки проверьте адрес заново.
+
+```bash
+read -r -p 'Текущий IPv4 NanoPi: ' BOARD
+```
 
 Подготовка DTB на официальной Ubuntu 24.04.3 с ядром `6.1.141 #27`.
 Сборку на плате, запись, обратное чтение и запуск дисплея проверили 01.08.2026.
 Хеши и результаты приведены в [журнале испытаний](../reference/validation/README.md). Пути `tools/` отсчитываются
-от корня репозитория. Сборку и запись выполняйте на NanoPi. Сверьте [проводку](../reference/hardware.md).
+от корня репозитория. Сборку и запись выполняйте на NanoPi. Сверьте [проводку](../reference/display-and-touch.md#wiring).
 
 Ниже описан ручной эквивалент [`enable_spi1.sh`](../../tools/target/enable_spi1.sh) для ядра `6.1.141 #27`.
 Меняется только DTB внутри раздела `resource`. Ядро и модули остаются заводскими.
@@ -17,11 +21,11 @@
 С рабочей станции скопируйте патч.
 
 ```bash
-scp tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch \
+scp "${opts[@]}" tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch \
   "pi@${BOARD:?Укажите адрес платы}":/home/pi/
 
 # Вместо предыдущего файла для уже подключённого тачскрина:
-# scp tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1-touch.patch \
+# scp "${opts[@]}" tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1-touch.patch \
 #   "pi@${BOARD:?Укажите адрес платы}":/home/pi/
 ```
 

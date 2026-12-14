@@ -1,25 +1,39 @@
 # Документация NanoPi Zero2
 
-**[Матрица ОС и инструкции по установке](reference/os-matrix.md)**
+[Обзор платы](../README.md) · [Разъёмы и распиновка](reference/hardware.md) · [Загрузка и разделы](reference/boot.md)
 
 <a name="руководства"></a>
 
+## Первый запуск
+
+1. Выберите **[систему и образ в матрице ОС](reference/os-matrix.md)**. В строке «Установка с нуля» откройте инструкцию для своей сборки. В ней указаны имена файлов и контрольные суммы для выбранного выпуска.
+2. [Запишите рабочую microSD](guides/installation/card.md), загрузите с неё плату и [найдите её в сети](guides/installation/access.md#address). Если хотите работать с карты, на этом можно закончить.
+3. Для запуска без карты перенесите настроенную [Armbian](guides/installation/armbian.md) или установите чистую [FriendlyElec через eFlasher](guides/installation/eflasher.md). В последнем случае заново настройте доступ уже на eMMC.
+
+Если плата не появилась в сети или перестала загружаться, начните с [диагностики по симптомам](guides/troubleshooting.md).
+
 ## Если ОС уже установлена
 
-- [Схема подключения и все 30 контактов FPC](reference/hardware.md)
-- [Вывод изображения](guides/peripherals/display.md) · [Ввод стилусом](guides/peripherals/touchscreen.md) · [Кнопка и счётчик](guides/peripherals/button.md)
-- [Температура процессора](guides/peripherals/temperature.md) · [Автозапуск дисплея в Armbian](guides/armbian-display-service.md)
-- [Поиск неисправностей и восстановление](guides/troubleshooting.md)
+Выберите задачу. Перед изменением конфигурации сравните свою версию ядра с [проверенными сборками](reference/os-matrix.md).
+
+- **Узнать температуру процессора** — [прочитать встроенный датчик](guides/peripherals/temperature.md).
+- **Обработать нажатие кнопки** — [подключить её к FPC14 и увидеть события в терминале](guides/peripherals/button.md). Для цветного счётчика понадобится дисплей.
+- **Вывести изображение** — [познакомиться с модулем 2,8″ и его контактами](reference/display-and-touch.md), затем [показать таблицу и текст по SPI](guides/peripherals/display.md).
+- **Принимать касания** — [добавить сенсорный ввод XPT2046](guides/peripherals/touchscreen.md) к работающему дисплею.
+- **Показывать таблицу при включении** — [настроить службу дисплея в Armbian](guides/armbian-display-service.md).
 
 ## Справочник
 
-- [Загрузка и разделы](reference/boot.md) · [Дисплей, тачскрин и калибровка](reference/display-and-touch.md) · [Инструменты платы](reference/tools.md)
-- [Четыре отчёта об установке и журнал испытаний](reference/validation/README.md)
+- [GPIO и функции контактов FPC](reference/hardware.md#fpc) · [Отладочный UART](reference/hardware.md#uart)
+- [Назначение программ и их параметры](reference/tools.md) · [Как перенести файлы на плату](guides/peripherals/tools.md)
+- [Испытания по сборкам ОС и устройствам](reference/validation/README.md) — условия, измерения и ограничения каждого опыта.
 
 ## Другие конфигурации
 
-- FriendlyElec Ubuntu с ядром `6.1.141 #27` — [ручная сборка resource](guides/resource-image.md) · [установщик SPI](guides/ubuntu-spi.md) · [кнопка](guides/ubuntu-gpio-button.md)
-- Armbian Debian — [работа с карты](guides/armbian-spi.md) · [перенос уже настроенной системы](guides/armbian-emmc.md#identify-both-media)
+Сверьте выпуск и ядро перед использованием этих инструкций. У разных выпусков FriendlyElec могут отличаться даже файлы внутри одного раздела.
+
+- FriendlyElec Ubuntu с ядром `6.1.141 #27` — [ручная сборка resource](guides/resource-image.md), [установщик SPI](guides/ubuntu-spi.md), [кнопка](guides/ubuntu-gpio-button.md).
+- Armbian Debian — [работа с картой и SPI](guides/armbian-spi.md), [перенос системы с уже настроенными устройствами](guides/armbian-emmc.md#identify-both-media).
 
 ## Официальные источники
 
@@ -27,4 +41,4 @@
 
 ## Разработка
 
-[Незавершённые работы и сборка образов](development/README.md) · [Методика испытаний](development/clean-images/README.md) · [Редакция документации №38](https://github.com/pOmelchenko/nanopi_zero2/issues/38) · [Сверка справочника №40](https://github.com/pOmelchenko/nanopi_zero2/issues/40)
+[Работы в процессе и сборка образов](development/README.md) · [Как повторить испытания и оформить результат](development/clean-images/README.md)

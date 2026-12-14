@@ -4,6 +4,8 @@
 
 [Задача №29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [Руководство](../../guides/installation/friendlyelec-ubuntu.md) · [Методика](../../development/clean-images/friendlyelec-ubuntu.md) · [Матрица ОС](../os-matrix.md)
 
+[Установка и сверка](#installation-and-readback) · [Холодный старт до настройки](#cold-boot-before-peripheral-setup) · [Экран и ввод](#display-and-touch-on-emmc) · [Восстановление](#peripheral-rollback-and-restoration) · [Ограничения](#scope-and-next-verification)
+
 <a name="scope"></a>
 
 ## Что проверили
@@ -190,7 +192,7 @@ autoRebootWhenSDBeEjected=true
 
 После штатного выключения оператор снял и вернул питание без карты. Идентификатор загрузки сменился, Ethernet SSH работал под той же учётной записью с тем же ключом. Смена пароля сохранилась. Подтвердили ту же eMMC, p8 и p9, ОС, ядро, отключённую SPI1, GPIO, два устройства ввода АЦП и отсутствие подкачки. Штатная термозона показала 41,556 °C. Сбоев служб нет.
 
-Стенд — NanoPi Zero2 с 2 ГиБ ОЗУ, ревизия платы неизвестна. Оператор подтвердил [проводку](../hardware.md) и [комплект из испытания Debian](friendlyelec-debian-2026-12-14.md). Вертикальный дисплей 2,8″ V1.1, ILI9341 на CS0, XPT2046 на CS1, SS-5GLC на FPC14 и FPC16.
+Стенд — NanoPi Zero2 с 2 ГиБ ОЗУ, ревизия платы неизвестна. Оператор подтвердил [проводку](../display-and-touch.md#wiring) и [комплект из испытания Debian](friendlyelec-debian-2026-12-14.md). Вертикальный дисплей 2,8″ V1.1, ILI9341 на CS0, XPT2046 на CS1, [SS-5GLC](../../guides/peripherals/button.md#wiring) на FPC14 и FPC16.
 
 <a name="runtime-on-emmc"></a>
 

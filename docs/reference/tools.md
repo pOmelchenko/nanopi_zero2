@@ -1,6 +1,19 @@
 # Инструменты NanoPi Zero2
 
-Для четырёх ОС из [матрицы](os-matrix.md) сначала [перенесите инструменты](../guides/peripherals/tools.md) и установите зависимости своей системы. Для работы с экраном нужны Python 3, libgpiod v2, spidev, Pillow и шрифт DejaVu Sans.
+Для установки самого Linux эти программы не требуются. Они нужны для настройки устройств и проверки того, что видит Linux. Выберите программу по задаче.
+
+| Задача | Что запустить на NanoPi | Что наблюдать |
+| --- | --- | --- |
+| [Проверить кнопку](../guides/peripherals/button.md#test) | `button_counter.py` | Нажатия и отпускания в терминале |
+| [Показать изображение](../guides/peripherals/display.md#test) | `test_ili9341.py` | Таблица или текст на дисплее |
+| [Измерить координаты](../guides/peripherals/touchscreen.md#test) | `test_xpt2046.py` | Касания мишеней и файл с результатами |
+| [Связать кнопку с дисплеем](../guides/peripherals/button.md#цветной-счётчик) | `button_display.py` | Число и цвет при каждом нажатии |
+
+Для [установщика SPI прежней Ubuntu](#установщик-friendlyelec) и [файлов дерева устройств](#device-tree) проверьте совместимость ядра до начала работы.
+
+## Как выбрать параметры экрана
+
+[Перенесите инструменты](../guides/peripherals/tools.md) и установите зависимости своей системы. Для работы с экраном нужны Python 3, libgpiod v2, spidev, Pillow и шрифт DejaVu Sans.
 
 - [Armbian Debian и Ubuntu](../guides/peripherals/armbian.md) — системный Python, `/dev/spidev0.0`, параметры `--bus 0 --speed 500000`.
 - [FriendlyElec Debian](../guides/peripherals/friendlyelec.md#debian) — системный Python, [FriendlyElec Ubuntu](../guides/peripherals/friendlyelec.md#ubuntu) — `/opt/ili9341/bin/python`. В обеих системах используется `/dev/spidev1.0`, параметры `--bus 1 --speed 500000`.
@@ -18,11 +31,11 @@
 См. [порядок сборки и установки](../guides/ubuntu-gpio-button.md).
 
 [`button_counter.py`](../../tools/target/button_counter.py) находит устройство ввода по имени и считает нажатия
-`KEY_PROG1` средствами стандартной библиотеки Python 3. См. [команду и пример вывода](../guides/ubuntu-gpio-button.md#check-the-button).
+`KEY_PROG1` средствами стандартной библиотеки Python 3. [Проверка в терминале](../guides/peripherals/button.md#test) подходит для четырёх ОС. [Пример вывода на прежней Ubuntu](../guides/ubuntu-gpio-button.md#check-the-button) показывает те же события.
 
 [`button_display.py`](../../tools/target/button_display.py) использует тот же декодер evdev и драйвер ILI9341 для
-[цветного счётчика](../guides/ubuntu-gpio-button.md#color-counter-demo). После первого кадра передаются только изменённые области.
-[Запуск на четырёх ОС](../guides/peripherals/button.md#test) использует общий набор файлов Python.
+[цветного счётчика](../guides/peripherals/button.md#цветной-счётчик). После первого кадра передаются только изменённые области.
+Для старой версии см. [запуск счётчика на Ubuntu с ядром #27](../guides/ubuntu-gpio-button.md#color-counter-demo).
 
 ## Установщик FriendlyElec
 
@@ -46,7 +59,7 @@
 - выбор устройства SPI в Linux через `--bus` и `--device`;
 - частоту и поворот изображения.
 
-[Проверка таблицы и кириллицы](../guides/peripherals/display.md#test) использует DC 22 и RESET 0 банка GPIO4. **Не задавайте линии 19–21 GPIO4**. В [версии 86cadb7](https://github.com/pOmelchenko/nanopi_zero2/blob/86cadb72f734a940105ca32c480524e44840fa82/tools/target/test_ili9341.py#L22-L58) программа передавала номера в libgpiod без проверки. Даже при наличии [программной защиты](https://github.com/pOmelchenko/nanopi_zero2/issues/42) сверьте [назначение контактов](hardware.md).
+[Проверка таблицы и кириллицы](../guides/peripherals/display.md#test) использует DC 22 и RESET 0 банка GPIO4. **Не задавайте линии 19–21 GPIO4**. В [версии 86cadb7](https://github.com/pOmelchenko/nanopi_zero2/blob/86cadb72f734a940105ca32c480524e44840fa82/tools/target/test_ili9341.py#L22-L58) программа передавала номера в libgpiod без проверки. Даже при наличии [программной защиты](https://github.com/pOmelchenko/nanopi_zero2/issues/42) сверьте [назначение контактов](display-and-touch.md#wiring).
 
 Буфер кадра передаётся через `writebytes2()`. Не заменяйте этот вызов
 на `xfer2()`. Для отрисовки достаточно передачи, а дополнительное чтение

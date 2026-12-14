@@ -1,8 +1,10 @@
 # Armbian Ubuntu Minimal с microSD на eMMC
 
-[№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
+Проверьте часовой пояс после первого входа и UUID корня после переноса. При испытании наложений сравните состояние системы с исходным после их отключения и повторного включения.
 
 [Пошаговое руководство](../../guides/installation/armbian-ubuntu.md) · [Результаты первого прогона](../../reference/validation/armbian-ubuntu-2026-12-14.md) · [Бланк повторной проверки](README.md#record)
+
+[№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
 
 ## Resolute Minimal · 26.11.0-trunk.137
 
