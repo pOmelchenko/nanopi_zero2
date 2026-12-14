@@ -1,6 +1,6 @@
 # Armbian — от рабочей microSD до загрузки с eMMC
 
-Контрольные точки для [Debian](armbian-debian.md) и [Ubuntu](armbian-ubuntu.md). Действия оператора описаны в руководствах. Результаты каждого этапа внесите в [бланк](README.md#record).
+Контрольные точки для [Debian](armbian-debian.md) и [Ubuntu](armbian-ubuntu.md). Порядок действий для [записи microSD](../../guides/installation/card.md) и [переноса на eMMC](../../guides/installation/armbian.md) общий. Здесь перечислено, какие сведения нужны для сравнения двух носителей. Результаты каждого этапа внесите в [бланк](README.md#record).
 
 <a name="readback"></a>
 

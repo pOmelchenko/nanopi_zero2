@@ -1,5 +1,7 @@
 # FriendlyElec Debian 13: сборочный маршрут SPI1
 
+Цель опыта — подготовить собственный установщик, в котором SPI1 включена до первой загрузки. На уже установленной штатной Debian для этого достаточно [изменить описание устройств](../guides/peripherals/friendlyelec.md).
+
 **Стадия разработки.** Для зафиксированных исходников проверены DTS, применимость
 патча и скрипты сборки. Собственный полный установщик Debian на плате ещё не проверяли.
 Для [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) использовали
@@ -7,7 +9,7 @@
 Сборка собственного установщика — самостоятельный эксперимент.
 
 Пути `tools/` указаны от корня репозитория. Сверьте [схему загрузки](../reference/boot.md),
-[проводку](../reference/hardware.md) и [версии исходников](../../tools/dependencies/friendlyelec-kernel/README.md).
+[проводку](../reference/display-and-touch.md#wiring) и [версии исходников](../../tools/dependencies/friendlyelec-kernel/README.md).
 Для проверенной проводки используйте [500 кГц](../reference/validation/README.md#ili9341-transfer-comparison).
 
 ## Официальный Debian 13
@@ -111,7 +113,7 @@ ls -l /dev/spidev*
 
 Используйте [общую процедуру копирования](../guides/peripherals/tools.md) и [список пакетов Debian 13](../guides/peripherals/friendlyelec.md#debian). Перед установкой сверьте версии и наличие зависимостей в собственной сборке. Проверьте `sudo gpiodetect` и `sudo gpioinfo -c gpiochip4 0 4 22` для libgpiod v2. **Не используйте линии 19–21 GPIO4.**
 
-Если CS0 и GPIO соответствуют [схеме](../reference/hardware.md), выполните [проверку таблицы и текста](../guides/peripherals/display.md#test) на 500 кГц. Для этого опыта SPI уже включена при сборке. Не записывайте поверх неё раздел `resource` из штатного комплекта.
+Если CS0 и GPIO соответствуют [схеме](../reference/display-and-touch.md#wiring), выполните [проверку таблицы и текста](../guides/peripherals/display.md#test) на 500 кГц. Для этого опыта SPI уже включена при сборке. Не записывайте поверх неё раздел `resource` из штатного комплекта.
 
 ## Критерии проверки
 

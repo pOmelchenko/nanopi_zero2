@@ -2,13 +2,15 @@
 
 # Armbian Ubuntu 26.04 на NanoPi Zero2 · 2026-12-14
 
-[Задача №7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [Матрица ОС](../os-matrix.md) · [Порядок испытаний](../../development/clean-images/armbian-ubuntu.md)
+[Задача №7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [Установка](../../guides/installation/armbian-ubuntu.md) · [Матрица ОС](../os-matrix.md) · [Порядок испытаний](../../development/clean-images/armbian-ubuntu.md)
+
+После переноса с карты Ubuntu загрузилась с eMMC без microSD. Проверили дисплей, тачскрин, кнопку, температуру, отключение и повторное включение наложений. [Границы проверки](#scope) отделяют этот результат от независимого повтора установки.
 
 <a name="stock-image"></a>
 
 ## Штатный образ
 
-Стенд из [№28](README.md#clean-armbian-debian) — NanoPi Zero2 с RK3528 и 2 ГиБ ОЗУ, панель 2,8″ V1.1 с ILI9341 и XPT2046, кнопка SS-5GLC. Ревизию платы не установили. Использовали [эту проводку](../hardware.md) и [методику с инструментами из fb5aa38](https://github.com/pOmelchenko/nanopi_zero2/tree/fb5aa38ce5c9ca16c5463375a9398329e92ffbf2). На компьютере совпали все 16 сумм из `tools/SHA256SUMS`.
+Стенд из [№28](README.md#clean-armbian-debian) — NanoPi Zero2 с RK3528 и 2 ГиБ ОЗУ, панель 2,8″ V1.1 с ILI9341 и XPT2046, кнопка [SS-5GLC](../../guides/peripherals/button.md#wiring). Ревизию платы не установили. Использовали [эту проводку](../display-and-touch.md#wiring) и [методику с инструментами из fb5aa38](https://github.com/pOmelchenko/nanopi_zero2/tree/fb5aa38ce5c9ca16c5463375a9398329e92ffbf2). На компьютере совпали все 16 сумм из `tools/SHA256SUMS`.
 
 | Образ | Байт | SHA-256 |
 | --- | ---: | --- |

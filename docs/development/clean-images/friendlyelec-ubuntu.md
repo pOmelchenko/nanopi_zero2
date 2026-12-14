@@ -1,8 +1,10 @@
 # FriendlyElec Ubuntu 24.04 Core с microSD на eMMC
 
-[№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
+Сравните холодный старт до и после изменения устройств. При измерении точности сенсора укажите, какие области дисплея перерисовывались и какие значения Y оказались за пределами объявленного диапазона.
 
 [Пошаговое руководство](../../guides/installation/friendlyelec-ubuntu.md) · [Результаты первого прогона](../../reference/validation/friendlyelec-ubuntu-2026-12-14.md) · [Бланк повторной проверки](README.md#record)
+
+[№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
 
 ## 1. Проверить рабочую SD и установить ОС на eMMC
 

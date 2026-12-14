@@ -4,6 +4,8 @@
 
 **[Открыть пошаговую инструкцию](installation/friendlyelec-debian.md)** · [Матрица ОС](../reference/os-matrix.md)
 
+Здесь сохранены ссылки из прежней версии руководства. Установка заканчивается [загрузкой с eMMC и проверкой SSH](installation/friendlyelec-debian.md#ready).
+
 ## Ссылки на отдельные этапы
 
 <a name="choose-the-image-for-each-boot"></a>
@@ -26,6 +28,8 @@
 <a name="ssh-on-the-test-network"></a>
 
 [Вход по SSH](installation/access.md)
+
+### Дополнительные устройства
 
 <a name="prepare-the-display-software"></a>
 

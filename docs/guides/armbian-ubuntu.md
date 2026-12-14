@@ -4,6 +4,8 @@
 
 **[Открыть пошаговую инструкцию](installation/armbian-ubuntu.md)** · [Матрица ОС](../reference/os-matrix.md)
 
+Здесь сохранены ссылки из прежней версии руководства. Установка заканчивается [загрузкой с eMMC и проверкой SSH](installation/armbian-ubuntu.md#ready).
+
 ## Ссылки на отдельные этапы
 
 <a name="1-boot-a-clean-card"></a>
@@ -17,6 +19,8 @@
 <a name="3-check-the-unmodified-emmc-installation"></a>
 
 [Проверка загрузки без карты](installation/armbian.md#media)
+
+### Дополнительные устройства
 
 <a name="4-bring-up-one-device-at-a-time"></a>
 

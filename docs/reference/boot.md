@@ -1,17 +1,33 @@
 # ОС и загрузочная схема NanoPi Zero2
 
-Для установки откройте [матрицу ОС](os-matrix.md). При выборе инструкции проверьте производителя образа и полную строку `uname -a`. Одного названия Ubuntu или Debian недостаточно.
+При включении платы загрузчик подготавливает ядро и передаёт ему дерево устройств (DTB). Оно описывает контроллеры, их контакты и подключённые устройства. Затем Linux монтирует корневую файловую систему. Поэтому для настройки уже работающей платы важно знать две вещи — откуда она загрузилась и где загрузчик берёт конфигурацию.
+
+Для новой системы выберите [руководство в матрице ОС](os-matrix.md). Для существующей выполните на плате команды чтения.
+
+```bash
+cat /etc/os-release
+uname -a
+findmnt -T /
+findmnt -T /boot
+lsblk -o NAME,SIZE,FSTYPE,PARTLABEL,MOUNTPOINTS
+```
+
+Сопоставьте выпуск и полную строку ядра с описаниями ниже. Если корень имеет тип `overlay`, для определения носителя понадобятся также аргументы ядра и активные разделы ext4.
+
+## Где искать настройки
 
 - **FriendlyElec 20260914, ядро `6.1.141 #61`**. После установки через eFlasher [проверьте источник загрузки](../guides/installation/eflasher.md#storage). В Debian и Ubuntu один раздел `resource` на 16 МиБ содержит 45 файлов. Сохраняйте его целиком перед [подготовкой нового DTB](../guides/peripherals/friendlyelec.md#backup).
 - **Прежняя FriendlyElec Ubuntu, ядро `6.1.141 #27`**. При том же размере раздела в нём было 40 файлов. Даже при совпадении DTB [состав образа отличается](validation/friendlyelec-ubuntu-2026-12-14.md#working-sd-image). Используйте только свою копию.
-- **Armbian Community 26.11, ядро `6.18.64-current-rockchip64`**. На eMMC с Debian и Ubuntu загрузчик читает `/boot/armbianEnv.txt`. [Наложения SPI, кнопки и датчика температуры](../guides/peripherals/armbian.md#enable) выбираются отдельно.
+- **Armbian Community 26.11, ядро `6.18.64-current-rockchip64`**. [Определите носитель Armbian](../guides/installation/armbian.md#media). На eMMC с Debian и Ubuntu загрузчик читает `/boot/armbianEnv.txt`. [Наложения SPI, кнопки и датчика температуры](../guides/peripherals/armbian.md#enable) выбираются отдельно.
 
-## Общая архитектура
+<a name="общая-архитектура"></a>
+
+## Как FriendlyElec описывает устройства
 
 В официальных образах FriendlyElec используется ядро производителя 6.1.
 Загрузчик берёт DTB из `resource.img` и не читает `/boot/armbianEnv.txt`.
 
-Исходники, исследованные 2026-08-01:
+Версии исходников на момент проверки 2026-08-01 приведены ниже.
 
 ```text
 friendlyarm/kernel-rockchip nanopi6-v6.1.y
@@ -40,19 +56,23 @@ CONFIG_SPI_SPIDEV=y
 ```
 
 Поэтому [`official-friendlyelec-spi1.patch`](../../tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch)
-меняет только DTS NanoPi Zero2: включает SPI1 и добавляет `spidev@0`. Ожидаемый
+меняет только исходное описание платы (DTS). Патч включает SPI1 и добавляет `spidev@0`. Ожидаемый
 путь к устройству — `/dev/spidev1.0`.
 
 В этих конфигурациях FriendlyElec для изменения SPI используется `resource`. Оставьте `dtbo` без изменений. Пути верхнего слоя OverlayFS можно увидеть командой `findmnt -no OPTIONS /`.
 
-## Цели сборки
+<a name="цели-сборки"></a>
+
+### Имена сборок FriendlyElec и версии Python GPIO
 
 | Система | Каталог/аргумент `sd-fuse_rk3528` | Python GPIO |
 |---|---|---|
 | Debian 13 Trixie | `debian-trixie-core-arm64` | пакетный libgpiod 2.2.1 совместим |
-| Ubuntu 24.04 Noble | `ubuntu-noble-core-arm64` | пакетный libgpiod 1.6.3 несовместим; нужно виртуальное окружение |
+| Ubuntu 24.04 Noble | `ubuntu-noble-core-arm64` | пакетный libgpiod 1.6.3 несовместим, нужно виртуальное окружение |
 
-## Официальная Ubuntu: применимая конфигурация
+<a name="официальная-ubuntu-применимая-конфигурация"></a>
+
+## Разделы прежней FriendlyElec Ubuntu с ядром #27
 
 ```text
 Плата: FriendlyElec NanoPi Zero2
@@ -73,7 +93,7 @@ compatible: friendlyelec,nanopi-zero2, rockchip,rk3528a
 Псевдоним SPI1: /spi@ff9d0000
 ```
 
-Исходное состояние устройств:
+До включения SPI1 на плате наблюдалось следующее состояние.
 
 ```text
 /dev/gpiochip0 ... /dev/gpiochip4 существуют
@@ -82,7 +102,7 @@ compatible: friendlyelec,nanopi-zero2, rockchip,rk3528a
 /sys/class/spi_master пуст
 ```
 
-В eMMC обнаружена следующая разметка:
+На испытанной eMMC было девять разделов.
 
 | Раздел | PARTLABEL | Размер | Назначение |
 |---|---|---:|---|
@@ -96,11 +116,9 @@ compatible: friendlyelec,nanopi-zero2, rockchip,rk3528a
 | `/dev/mmcblk2p8` | `rootfs` | 2.2 ГиБ | неизменяемая корневая файловая система |
 | `/dev/mmcblk2p9` | `userdata` | остальное | изменяемые данные и верхний слой OverlayFS |
 
-Номера разделов относятся только к обследованной eMMC. Перед любой записью
-проверять `PARTLABEL` через `lsblk`: другой размер накопителя или версия образа
-может иметь другую нумерацию.
+Номера разделов относятся только к обследованной eMMC. Перед любой записью проверьте `PARTLABEL` через `lsblk`. Нумерация может меняться с версией образа и размером накопителя.
 
-Корень работает как:
+У корневой файловой системы два слоя.
 
 ```text
 overlay on /
@@ -114,10 +132,7 @@ APT пакеты и изменённые файлы попадают в дост
 
 ## Различия загрузочных схем
 
-Официальная Ubuntu не читает `/boot/armbianEnv.txt` и не загружает файлы из
-`/boot/overlay-user`. DTB упакован в `resource.img`.
-
-В DTS производителя заданы следующие псевдонимы.
+В FriendlyElec и Armbian одна и та же аппаратная шина получает разные номера в Linux. В DTS производителя заданы следующие псевдонимы.
 
 ```dts
 spi0 = &spi0;

@@ -1,5 +1,7 @@
 # Температура RK3528 в Armbian
 
+Чтобы просто узнать температуру, [прочитайте показания в Linux](peripherals/temperature.md). Ниже разобрана проверка дерева устройств и изменение загрузки на стенде с уже работающими SPI и кнопкой.
+
 На [проверенной системе с eMMC](../reference/validation/README.md#armbian-soc-temperature)
 драйвер Rockchip встроен в ядро. Зона `soc-thermal` уже ссылается на канал 0,
 но в DTB отключён сам TSADC. [Наложение](../../tools/target/overlays/rk3528-tsadc.dts)
