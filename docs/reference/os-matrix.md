@@ -21,7 +21,7 @@ setup remains to be checked.
 | --- | --- | --- | --- | --- |
 | ОС | 24.04 Noble Core | 13 Trixie Core | 26.04 Resolute Minimal | 13 Trixie Minimal |
 | Образ для прогона | 20260914 · [SD + eFlasher, SHA-256](validation/friendlyelec-ubuntu-2026-12-14.md#stock-inputs) | 20260914 · [SD + eFlasher, SHA-256](validation/friendlyelec-debian-2026-12-14.md#inputs) | Community `26.11.0-trunk.137`, [SHA-256](validation/armbian-ubuntu-2026-12-14.md#stock-image) | Community `26.11.0-trunk.137`, [SHA-256](validation/README.md#tested-inputs) |
-| Ядро | `6.1.141 #27` на заводской 24.04.3 | [`6.1.141 #61` · SD + eMMC](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) | `6.18.64-current-rockchip64` | `6.18.64-current-rockchip64` |
+| Ядро | [SD · `6.1.141 #61`](validation/friendlyelec-ubuntu-2026-12-14.md#stock-sd-boot) · factory #27 | [`6.1.141 #61` · SD + eMMC](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) | `6.18.64-current-rockchip64` | `6.18.64-current-rockchip64` |
 | Инструкция | [SD → eFlasher → Ubuntu](../guides/friendlyelec-ubuntu.md) | [SD → eFlasher → Debian](../guides/friendlyelec-debian.md) | [Armbian Ubuntu](../guides/armbian-ubuntu.md) | [armbian-install → Debian](../development/clean-images/armbian-debian.md) |
 | Проверка с нуля | [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) | [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) | [№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) | [№28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) |
 
@@ -34,12 +34,12 @@ setup remains to be checked.
 
 | Что проверяли | FriendlyElec Ubuntu | FriendlyElec Debian | Armbian Ubuntu | Armbian Debian |
 | --- | --- | --- | --- | --- |
-| Чистый старт с рабочей microSD | Нет данных, была заводская ОС | [Trixie Core 13.3](validation/friendlyelec-debian-2026-12-14.md#stock-sd-boot) | [Resolute Minimal](validation/armbian-ubuntu-2026-12-14.md#first-login-and-transfer) | [Загрузка и SSH, исправлена локаль](validation/README.md#clean-armbian-debian) |
+| Чистый старт с рабочей microSD | [Ubuntu 24.04.3 LTS](validation/friendlyelec-ubuntu-2026-12-14.md#stock-sd-boot) | [Trixie Core 13.3](validation/friendlyelec-debian-2026-12-14.md#stock-sd-boot) | [Resolute Minimal](validation/armbian-ubuntu-2026-12-14.md#first-login-and-transfer) | [Загрузка и SSH, исправлена локаль](validation/README.md#clean-armbian-debian) |
 | Прежние опыты с microSD | [Карта восстановления](validation/README.md#ubuntu-installer-on-microsd) | Нет данных | Нет данных | [Проверено на подготовленной карте](validation/README.md#armbian-on-microsd) |
 | [Штатный eFlasher с microSD](../development/clean-images/eflasher.md) | Описано | [Installed · 9/9 images verified](validation/friendlyelec-debian-2026-12-14.md#installation-and-readback) | — | — |
 | [Перенос через `armbian-install`](../development/clean-images/card.md#migrate) | — | — | [GPT, ext4, UUID](validation/armbian-ubuntu-2026-12-14.md#first-login-and-transfer) | [Проверено до настройки периферии](validation/README.md#clean-armbian-debian) |
 | Холодный старт с eMMC без microSD | [Заводская ОС](validation/README.md#resource-recovery-from-microsd) | [Configured system verified](validation/friendlyelec-debian-2026-12-14.md#short-checks-after-reboot-and-cold-start) · [stock cold start open](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) | [eMMC](validation/armbian-ubuntu-2026-12-14.md#standalone-boot) | [Проверено](validation/README.md#clean-emmc-devices) |
-| Доступ по SSH | [Ethernet](validation/README.md#resource-recovery-from-microsd) | [Ethernet · SD + eMMC](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) | [Ethernet + Wi-Fi · SD, eMMC](validation/armbian-ubuntu-2026-12-14.md#standalone-boot) | [Ethernet и Wi-Fi с карты и eMMC](validation/README.md#clean-emmc-devices) |
+| Доступ по SSH | [Ethernet on SD](validation/friendlyelec-ubuntu-2026-12-14.md#stock-sd-boot) · [factory eMMC](validation/README.md#resource-recovery-from-microsd) | [Ethernet · SD + eMMC](validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot) | [Ethernet + Wi-Fi · SD, eMMC](validation/armbian-ubuntu-2026-12-14.md#standalone-boot) | [Ethernet и Wi-Fi с карты и eMMC](validation/README.md#clean-emmc-devices) |
 
 В Armbian переносится работающая система. Для FriendlyElec нужны два
 файла — образ рабочей SD и штатный установщик eFlasher. **Карта eFlasher

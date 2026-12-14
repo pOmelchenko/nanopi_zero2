@@ -146,3 +146,46 @@ All 7799999488 bytes matched. We checked the recorded raw digest again
 and used a read-only loop device with `debugfs` to identify Ubuntu
 24.04.3 LTS and the `pi` login in the newly written rootfs. The loop
 device was detached before reboot.
+
+## Stock SD boot
+
+The Ethernet address changed after the automatic restart. The SSH
+host key matched the public key read offline from the verified card.
+That match identifies the image key, which can be shared by multiple
+boards. The router identified the test board. SSH as `pi` accepted
+the operator's public key. We did not need to install it a second
+time.
+
+| Check before peripheral setup | Observed on this card |
+| --- | --- |
+| OS and kernel | Ubuntu 24.04.3 LTS, Linux `6.1.141 #61`, 2026-09-14. The earlier factory system used build #27. |
+| Model and compatibility | FriendlyElec NanoPi Zero2, `friendlyelec,nanopi-zero2`, `rockchip,rk3528a` |
+| Boot source | Both storage arguments selected SD. The root argument selected `mmcblk0p8` on `ffc30000.mmc`. |
+| Root and data | OverlayFS with lower `/root`, upper `/data/root` and work `/data/work`. The two active ext4 instances were SD p8 (2348810240 bytes) and p9 (28772908544 bytes after expansion). |
+| Boot resources | SD p4 was 16 MiB. The eMMC on `ffbf0000.mmc` also had a partition named `resource` and no mounted partitions. |
+| Network and services | Ethernet at 1000 Mbit/s full duplex. Wi-Fi interfaces down. SSH and NetworkManager active. No failed systemd units. |
+| SPI and inputs | `spi1` resolved to the disabled `/spi@ff9d0000`. No spidev device. The spidev driver was registered and `ads7846.ko` was present. Inputs were `adc-keys` and `adc2-keys`. |
+| GPIO | Five chips. GPIO1 at `ffaf0000` and GPIO4 at `ffb20000`. |
+| Monitoring | Rockchip thermal driver present, `soc-thermal` 41.556 °C, no active swap, swappiness 60. |
+| Userspace | Python 3.12.3, DejaVu Core present. No gpiod tools or Python binding, Pillow, Python spidev, device-tree-compiler, evtest, spi-tools or sfdisk. |
+
+We left the card's packages and peripheral settings unchanged. The
+read-only inspection used the running kernel and sysfs to distinguish
+the two MMC devices. Selecting the first partition labelled `resource`
+would have been ambiguous with both media inserted.
+
+### SD checks before shutdown
+
+From the running Ubuntu system we matched the SD and eMMC identities,
+verified the SD controller and checked p1 through p7 by full length
+and SHA-256. U-Boot, dtbo, resource, kernel, boot and recovery still
+matched the corresponding partitions of the image. The 4 MiB `misc`
+partition, originally all zeroes, now had SHA-256
+`2efd8c7a656603857f2d7fdd4b379bd2ac4b257efba71692930c056c21b7c055`.
+This difference was observed after boot. All bytes had matched before
+the first restart. We recorded the change without attributing it to a
+particular boot component.
+
+The minimal installation provided `lsblk` and `blockdev`. We used
+those tools in the privileged check without adding the missing
+`sfdisk` package.
