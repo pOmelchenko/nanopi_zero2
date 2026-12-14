@@ -203,6 +203,16 @@ class InstallerTests(unittest.TestCase):
         self.builder.assert_not_called()
         self.flush.assert_not_called()
 
+    def test_restore_when_spi_driver_failed_to_load(self):
+        self.install("--touch")
+        self.put(self.spi / "status", "okay\0")
+        (self.spi / "touchscreen@1").mkdir()
+        with self.assertRaisesRegex(ValueError, "spidev1.0"):
+            self.install("--touch")
+        self.install("--rollback", self.saved().name)
+        self.assertEqual(self.dev.read_bytes(), self.original)
+        self.assertFalse(self.g.MODULE.exists())
+
     def test_rollback_before_reboot(self):
         self.install("--touch")
         self.install("--rollback", self.saved().name)

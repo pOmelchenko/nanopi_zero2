@@ -50,7 +50,6 @@ def board():
     check(status in (b"disabled\0", b"okay\0"), "Неизвестный статус SPI1")
     if status == b"disabled\0":
         return STOCK
-    check((DEV / "spidev1.0").is_char_device(), "Нет spidev1.0")
     return TOUCH if (spi / "touchscreen@1").is_dir() else DISPLAY
 
 
@@ -264,6 +263,9 @@ def apply_change(args, target, current, wanted, before, after):
 
 def run(args):
     live = board()
+    # A missing SPI driver is a reason to roll back a known image.
+    if live != STOCK and not args.rollback:
+        check((DEV / "spidev1.0").is_char_device(), "Нет spidev1.0")
     target = identify(args.media)
     with device(target) as fd:
         current = read_image(fd)
