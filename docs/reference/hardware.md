@@ -21,7 +21,7 @@ DC    = FPC 25 = GPIO4_C6 = gpiochip4 линия 22
 
 ## Рабочая распиновка дисплея
 
-Одна и та же схема используется в Armbian и официальной FriendlyElec Ubuntu:
+Одна схема подходит для [четырёх проверенных систем](os-matrix.md).
 
 ```mermaid
 flowchart LR
@@ -110,8 +110,10 @@ flowchart LR
 | `T_IRQ` | 4 | GPIO4_A4, gpiochip4 линия 4, активный низкий уровень |
 
 `SDO/MISO` самого дисплея оставлять отключённым: FPC20 нужен `T_DO`, а вывод
-кадра идёт только по TX. Совместная работа проверена на Ubuntu: дисплей на
-SPI1 CS0 (`/dev/spidev1.0`), XPT2046 на CS1 через `ads7846`, IRQ на FPC4.
+кадра идёт только по TX. Для дисплея на SPI1 CS0 в FriendlyElec используют `/dev/spidev1.0`,
+в Armbian — `/dev/spidev0.0`. XPT2046 работает на CS1 через `ads7846`, IRQ на FPC4.
+
+[Проверить дисплей](../guides/peripherals/display.md) · [Подключить тачскрин](../guides/peripherals/touchscreen.md) · [Подключить кнопку](../guides/peripherals/button.md)
 
 <a name="полная-распиновка-30-pin-fpc"></a>
 

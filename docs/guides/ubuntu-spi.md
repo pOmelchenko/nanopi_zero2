@@ -1,5 +1,7 @@
 # FriendlyElec Ubuntu 24.04: ILI9341 и XPT2046
 
+В примерах SSH и SCP откройте Bash на компьютере и задайте адрес платы командой `read -r -p "Адрес платы: " BOARD`. Сверьте пользователя и отпечаток SSH при первом входе.
+
 Для официального `ubuntu-noble-core-arm64` проверены Ubuntu 24.04.3, ядро
 `6.1.141 #27`, eMMC и Python 3.12.3. Процедура включает SPI1 в заводской системе
 для ILI9341 и при необходимости XPT2046. Совместную работу после перезагрузки
@@ -47,9 +49,9 @@
 
 ```bash
 scp tools/target/enable_spi1.sh \
-  pi@192.168.1.88:/home/pi/
+  "pi@${BOARD:?Укажите адрес платы}":/home/pi/
 
-ssh -t pi@192.168.1.88 \
+ssh -t "pi@${BOARD:?Укажите адрес платы}" \
   'sudo bash /home/pi/enable_spi1.sh'
 ```
 
@@ -59,7 +61,7 @@ ssh -t pi@192.168.1.88 \
 перезагрузиться:
 
 ```bash
-ssh -t pi@192.168.1.88 \
+ssh -t "pi@${BOARD:?Укажите адрес платы}" \
   'sudo bash /home/pi/enable_spi1.sh --install --reboot'
 ```
 
@@ -68,7 +70,7 @@ CS1, MISO и T_IRQ подключены по [схеме](../reference/hardware.
 используйте следующую команду.
 
 ```bash
-ssh -t pi@192.168.1.88 \
+ssh -t "pi@${BOARD:?Укажите адрес платы}" \
   'sudo bash /home/pi/enable_spi1.sh --touch --install --reboot'
 ```
 
@@ -170,7 +172,7 @@ apt-cache policy python3-pil python3-spidev
 
 ```bash
 scp tools/target/test_ili9341.py \
-  pi@192.168.1.88:/home/pi/
+  "pi@${BOARD:?Укажите адрес платы}":/home/pi/
 ```
 
 <a name="check-the-full-pattern-at-500-khz"></a>
@@ -222,9 +224,9 @@ PWM0, PWM1 и PWM2 управляют питанием GPU, CPU и логики.
 
 ```bash
 scp tools/target/test_ili9341.py tools/target/test_xpt2046.py \
-  pi@192.168.1.88:/home/pi/
+  "pi@${BOARD:?Укажите адрес платы}":/home/pi/
 
-ssh -t pi@192.168.1.88 \
+ssh -t "pi@${BOARD:?Укажите адрес платы}" \
   'sudo /opt/ili9341/bin/python /home/pi/test_xpt2046.py --speed 500000'
 ```
 

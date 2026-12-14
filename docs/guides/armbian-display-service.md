@@ -163,7 +163,7 @@ for path in paths:
             print("denied", os.getuid(), path, mode)
         else:
             os.close(fd)
-            raise SystemExit("unexpected access to " + path)
+            raise SystemExit("Непредусмотренный доступ к " + path)
 PY
   done
 )

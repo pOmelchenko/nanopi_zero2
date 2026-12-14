@@ -8,17 +8,10 @@
 только недостающие функции. Конечный результат — плата с работающей
 периферией, которая загружается с eMMC самостоятельно.
 
-| Порядок | ОС и задача | Что загрузить с microSD | Как установить на eMMC |
-| --- | --- | --- | --- |
-| 1 | [Armbian Debian 13](armbian-debian.md) · [№28](https://github.com/pOmelchenko/nanopi_zero2/issues/28) | Trixie Minimal | [Перенос работающей ОС](card.md#migrate) |
-| 2 | [Armbian Ubuntu 26.04](armbian-ubuntu.md) · [№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) | Resolute Minimal | [Перенос работающей ОС](card.md#migrate) |
-| 3 | [FriendlyElec Debian 13](friendlyelec-debian.md) · [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) | Trixie Core, образ `-sd-` | [Штатный eFlasher](eflasher.md) |
-| 4 | [FriendlyElec Ubuntu 24.04](friendlyelec-ubuntu.md) · [№29](https://github.com/pOmelchenko/nanopi_zero2/issues/29) | Noble Core, образ `-sd-` | [Штатный eFlasher](eflasher.md) |
-
-[Прямая запись по USB-C](usb.md) проходит отдельно в [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
-Её результат не влияет на приёмку этих четырёх установок. [Первый прогон Armbian Debian](../../reference/validation/README.md#clean-armbian-debian)
-подтвердил перенос чистой системы. Состояние проверки каждого маршрута
-указано в [матрице](../../reference/os-matrix.md).
+Особенности повторной проверки зависят от образа. Откройте дополнение для
+[Armbian Debian](armbian-debian.md), [Armbian Ubuntu](armbian-ubuntu.md),
+[FriendlyElec Debian](friendlyelec-debian.md) или [FriendlyElec Ubuntu](friendlyelec-ubuntu.md).
+[Прямую запись по USB-C](usb.md) проверяем отдельно в [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
 
 ## 1. Подготовить стенд
 
@@ -153,11 +146,10 @@ SSH по ключу и Wi-Fi при наличии адаптера. Не отк
 Скопируйте блок в рабочие записи. В итоговый [журнал](../../reference/validation/README.md)
 включите только проверенные данные.
 
-For the [maintenance comparison](../../reference/os-matrix.md#changing-peripherals-after-installation),
-record which settings can be changed independently, which files or
-partitions must be saved and rewritten, and what worked on the stock OS.
-Distinguish a saved copy from a verified restore followed by boot and SSH.
-Use the actual release and route for each result.
+Для [сравнения способов настройки](../../reference/os-matrix.md#changing-peripherals-after-installation)
+запишите, что заработало сразу, какие параметры можно изменить независимо,
+какие файлы и разделы нужно сохранять и перезаписывать. Различайте наличие
+копии и фактический возврат с проверкой загрузки и SSH. Укажите конкретную сборку.
 
 ```text
 Дата, задача, ревизия инструкции и инструментов:
@@ -171,7 +163,7 @@ eMMC без карты: холодный старт, ОС, ядро, DTB, кор
 SSH и проверенные интерфейсы:
 До настройки: SPI, GPIO, устройства ввода, тепловые зоны, zram:
 Для каждой функции: исходное состояние → причина → команда/файл → проверка → отмена:
-Maintenance (independent changes, saved files, rewritten partitions, verified rollback)
+Независимые изменения, сохранённые файлы, перезаписанные разделы, проверка отката:
 Таблица и текст глазами оператора, касания, кнопка, совместный тест, температура:
 Перезагрузка, холодный старт, повтор по инструкции:
 Ограничения, ошибки, фактически проверенный откат, следующий шаг:

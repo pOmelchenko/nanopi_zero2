@@ -12,7 +12,7 @@
   На карте уже работают [дисплей, тачскрин и кнопка](armbian-spi.md).
   Начните с [определения обоих носителей](#identify-both-media).
 
-[Ubuntu 26.04 Minimal · #7](armbian-ubuntu.md) · [SD → eMMC, Ubuntu boot hashes](../reference/validation/armbian-ubuntu-2026-12-14.md#first-login-and-transfer)
+[Ubuntu 26.04 Minimal · #7](installation/armbian-ubuntu.md) · [Перенос и хеши загрузочных файлов Ubuntu](../reference/validation/armbian-ubuntu-2026-12-14.md#first-login-and-transfer)
 
 **Установка заменяет всю таблицу разделов и содержимое eMMC.**
 При проверке уже установленной ОС без переустановки переходите
@@ -22,7 +22,7 @@
 
 ## Перенос до подключения периферии
 
-Для [чистого образа Debian 13](../development/clean-images/armbian-debian.md)
+Для [Debian 13](installation/armbian-debian.md) и [Ubuntu 26.04](installation/armbian-ubuntu.md)
 пройдите первый вход на карте. Проверьте два сеанса SSH после перезагрузки.
 Для Wi-Fi убедитесь, что используете адрес беспроводного интерфейса
 и тот же ключ узла. Сравните `locale`, `localectl status` и `timedatectl`
@@ -160,9 +160,35 @@ grep -E '^(ddbr/|root/nanopi-button-demo/|etc/nanopi-qualification|root/qualific
 области eMMC, в `$INSTALL_EXCLUDE` — расширенный список исключений.
 Не подставляйте раздел, карту, аппаратную загрузочную область или номер из журнала.
 
-```text
-export INSTALL_EXCLUDE
-/usr/bin/armbian-install install --target "$EMMC" --boot emmc --fs ext4 --yes
+```bash
+(
+  set -euo pipefail
+  : "${EMMC:?Укажите проверенную eMMC}" "${INSTALL_EXCLUDE:?Укажите список исключений}"
+  [[ $EMMC =~ ^/dev/mmcblk[0-9]+$ ]]
+  test -b "$EMMC"
+  test -s "$INSTALL_EXCLUDE"
+  test "$(cat "/sys/block/${EMMC##*/}/device/type")" = MMC
+  for path in / /boot/armbianEnv.txt; do
+    src=$(findmnt -no SOURCE -T "$path")
+    parent=$(lsblk -dnro PKNAME "$src")
+    test "$(cat "/sys/block/$parent/device/type")" = SD
+  done
+  mounts=$(lsblk -nrpo MOUNTPOINTS "$EMMC")
+  test -z "$mounts"
+  if grep -Fq "$EMMC" /proc/swaps; then exit 1; fi
+  devices=$(lsblk -nrpo NAME "$EMMC")
+  while read -r device; do
+    holders="/sys/class/block/${device##*/}/holders"
+    test -d "$holders"
+    used=$(ls -A "$holders")
+    test -z "$used"
+  done <<<"$devices"
+  lsblk -bo NAME,TYPE,SIZE,MOUNTPOINTS "$EMMC"
+  read -r -p 'Для стирания повторите полный путь к eMMC: ' confirm
+  test "$confirm" = "$EMMC"
+  export INSTALL_EXCLUDE
+  /usr/bin/armbian-install install --target "$EMMC" --boot emmc --fs ext4 --yes
+)
 ```
 
 Используйте сеанс, который сохранится при разрыве SSH. Дождитесь успешного
@@ -182,7 +208,7 @@ export INSTALL_EXCLUDE
 ```bash
 (
   set -eu
-  : "${EMMC:?identify the eMMC}" "${ROOT_PART:?identify the new root}"
+  : "${EMMC:?Укажите eMMC}" "${ROOT_PART:?Укажите новый корневой раздел}"
   test "$(lsblk -dnro PKNAME "$ROOT_PART")" = "${EMMC##*/}"
   test -z "$(lsblk -nrpo MOUNTPOINTS "$EMMC")"
   loader=/usr/lib/linux-u-boot-current-nanopi-zero2

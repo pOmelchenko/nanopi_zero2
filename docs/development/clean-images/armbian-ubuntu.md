@@ -1,22 +1,15 @@
 # Armbian Ubuntu Minimal с microSD на eMMC
 
-[№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [Маршруты](README.md) · [Матрица](../../reference/os-matrix.md)
+[№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) · [Методика](README.md) · [Матрица](../../reference/os-matrix.md)
+
+[Пошаговое руководство](../../guides/installation/armbian-ubuntu.md) · [Результаты первого прогона](../../reference/validation/armbian-ubuntu-2026-12-14.md) · [Бланк повторной проверки](README.md#record)
 
 ## Resolute Minimal · 26.11.0-trunk.137
 
-- [Installation and device setup](../../guides/armbian-ubuntu.md)
-- [2026-12-14 · Image verification, SD, eMMC and test results](../../reference/validation/armbian-ubuntu-2026-12-14.md)
-- [Shared procedure](README.md) · [Hardware checks](checks.md)
+Сверьте имя архива, подпись, SHA-256 архива и распакованного образа. Если каталог изменился, сначала запишите сведения о новом кандидате. Сопоставьте версию установщика, загрузчик, ядро, DTB и пакеты Python с испытанным выпуском. Особое внимание уделите API GPIO v2. Выполните [общие аппаратные проверки](checks.md).
 
-Use the verified archive linked in the guide. Record the filename, both
-digests and the signature verification. If the catalog changes, record the
-new candidate before testing. Compare the installer, loader, kernel, DTB
-and Python packages to the recorded release before reusing its steps.
+<a name="remaining-verification"></a>
 
-## Remaining verification
+## Что осталось проверить
 
-Replay the published guide independently from the stock archive on a
-fixture approved for replacement. Link the exact guide revision, record
-both baselines and compare the deviations. Reapplying overlays verifies
-the peripheral setup only. Direct USB-C installation belongs to
-[#31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
+Независимо повторите весь путь по опубликованной инструкции с чистого архива на стенде, где разрешена замена данных. Укажите точную ревизию инструкции и исходные состояния обеих систем. Сравните отклонения. Повторное включение наложений подтверждает только настройку периферии. Установка по USB-C относится к [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).

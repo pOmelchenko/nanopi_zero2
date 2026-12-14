@@ -1,49 +1,24 @@
 # Разработка и квалификация NanoPi Zero2
 
-Начните с [методики чистой установки](clean-images/README.md) и
-[матрицы ОС](../reference/os-matrix.md). [План №26](https://github.com/pOmelchenko/nanopi_zero2/issues/26)
-объединяет [Armbian Debian](clean-images/armbian-debian.md),
-[FriendlyElec Ubuntu](clean-images/friendlyelec-ubuntu.md),
-[FriendlyElec Debian](clean-images/friendlyelec-debian.md) и
-[Armbian Ubuntu](clean-images/armbian-ubuntu.md).
-Для всех четырёх ОС проверяем рабочую microSD, установку на eMMC через
-[armbian-install](clean-images/card.md#migrate) или [штатный eFlasher](clean-images/eflasher.md),
-затем работу без карты. [Прямую установку по USB-C](clean-images/usb.md)
-проверяем независимо в [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
-
-## Результаты прежних испытаний
-
-- [Восстановление с microSD](../reference/validation/README.md#resource-recovery-from-microsd) ([№5](https://github.com/pOmelchenko/nanopi_zero2/issues/5)) проверено только для раздела `resource` на eMMC в Ubuntu.
-- [Установка SPI в Ubuntu](../reference/validation/README.md#ubuntu-installer-on-microsd) ([№4](https://github.com/pOmelchenko/nanopi_zero2/issues/4)) проверена на чистых системах на microSD и при повторном запуске.
-- [Сравнение режимов дисплея](../reference/validation/README.md#ili9341-transfer-comparison) ([№13](https://github.com/pOmelchenko/nanopi_zero2/issues/13)) объясняет выбор 500 кГц и ограничения опытов на 1 МГц.
-- [Armbian на microSD](../reference/validation/README.md#armbian-on-microsd) ([№6](https://github.com/pOmelchenko/nanopi_zero2/issues/6)) охватывает Debian 13, два варианта наложения на дерево устройств и работу тачскрина при обновлении экрана после перезагрузки.
-- [Перенос на eMMC](../reference/validation/README.md#armbian-on-emmc) ([№19](https://github.com/pOmelchenko/nanopi_zero2/issues/19)) проверен холодным стартом без карты. Полное восстановление Ubuntu ещё не проверяли.
-
-## Сборочные варианты
-
-- [Полный eFlasher-образ Ubuntu](ubuntu-image.md): сборка полного комплекта и его аппаратная установка не выполнены.
-- The [custom Debian build](friendlyelec-debian.md) has source checks only.
-  The [stock Debian 13 run](../reference/validation/friendlyelec-debian-2026-12-14.md#first-standalone-boot)
-  verified the vendor installation, display, inputs and peripheral rollback.
+Для установки выберите [проверенную сборку и её руководство](../reference/os-matrix.md). Для испытания нового выпуска или независимого повтора начните с [методики](clean-images/README.md).
 
 ## Незавершённые проверки
 
-| Направление | Что проверить |
-| --- | --- |
-| XPT2046 в FriendlyElec Ubuntu | [Проверки по девяти точкам и за пять минут](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165) выявили разделение касаний и два выхода за диапазон Y. Учтите это при распознавании жестов |
-| Armbian | Измерить нагрузку от прерываний при длительной работе. Повторить калибровку и длительные тесты на выбранной сборке. Оценки точности и времени из Ubuntu относятся только к ней |
-| FriendlyElec Debian | [Replay the guide including a stock eMMC cold start](../guides/friendlyelec-debian.md#install-the-emmc-system) · [Early tap overrun](../reference/validation/friendlyelec-debian-2026-12-14.md#early-taps-during-a-display-transfer) |
-| Armbian Ubuntu | [Resolute Minimal · GPIO v2](../reference/validation/armbian-ubuntu-2026-12-14.md#ubuntu-packages-and-spi) · [#7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) |
+- [Независимый повтор четырёх установок](https://github.com/pOmelchenko/nanopi_zero2/issues/26). Для [Debian от FriendlyElec](clean-images/friendlyelec-debian.md) отдельно зафиксируйте холодный старт до включения периферии.
+- [Запись на eMMC по USB-C](clean-images/usb.md) — отдельная задача [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
+- Для длительной работы измерьте нагрузку от прерываний на выбранной Armbian. Для XPT2046 учитывайте [ранние касания при передаче кадра](../reference/validation/friendlyelec-debian-2026-12-14.md#early-taps-during-a-display-transfer) и [разрывы контакта и выходы за диапазон Y](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165).
+
+## Сборочные варианты
+
+Собственные образы eFlasher и штатные установщики производителя проверяются отдельно. Для [Ubuntu](ubuntu-image.md) описана подготовка комплекта. Для [Debian](friendlyelec-debian.md) проверяли исходные файлы. Установка собственных сборок на плату пока не подтверждена.
 
 ## Как оформлять результат
 
-Для каждой процедуры запишите модель платы и периферии, образ ОС, версии ядра
-и SDK, коммит исходников, команды, хеши, результат, границы проверки и способ
-восстановления. Укажите по отдельности подготовку команд, сборку и запуск на плате.
+Заполните [протокол](clean-images/README.md#record). Разделите подготовку, сборку, запуск на плате и проверку восстановления. Сохраните исходные файлы, резервные копии и журналы вне Git. Укажите версии, проверенные команды, хеши и ограничения. После испытаний обновите соответствующее руководство и ссылки в матрице.
 
-После проверки на плате оформите руководство в `docs/guides/`, запишите результат
-в `docs/reference/validation/` и обновите матрицу ОС. Храните образы, резервные
-копии и журналы вне Git. В документации оставьте описание и контрольные суммы.
+## Результаты прежних испытаний
+
+[Журнал испытаний](../reference/validation/README.md) хранит измерения и условия, в которых их получили.
 
 <a name="qualification-issues"></a>
 
