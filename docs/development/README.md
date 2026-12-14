@@ -8,15 +8,21 @@
 2. Для повторной установки с карты возьмите [общую методику](clean-images/README.md) и дополнение для своего образа. Для USB-C используйте [отдельный план](clean-images/usb.md).
 3. Запишите, что наблюдали на плате и какие проверки выполнили только на компьютере. В разделе [проверки устройств](clean-images/checks.md) есть порядок действий для оператора.
 
+## Итоги установок с microSD
+
+В [серии №26](https://github.com/pOmelchenko/nanopi_zero2/issues/26) на одной NanoPi Zero2 проверили четыре системы. Каждую установили с чистого образа и проверили холодный старт с eMMC без карты при подключённой периферии. Для [Debian от FriendlyElec](clean-images/friendlyelec-debian.md) до настройки зафиксировали только автоматический перезапуск.
+
 ## Незавершённые проверки
 
-- [Независимый повтор четырёх установок](https://github.com/pOmelchenko/nanopi_zero2/issues/26). Для [Debian от FriendlyElec](clean-images/friendlyelec-debian.md) отдельно зафиксируйте холодный старт до включения периферии.
 - [Запись на eMMC по USB-C](clean-images/usb.md) — отдельная задача [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
 - Для длительной работы измерьте нагрузку от прерываний на выбранной Armbian. Для XPT2046 учитывайте [ранние касания при передаче кадра](../reference/validation/friendlyelec-debian-2026-12-14.md#early-taps-during-a-display-transfer) и [разрывы контакта и выходы за диапазон Y](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165).
 
 ## Сборочные варианты
 
-Собственные образы eFlasher и штатные установщики производителя проверяются отдельно. Подготовка собственного [комплекта Ubuntu](ubuntu-image.md) отложена в [№8](https://github.com/pOmelchenko/nanopi_zero2/issues/8). Для [собственного комплекта Debian](friendlyelec-debian.md) проверяли исходные файлы. В [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) использовали штатный установщик Debian. Установка собственных сборок на плату пока не подтверждена.
+В испытаниях [Ubuntu](https://github.com/pOmelchenko/nanopi_zero2/issues/29) и [Debian](https://github.com/pOmelchenko/nanopi_zero2/issues/9) использовали штатные установщики FriendlyElec.
+
+- [Собственный eFlasher для Ubuntu](ubuntu-image.md) не планируется. [Задачу №8](https://github.com/pOmelchenko/nanopi_zero2/issues/8) закрыли без сборки и испытаний на плате.
+- Для [собственного комплекта Debian](friendlyelec-debian.md) проверили исходные файлы. Установку этого комплекта на плату не проверяли.
 
 ## Как оформлять результат
 
