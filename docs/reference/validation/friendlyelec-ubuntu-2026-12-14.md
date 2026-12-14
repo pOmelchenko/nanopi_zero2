@@ -483,9 +483,11 @@ timeouts.
 The board sent 1,539 updates of a 160 × 32 pixel area in 300.033 s
 at 500 kHz, averaging 5.13 updates per second. The operator saw
 continuous bar movement and counters T1 and B1. The independent
-reader observed one 4.982 s finger contact and one 1.146 s button
+reader observed one 4.981 s finger contact and one 1.146 s button
 press inside it. Twenty-four region transfers began and ended
-inside the contact. No further contacts or presses were observed.
+inside the contact. We used the evdev timestamps for durations and
+the reader's monotonic clock to compare the contact with region
+transfers. No further contacts or presses were observed.
 
 | Observation | Result |
 | --- | ---: |
