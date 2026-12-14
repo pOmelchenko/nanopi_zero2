@@ -16,8 +16,9 @@
 | 4 | [Armbian Ubuntu 26.04](armbian-ubuntu.md) · [№7](https://github.com/pOmelchenko/nanopi_zero2/issues/7) | Resolute Minimal | [Перенос работающей ОС](card.md#migrate) |
 
 [Прямая запись по USB-C](usb.md) проходит отдельно в [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
-Её результат не влияет на приёмку этих четырёх установок. Все страницы
-раздела — планы испытаний. Ранее проверенные конфигурации указаны в журнале.
+Её результат не влияет на приёмку этих четырёх установок. [Первый прогон Armbian Debian](../../reference/validation/README.md#clean-armbian-debian)
+подтвердил перенос чистой системы. Состояние проверки каждого маршрута
+указано в [матрице](../../reference/os-matrix.md).
 
 ## 1. Подготовить стенд
 
