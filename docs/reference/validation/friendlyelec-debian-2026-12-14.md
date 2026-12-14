@@ -383,7 +383,7 @@ The operator reported tapping again when some targets failed to advance.
 The independent reader saw 21 press/release pairs for 18 accepted
 samples. The additional contacts were near B5 (120, 160), B8 (120, 18)
 and B9 (18, 18). The time from the first release to the next press
-was about 9.44, 7.83 and 4.80 s respectively. The operator did not
+was about 9.43, 7.83 and 4.80 s respectively. The operator did not
 separately count each retry. These pairs do not establish contact bounce.
 
 In the [tested script](https://github.com/pOmelchenko/nanopi_zero2/blob/c8dfcfaa79a3d6c7c7b5830bfe4855431b6d8ad4/tools/target/test_xpt2046.py#L182-L191),
@@ -414,7 +414,7 @@ The test displayed the same full frames at 500 kHz.
 
 | Target | Full-frame transfer | First press read relative to frame end | Concurrent / delayed input records | Concurrent / delayed result |
 | --- | ---: | ---: | ---: | --- |
-| Center (120, 160) | 2.852 s | +6.047 s | 184 / 184 | Same sample |
+| Center (120, 160) | 2.851 s | +6.047 s | 184 / 184 | Same sample |
 | Top center (120, 18) | 2.852 s | +0.001 s | 145 / 145 | Same sample |
 | Top left (18, 18) | 2.872 s | −1.347 s | 151 / 25 | Accepted / missing press |
 
@@ -431,6 +431,55 @@ the concurrent reader during the same transfer. The earlier grid run
 lacked per-reader overrun traces, so its three retries cannot each be
 attributed to this mechanism. For the unmodified script, wait for the
 terminal's `TARGET` line before tapping the cross.
+
+## Button
+
+The operator confirmed four physical presses without touching the
+panel, four with a finger on the panel and a final yellow eight.
+The counter showed all integers from one to eight. An independent
+reader saw exactly eight complete `KEY_PROG1` pairs with no repeat
+values. The fourth press in each group was a hold.
+
+| Counter range | First three press durations in seconds | Hold in seconds | Contact |
+| --- | --- | ---: | --- |
+| 1–4 | 1.557, 1.556, 1.630 | 4.137 | None |
+| 5–8 | 1.509, 1.500, 1.466 | 4.910 | All four inside one 14.929 s touch |
+
+Both inputs were quiet for at least ten seconds before and after the
+series. Neither SPI device added errors or timeouts. The sensor read
+40.306–42.667 °C over the 68.01 s observation window.
+
+## Shared SPI and temperature
+
+We updated a moving bar and two counters in a 160 × 32 region on
+CS0 at 500 kHz. A separate observer read both evdev inputs and sampled
+SPI counters and `soc-thermal` roughly once per second. The operator
+reported continuous visible motion during contact and final counters
+`T1 B1`. Both the application and the independent reader saw one touch
+and one button press. The button press and release fell within the
+6.501 s finger contact.
+
+| Measurement | Result |
+| --- | --- |
+| Partial region updates | 1,539 in 300.167 s, about 5.13 per second |
+| Time inside `show_region`, median / p95 / max | 193.00 / 193.70 / 199.56 ms |
+| Longest interval between update completions | 202.24 ms |
+| Updates fully within contact | 31 |
+| Updates fully within the 1.816 s button press | 8 |
+| New errors or timeouts | 0 on both SPI devices |
+| Temperature range | 40.306–42.111 °C |
+
+The region timings exclude the initial full screen and final status
+image. They describe partial updates only. We compared input timestamps
+with monotonic transfer intervals using the range of measured offsets
+between wall and monotonic time. The offset spread was under 0.04 ms.
+We counted a complete transfer only if both endpoints fell inside the
+input interval across that entire range. The 325.01 s observer window
+included more than ten seconds of quiet input before and after the
+action. No repeat events occurred.
+
+This test read both inputs throughout the run. Its successful result
+does not remove the [reader overrun during full-frame targets](#early-taps-during-a-display-transfer).
 
 ## Maintenance
 

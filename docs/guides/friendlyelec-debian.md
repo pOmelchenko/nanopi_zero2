@@ -439,11 +439,10 @@ On the next restart, **before any manual module load**, check the
 A working input immediately after `modprobe` tests the running kernel.
 It takes a new boot to verify the persistent configuration.
 
-For rollback, remove only the file created in this step after confirming
-it still contains exactly the line `ads7846`. Preserve any pre-existing
-configuration. Removing the file changes future boots. Restore the
-saved `resource` separately to undo the device tree change, verify the
-full readback and check the next boot.
+For [rollback](#restore-the-original-peripheral-settings), set aside only
+the file created in this step after confirming it still contains exactly
+the line `ads7846`. Preserve any pre-existing configuration. Changing
+the file affects future boots. The device tree is stored separately.
 
 ## Measure touch accuracy
 
@@ -472,3 +471,76 @@ let it run until at least ten seconds after the last release.
 
 This leaves the system calibration unchanged. Keep the final coordinates
 from each press separate from any median-based measurements.
+
+## Check the switch with and without contact
+
+Find the one `NanoPi Zero2 header button` entry under
+`/sys/class/input/event*/device/name`. Check that it uses GPIO1_B4
+and reports `KEY_PROG1`. Record the current event paths for the
+switch and the touchscreen. Keep separate readers running without a
+grab while the counter owns the display. On this installation the
+operator could use `evtest` from two separate terminals. Select each
+input by its current name. Start at least ten seconds before touching
+the fixture.
+
+Run the counter in a third terminal from the trusted tools directory.
+It loads `button_counter.py` and `test_ili9341.py` from that directory.
+
+```bash
+sudo /usr/bin/python3 -Bu button_display.py --bus 1 --speed 500000
+```
+
+Wait for the ready message and the zero card. Give the panel time to
+finish each partial update.
+
+1. Make three short presses about two seconds apart and one hold of
+   about three seconds. Confirm a count of four.
+2. Hold a finger anywhere on the panel and repeat those four presses.
+   Release the last press before lifting the finger. Expect a yellow
+   card with an eight. No stylus aiming is needed in this step.
+3. Leave both inputs idle for ten seconds. Stop the counter and the
+   readers with Ctrl+C. Compare the eight press and release pairs with
+   the eight displayed counts. Check that the last four complete pairs
+   fall inside the same `BTN_TOUCH` interval.
+
+Use the [shared SPI test](../development/clean-images/checks.md#mixed-partial-updates)
+to check continuous updates separately. A single press during that test
+does not replace the two four-press series.
+
+## Restore the original peripheral settings
+
+This procedure assumes a working eMMC boot and Ethernet access. It
+tests returning the boot configuration to stock on the installed
+Debian release. The OS, accounts and installed packages stay on eMMC.
+A failed boot instead requires [independent recovery media](troubleshooting.md#restore-the-emmc-resource-partition-from-microsd).
+Do not insert an eFlasher card to recover a single partition.
+
+Get approval for the two changes before starting. Stop the display
+and input programs and save their results outside the board. Files
+in `/run` disappear on reboot. Keep the eMMC backup and the known
+working combined image off the device.
+
+1. Recheck the [boot and partition conditions](#enable-and-check-the-display-on-emmc).
+   Confirm that the installed partition matches the working `all.img`.
+   Confirm that the proposed stock file matches the original 16 MiB
+   backup taken from the same board. Record its full digest.
+2. Write the stock copy to the verified resource partition. After
+   readback matches, move the dedicated module file created in
+   [the autoload step](#keep-the-driver-available-after-reboot) aside
+   so it has no `.conf` suffix. Check its contents and ensure the
+   destination is unused before moving it. Leave other entries intact.
+3. Reboot without a card. Verify a new boot ID, Ethernet SSH, the
+   eMMC root and data partitions and the full stock partition contents.
+   Expect disabled SPI1, no CS0 display device, no CS1 touchscreen and
+   no header button. The two stock ADC inputs should remain. If the
+   board differs, stop and investigate before writing again.
+4. To return to the tested setup, repeat the GPIO, module and partition
+   checks, then reverse the transition from stock to `all.img`. Check
+   the complete readback before restoring the saved module file to
+   its original name and rebooting.
+5. On Ethernet, verify a new boot ID and check the presence of both
+   input devices, the CS0 and CS1 drivers and the temperature sensor.
+   Do this before using `modprobe`. Run the [short check](../development/clean-images/checks.md#short-check)
+   with five stylus taps, a separate finger contact with one button
+   press, readable text and the full pattern. Repeat it after a clean
+   shutdown and a power-disconnected start with no SD card.
