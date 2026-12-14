@@ -1,5 +1,7 @@
 # Нативная сборка resource.img на NanoPi Zero2
 
+В примерах SSH и SCP откройте Bash на компьютере и задайте адрес платы командой `read -r -p "Адрес платы: " BOARD`. Сверьте пользователя и отпечаток SSH при первом входе.
+
 Подготовка DTB на официальной Ubuntu 24.04.3 с ядром `6.1.141 #27`.
 Сборку на плате, запись, обратное чтение и запуск дисплея проверили 01.08.2026.
 Хеши и результаты приведены в [журнале испытаний](../reference/validation/README.md). Пути `tools/` отсчитываются
@@ -13,11 +15,11 @@
 
 ```bash
 scp tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1.patch \
-  pi@192.168.1.88:/home/pi/
+  "pi@${BOARD:?Укажите адрес платы}":/home/pi/
 
 # Вместо предыдущего файла для уже подключённого тачскрина:
 # scp tools/dependencies/friendlyelec-kernel/official-friendlyelec-spi1-touch.patch \
-#   pi@192.168.1.88:/home/pi/
+#   "pi@${BOARD:?Укажите адрес платы}":/home/pi/
 ```
 
 На NanoPi установите инструменты и получите исходники ядра производителя.

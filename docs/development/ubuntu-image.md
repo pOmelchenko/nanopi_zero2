@@ -1,5 +1,7 @@
 # Полный eFlasher-образ FriendlyElec Ubuntu
 
+В примерах SSH и SCP откройте Bash на компьютере и задайте адрес платы командой `read -r -p "Адрес платы: " BOARD`. Сверьте пользователя и отпечаток SSH при первом входе.
+
 Для проверки штатного образа с нуля выберите [установку Ubuntu с microSD через штатный eFlasher](clean-images/friendlyelec-ubuntu.md).
 Сборка своего образа — отдельный опыт.
 
@@ -122,7 +124,7 @@ UART и загрузочной карты восстановления.
 
 ```bash
 scp ubuntu-noble-core-arm64/resource.img \
-  pi@192.168.1.88:/home/pi/resource.img.new
+  "pi@${BOARD:?Укажите адрес платы}":/home/pi/resource.img.new
 ```
 
 На обследованной плате `resource` — `/dev/mmcblk2p4`. Перед записью проверьте

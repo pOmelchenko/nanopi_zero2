@@ -1,20 +1,16 @@
 # FriendlyElec Debian 13: сборочный маршрут SPI1
 
+В примерах SSH и SCP откройте Bash на компьютере и задайте адрес платы командой `read -r -p "Адрес платы: " BOARD`. Сверьте пользователя и отпечаток SSH при первом входе.
+
 **Стадия разработки.** Для зафиксированных исходников проверены DTS, применимость
 патча и скрипты сборки. Изменённый Debian на плате ещё не запускали.
-Для [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) начните со
-[штатного Debian с microSD на eMMC](clean-images/friendlyelec-debian.md).
-Сборка собственного установщика не входит в первый запуск.
+Для [№9](https://github.com/pOmelchenko/nanopi_zero2/issues/9) использовали
+[штатный установщик Debian](../guides/installation/friendlyelec-debian.md).
+Сборка собственного установщика — самостоятельный эксперимент.
 
-Локальные пути `tools/` разрешаются от корня репозитория.
-[Загрузочная схема](../reference/boot.md), [проводка](../reference/hardware.md)
-и [версии исходников](../../tools/dependencies/friendlyelec-kernel/README.md)
-задают входные условия. Для работы на уже проверенной системе выберите
-[FriendlyElec Ubuntu](../guides/ubuntu-spi.md).
-
-Use [500 kHz on this harness](../reference/validation/README.md#ili9341-transfer-comparison).
-For the distribution files, follow the [stock Debian guide](../guides/friendlyelec-debian.md).
-The full image build below is a separate experiment.
+Пути `tools/` указаны от корня репозитория. Сверьте [схему загрузки](../reference/boot.md),
+[проводку](../reference/hardware.md) и [версии исходников](../../tools/dependencies/friendlyelec-kernel/README.md).
+Для проверенной проводки используйте [500 кГц](../reference/validation/README.md#ili9341-transfer-comparison).
 
 ## Официальный Debian 13
 
@@ -119,7 +115,7 @@ gpioinfo /dev/gpiochip4
 Скопируйте скрипт с рабочей станции из корня репозитория.
 
 ```bash
-scp tools/target/test_ili9341.py root@192.168.1.88:/root/
+scp tools/target/test_ili9341.py "root@${BOARD:?Укажите адрес платы}":/root/
 ```
 
 Следующие команды выполните на NanoPi.

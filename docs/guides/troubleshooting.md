@@ -65,7 +65,7 @@ with closing(t.ILI9341("/dev/gpiochip4", 22, 0, 1, 0, 1_000_000, 0)) as display:
     display.initialize()
     for y in range(image.height):
         display.show_region(image.crop((0, y, image.width, y + 1)), 0, y)
-    print("Inspect the complete pattern. Press Ctrl+C to finish.", flush=True)
+    print("Проверьте всю таблицу. Для выхода нажмите Ctrl+C.", flush=True)
     try:
         pause()
     except KeyboardInterrupt:
