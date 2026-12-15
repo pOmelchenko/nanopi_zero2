@@ -7,13 +7,17 @@ import argparse
 import fcntl
 import importlib.util
 import json
+import math
 import os
 import select
 import struct
 import sys
 import time
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from pathlib import Path
+from threading import Event
 
 from PIL import Image, ImageDraw
 
@@ -30,10 +34,17 @@ ABS_PRESSURE = 0x18
 INPUT_EVENT = struct.Struct("llHHi")
 ABS_INFO = struct.Struct("iiiiii")
 TARGETS = ((25, 25), (214, 25), (120, 160), (25, 294), (214, 294))
+GRID = tuple((x, y) for y in (18, 160, 301) for x in (18, 120, 221))
+SIZE = (240, 320)
+BACKGROUND = (8, 20, 48)
+LABEL = (45, 72)
+MISS_RADIUS = 45
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--grid", action="store_true",
+                        help="fit nine points, then validate them in reverse order")
     parser.add_argument("--event", help="event device; auto-detected by default")
     parser.add_argument("--bus", type=int, default=1)
     parser.add_argument("--device", type=int, default=0)
@@ -52,7 +63,10 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path("/tmp/xpt2046-guided-samples.json"),
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout must be positive and finite")
+    return args
 
 
 def load_display_module():
@@ -93,16 +107,34 @@ def read_abs_info(fd: int, axis: int) -> dict[str, int]:
     }
 
 
-def make_target(index: int, target: tuple[int, int], font, success: bool = False):
-    image = Image.new("RGB", (240, 320), (8, 20, 48))
-    draw = ImageDraw.Draw(image)
-    draw.text((8, 150), f"TOUCH {index + 1}/{len(TARGETS)}", font=font, fill="white")
+def make_label(text, font):
+    image = Image.new("RGB", (150, 31), BACKGROUND)
+    ImageDraw.Draw(image).text((75, 15), text, font=font, fill="white", anchor="mm")
+    return image
+
+
+def marker(target: tuple[int, int], success: bool = False):
+    # Render locally so letters from a full-screen label cannot enter the crosshair.
     x, y = target
+    left, top = max(0, x - 25), max(0, y - 25)
+    width = min(SIZE[0], x + 26) - left
+    height = min(SIZE[1], y + 26) - top
+    image = Image.new("RGB", (width, height), BACKGROUND)
+    draw = ImageDraw.Draw(image)
+    x, y = x - left, y - top
     color = (70, 255, 120) if success else (255, 220, 40)
     draw.ellipse((x - 16, y - 16, x + 16, y + 16), outline=color, width=5)
     draw.line((x - 24, y, x + 24, y), fill=color, width=3)
     draw.line((x, y - 24, x, y + 24), fill=color, width=3)
     draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(255, 70, 70))
+    return image, (left, top)
+
+
+def make_target(index: int, target: tuple[int, int], font, success: bool = False):
+    """Full frame for the moving-bar example in the Armbian guide."""
+    image = Image.new("RGB", SIZE, BACKGROUND)
+    image.paste(make_label(f"TOUCH {index + 1}/{len(TARGETS)}", font), LABEL)
+    image.paste(*marker(target, success))
     return image
 
 
@@ -115,13 +147,21 @@ def drain(fd: int) -> None:
             return
 
 
-def read_events(fd: int, timeout: float) -> Iterator[tuple[int, int, int, bool]]:
+def read_events(
+    fd: int, timeout: float, cancelled: Event | None = None
+) -> Iterator[tuple[int, int, int, bool]]:
     """Mark the end of each read so we never query live axes behind buffered events."""
     deadline = time.monotonic() + timeout
     while (remaining := deadline - time.monotonic()) > 0:
-        ready, _, _ = select.select([fd], [], [], remaining)
+        # A failed SPI write or Ctrl+C must not leave the worker waiting for a tap.
+        if cancelled is not None and cancelled.is_set():
+            return
+        wait = remaining if cancelled is None else min(0.1, remaining)
+        ready, _, _ = select.select([fd], [], [], wait)
         if not ready:
-            break
+            if wait == remaining:
+                break
+            continue
         try:
             data = os.read(fd, INPUT_EVENT.size * 64)
         except BlockingIOError:
@@ -145,11 +185,11 @@ def fill_unchanged_axes(fd: int, contact: dict[str, int]) -> None:
         contact.update(missing)
 
 
-def capture_touch(fd: int, timeout: float = 60) -> dict[str, int]:
+def capture_touch(fd: int, timeout: float = 60, cancelled: Event | None = None) -> dict[str, int]:
     contact: dict[str, int] | None = None
     released = False
     dropped = False
-    for event_type, code, value, last_in_read in read_events(fd, timeout):
+    for event_type, code, value, last_in_read in read_events(fd, timeout, cancelled):
         if event_type == EV_SYN and code == SYN_DROPPED:
             # Discard the partial report. Never infer a new tap from a held pen.
             contact = None
@@ -196,78 +236,150 @@ def fit_axis(samples: list[dict[str, int]], event_key: str, pixel_key: str):
     target_sum = sum(target for _, target in points)
     source_squared = sum(source * source for source, _ in points)
     cross = sum(source * target for source, target in points)
-    slope = (count * cross - source_sum * target_sum) / (
-        count * source_squared - source_sum * source_sum
-    )
+    denominator = count * source_squared - source_sum * source_sum
+    if not denominator:
+        raise ValueError(f"Нет разброса координат по оси {event_key}.")
+    slope = (count * cross - source_sum * target_sum) / denominator
     intercept = (target_sum - slope * source_sum) / count
     errors = [abs(slope * source + intercept - target) for source, target in points]
     return {"slope": slope, "intercept": intercept, "max_error_px": max(errors)}
 
 
+def obvious_miss(sample, ranges):
+    """Use only the driver's approximate portrait projection, never the fitted result."""
+    offsets = []
+    for axis, extent in zip(("x", "y"), SIZE):
+        info = ranges[axis]
+        span = info["maximum"] - info["minimum"]
+        if span <= 0:
+            raise ValueError(f"Некорректный диапазон evdev по оси {axis}.")
+        pixel = (sample["event_" + axis] - info["minimum"]) * (extent - 1) / span
+        offsets.append(pixel - sample["pixel_" + axis])
+    return math.hypot(*offsets) > MISS_RADIUS
+
+
+def score(samples, calibration):
+    def residual(sample, axis):
+        fit = calibration[axis]
+        pixel = fit["slope"] * sample["event_" + axis] + fit["intercept"]
+        return pixel - sample["pixel_" + axis]
+
+    errors = [math.hypot(residual(s, "x"), residual(s, "y")) for s in samples]
+    return {
+        "rms_px": math.sqrt(sum(e * e for e in errors) / len(errors)),
+        "max_px": max(errors),
+        "errors_px": errors,
+    }
+
+
+def collect_pass(display, fd, font, targets, ranges, timeout, name):
+    """Read during the yellow write. Only calibration targets may reject a miss."""
+    samples = []
+    region_bytes = 0
+
+    def update(image, origin):
+        nonlocal region_bytes
+        display.show_region(image, *origin)
+        region_bytes += 2 * image.width * image.height
+
+    def read_contact(ready, cancelled, remaining):
+        ready.set()
+        return capture_touch(fd, remaining, cancelled)
+
+    with ThreadPoolExecutor(max_workers=1) as reader:
+        for index, target in enumerate(targets, 1):
+            yellow, origin = marker(target)
+            green, _ = marker(target, success=True)
+            empty = Image.new("RGB", yellow.size, BACKGROUND)
+            number = f"{index}/{len(targets)}"
+            label = f"{name or 'TOUCH'} {number}"
+            update(make_label(label, font), LABEL)
+            deadline = time.monotonic() + timeout
+            while True:
+                drain(fd)
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("Время ожидания мишени истекло.")
+                ready, cancelled = Event(), Event()
+                try:
+                    contact = reader.submit(read_contact, ready, cancelled, remaining)
+                    ready.wait()
+                    update(yellow, origin)
+                    print("TARGET", label if name else number, f"pixel={target}", flush=True)
+                    sample = contact.result()
+                finally:
+                    cancelled.set()
+                sample["pixel_x"], sample["pixel_y"] = target
+                if name == "B" or not obvious_miss(sample, ranges):
+                    break
+                print("RETRY", json.dumps(sample, sort_keys=True), flush=True)
+                update(empty, origin)
+                time.sleep(0.35)
+                update(make_label(f"Повтор {number}", font), LABEL)
+
+            samples.append(sample)
+            print("CAPTURED", json.dumps(sample, sort_keys=True), flush=True)
+            update(green, origin)
+            time.sleep(0.35)
+            update(empty, origin)
+
+    return samples, region_bytes
+
+
+def run_test(display, lcd, fd, args, event_device):
+    ranges = {
+        "x": read_abs_info(fd, ABS_X),
+        "y": read_abs_info(fd, ABS_Y),
+        "pressure": read_abs_info(fd, ABS_PRESSURE),
+    }
+    print("RANGES", json.dumps(ranges, sort_keys=True), flush=True)
+    display.initialize()
+    display.show(Image.new("RGB", SIZE, BACKGROUND))
+    font = lcd.load_font(18)
+    samples, total = collect_pass(display, fd, font, GRID if args.grid else TARGETS,
+                                  ranges, args.timeout, "A" if args.grid else "")
+    calibration = {axis: fit_axis(samples, "event_" + axis, "pixel_" + axis)
+                   for axis in ("x", "y")}
+    result = {"event_device": event_device, "ranges": ranges,
+              "samples": samples, "calibration": calibration}
+    error = score(samples, calibration)
+    if args.grid:
+        # A9 and B1 share a position. Require a second deliberate tap.
+        time.sleep(1)
+        validation, extra = collect_pass(display, fd, font, GRID[::-1], ranges, args.timeout, "B")
+        total += extra
+        result["validation_samples"] = validation
+        result["error_A"] = error
+        error = result["error_B"] = score(validation, calibration)
+        print("ERROR A", json.dumps(result["error_A"], sort_keys=True), flush=True)
+    print("ERROR B" if args.grid else "ERROR", json.dumps(error, sort_keys=True), flush=True)
+    print(f"TARGET_BYTES {total}", flush=True)
+
+    image = Image.new("RGB", SIZE, (10, 80, 35))
+    draw = ImageDraw.Draw(image)
+    draw.text((120, 90), "EVDEV TOUCH", font=lcd.load_font(24), fill="white", anchor="mm")
+    draw.text((120, 132), "OK  9 + 9" if args.grid else "OK  5 / 5",
+              font=lcd.load_font(25), fill="white", anchor="mm")
+    for y, title, key in ((190, "RMS", "rms_px"), (220, "MAX", "max_px")):
+        draw.text((120, y), f"{title}  {error[key]:.2f} px", font=font, fill="white", anchor="mm")
+
+    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    display.show(image)
+    print(f"SAVED {args.output}", flush=True)
+    print("CALIBRATION", json.dumps(calibration, sort_keys=True), flush=True)
+
+
 def main() -> None:
     args = parse_args()
     event_device = args.event or find_event_device()
-    display_module = load_display_module()
-    display = display_module.ILI9341(
-        args.gpiochip,
-        args.dc,
-        args.reset,
-        args.bus,
-        args.device,
-        args.speed,
-        0,
-    )
-    fd = os.open(event_device, os.O_RDONLY | os.O_NONBLOCK)
-    try:
-        ranges = {
-            "x": read_abs_info(fd, ABS_X),
-            "y": read_abs_info(fd, ABS_Y),
-            "pressure": read_abs_info(fd, ABS_PRESSURE),
-        }
-        print("RANGES", json.dumps(ranges, sort_keys=True), flush=True)
-        display.initialize()
-        target_font = display_module.load_font(18)
-        drain(fd)
-        samples = []
-        for index, target in enumerate(TARGETS):
-            display.show(make_target(index, target, target_font))
-            print(f"TARGET {index + 1}/{len(TARGETS)} pixel={target}", flush=True)
-            sample = capture_touch(fd, timeout=args.timeout)
-            sample["pixel_x"], sample["pixel_y"] = target
-            samples.append(sample)
-            print("CAPTURED", json.dumps(sample, sort_keys=True), flush=True)
-            display.show(make_target(index, target, target_font, success=True))
-            time.sleep(0.35)
-            drain(fd)
-
-        calibration = {
-            "x": fit_axis(samples, "event_x", "pixel_x"),
-            "y": fit_axis(samples, "event_y", "pixel_y"),
-        }
-        result = {
-            "event_device": event_device,
-            "ranges": ranges,
-            "samples": samples,
-            "calibration": calibration,
-        }
-        args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-        image = Image.new("RGB", (240, 320), (10, 80, 35))
-        draw = ImageDraw.Draw(image)
-        font = display_module.load_font(25)
-        error = max(axis["max_error_px"] for axis in calibration.values())
-        draw.multiline_text(
-            (25, 110),
-            f"EVDEV TOUCH\nOK\nerror {error:.1f}px",
-            font=font,
-            fill="white",
-            align="center",
-        )
-        display.show(image)
-        print(f"SAVED {args.output}", flush=True)
-        print("CALIBRATION", json.dumps(calibration, sort_keys=True), flush=True)
-    finally:
-        os.close(fd)
-        display.close()
+    lcd = load_display_module()
+    with closing(lcd.ILI9341(args.gpiochip, args.dc, args.reset, args.bus,
+                             args.device, args.speed, 0)) as display:
+        fd = os.open(event_device, os.O_RDONLY | os.O_NONBLOCK)
+        try:
+            run_test(display, lcd, fd, args, event_device)
+        finally:
+            os.close(fd)
 
 
 if __name__ == "__main__":
