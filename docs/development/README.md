@@ -5,16 +5,19 @@
 ## Как спланировать испытание
 
 1. Сравните свою плату и выпуск ОС с [отчётами о предыдущих испытаниях](../reference/validation/README.md).
-2. Для повторной установки с карты возьмите [общую методику](clean-images/README.md) и дополнение для своего образа. Для USB-C используйте [отдельный план](clean-images/usb.md).
+2. Для повторной установки с карты возьмите [общую методику](clean-images/README.md) и дополнение для своего образа. Для USB-C используйте [инструкцию для своей исходной системы](clean-images/usb.md).
 3. Запишите, что наблюдали на плате и какие проверки выполнили только на компьютере. В разделе [проверки устройств](clean-images/checks.md) есть порядок действий для оператора.
 
 ## Итоги установок с microSD
 
 В [серии №26](https://github.com/pOmelchenko/nanopi_zero2/issues/26) на одной NanoPi Zero2 проверили четыре системы. Каждую установили с чистого образа и проверили холодный старт с eMMC без карты при подключённой периферии. Для [Debian от FriendlyElec](clean-images/friendlyelec-debian.md) до настройки зафиксировали только автоматический перезапуск.
 
+## Итоги установок по USB-C
+
+В [серии №31](https://github.com/pOmelchenko/nanopi_zero2/issues/31) с Mac записали все четыре системы напрямую на eMMC и проверили их через UART. [Условия переходов](clean-images/usb.md) · [Отчёты](../reference/validation/README.md#usb)
+
 ## Незавершённые проверки
 
-- [Запись на eMMC по USB-C](clean-images/usb.md) — отдельная задача [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
 - Для длительной работы измерьте нагрузку от прерываний на выбранной Armbian. Для XPT2046 учитывайте [ранние касания при передаче кадра](../reference/validation/friendlyelec-debian-2026-12-14.md#early-taps-during-a-display-transfer) и [разрывы контакта и выходы за диапазон Y](https://github.com/pOmelchenko/nanopi_zero2/issues/3#issuecomment-7661857165).
 
 ## Сборочные варианты

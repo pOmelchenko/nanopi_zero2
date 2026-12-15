@@ -154,6 +154,8 @@ spi1 = &spi1;
 На eMMC `findmnt -T /boot` и `findmnt -T /` указывают на одну файловую систему.
 Разметка FriendlyElec Ubuntu с разделом `resource` после переноса исчезает.
 
+При [прямой записи Armbian по USB-C](validation/README.md#usb) на eMMC остаются два раздела ext4. На обеих испытанных системах `/boot` занимал первый раздел на 512 МиБ, а корень на втором расширялся при первом запуске.
+
 В [раннем испытании 26.8](validation/README.md#earlier-armbian-display-check) использовался тот же `/dev/spidev0.0`, но префикс
 наложений отличался.
 

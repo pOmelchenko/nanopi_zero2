@@ -13,6 +13,21 @@
 
 В [итогах серии №26](https://github.com/pOmelchenko/nanopi_zero2/issues/26#issuecomment-7716580733) зафиксировали по одной установке каждой системы на одной плате. После настройки периферии все четыре системы прошли холодный старт с eMMC без карты. [Независимый повтор по опубликованным инструкциям](../../development/clean-images/README.md) не проводили.
 
+<a name="usb"></a>
+
+## Запись через USB-C с Mac · 15.12.2026
+
+В [серии №31](https://github.com/pOmelchenko/nanopi_zero2/issues/31) на одной плате проверили четыре ОС. После обратного чтения каждую загрузили с eMMC от отдельного блока питания без карты, через UART проверили выпуск, ядро и корневую файловую систему. Для FriendlyElec в `userdata` сверяли только начальные 200 МиБ. [Отдельная проверка связи](usb/usb-readback-2026-12-15.md) описывает поведение Maskrom до первой записи.
+
+| Отчёт | Что было на eMMC | Что сверили после записи |
+| --- | --- | --- |
+| [FriendlyElec Ubuntu 24.04 Core](usb/friendlyelec-ubuntu-2026-12-15.md) | Та же Ubuntu 20260914 | Восемь образов. Обе GPT и первый загрузчик сохранены |
+| [FriendlyElec Debian 13 Core](usb/friendlyelec-debian-2026-12-15.md) | FriendlyElec Ubuntu 20260914 | Обе GPT, загрузчик и восемь образов |
+| [Armbian Ubuntu 26.04 Minimal](usb/armbian-ubuntu-2026-12-15.md) | FriendlyElec Debian 20260914 или та же Armbian Ubuntu после USB | Весь образ в двух прогонах, второй без сети |
+| [Armbian Debian 13 Minimal](usb/armbian-debian-2026-12-15.md) | Armbian Ubuntu после USB | Весь образ, первый вход без сети |
+
+[Инструкции по исходной системе](../../development/clean-images/usb.md) · [Матрица ОС](../os-matrix.md#usb)
+
 ## Как найти отдельное испытание
 
 - **FriendlyElec Ubuntu с ядром #27** — [исходная конфигурация](#factory-ubuntu), [кнопка](#fpc14-header-button-on-friendlyelec-ubuntu--2026-12-13), [восстановление resource](#resource-recovery-from-microsd), [установщик SPI на карте](#ubuntu-installer-on-microsd), [искажение изображения и частота SPI](#ili9341-transfer-comparison).

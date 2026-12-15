@@ -120,7 +120,7 @@ ls -l /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 
 ## UART
 
-Подключите адаптер по [схеме отдельной гребёнки](../reference/hardware.md#uart). Для отладочного UART NanoPi Zero2 используйте следующие параметры.
+Подключите адаптер по [схеме отдельной гребёнки](../reference/hardware.md#uart). Для вывода загрузчика NanoPi Zero2 используйте следующие параметры.
 
 ```text
 1500000 baud, 8N1
@@ -133,6 +133,8 @@ ls /dev/cu.*
 read -r -p 'Путь к порту адаптера: ' port
 test -c "$port" && python3 -m serial.tools.miniterm "$port" 1500000 --raw
 ```
+
+Если после `Starting kernel` вместо входа тишина, в [Armbian Ubuntu](installation/usb/armbian-ubuntu.md) и [Armbian Debian](installation/usb/armbian-debian.md) выпуска `26.11.0-trunk.137` переключите адаптер на **9 600 бод**. Закройте miniterm через **Ctrl+]** и снова откройте тот же порт на скорости 9600. Дождитесь входа или один раз нажмите Enter после загрузки. [Настройка службы входа](../reference/validation/usb/armbian-ubuntu-2026-12-15.md#uart-speed) отличается от скорости загрузчика. В FriendlyElec Core от 14 сентября 2026 года оставьте 1 500 000 бод.
 
 Если консоль молчит, проверьте номер порта, общую землю и соединение TX платы с RX адаптера. Перед изменением проводки снимите питание. Не прерывайте работающий установщик.
 
