@@ -1,0 +1,72 @@
+{
+  "info.conf": {
+    "length": 90,
+    "sha256": "bcdfe7bf3d8cac5d2385539ce883c0accc6ab86173e92d382d01a87158457e0d"
+  },
+  "config.cfg": {
+    "length": 6129,
+    "sha256": "2edb655c760ee787766a83fca27fab565fb37cd86e8eee5547a69704e02f7590"
+  },
+  "parameter.txt": {
+    "length": 472,
+    "sha256": "e8bb3570e709befba37b9ac39d3ec0220f4a6a07289d124f93941be3989e6592"
+  },
+  "MiniLoaderAll.bin": {
+    "length": 465344,
+    "sha256": "ec7b40d8fda20ebfc5fc81b5add9515793c987b45376c8deb85be0cc29e01a52"
+  },
+  "idbloader.img": {
+    "start": 64,
+    "bytes": 309248,
+    "sha256": "1b85c9fc51728c3673aa2473f79b0db9d43ea157940f8636a5c4dbd0ebaf3553",
+    "source_bytes": 309248
+  },
+  "uboot.img": {
+    "start": 16384,
+    "bytes": 4194304,
+    "sha256": "5e3c62cfca964715e9d21bfe2b36bbc63ee4a650bdac7e1615faa237d97aa0f6",
+    "source_bytes": 4194304
+  },
+  "misc.img": {
+    "start": 24576,
+    "bytes": 4194304,
+    "sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+    "source_bytes": 49152
+  },
+  "dtbo.img": {
+    "start": 32768,
+    "bytes": 4194304,
+    "sha256": "b57e57f54e8899933c2e92f2e37d81cd631f89cf47902548d456bf669eed896b",
+    "source_bytes": 880
+  },
+  "resource.img": {
+    "start": 40960,
+    "bytes": 16777216,
+    "sha256": "3e9da745a5ae9d5be2817b9c825834d972fdff320103c8f305059ac0d1bc7c64",
+    "source_bytes": 10523648
+  },
+  "kernel.img": {
+    "start": 73728,
+    "bytes": 41943040,
+    "sha256": "a80f4ca14ad9ea932ae96c83fd006d02e6a5e960346de959880214526313c5d3",
+    "source_bytes": 36132884
+  },
+  "boot.img": {
+    "start": 155648,
+    "bytes": 33554432,
+    "sha256": "22cd600be52986875046170f5fc904bbcb38a6d1167fb79848ff57c476b926c0",
+    "source_bytes": 8379340
+  },
+  "rootfs.img": {
+    "start": 286720,
+    "bytes": 1811939328,
+    "sha256": "19f00dd8d665e4e13b7e8548c3b66699b6871c88d9e561b1056a456f5a8d22bc",
+    "source_bytes": 1542345176
+  },
+  "userdata.img": {
+    "start": 3825664,
+    "bytes": 209715200,
+    "sha256": "2c25bd0f37c202e36c9b05abfa722b775f5365a53d9a716cfa19c212ae105991",
+    "source_bytes": 159868
+  }
+}

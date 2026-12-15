@@ -29,6 +29,8 @@
 - **Armbian Community** — [Debian 13 Trixie](docs/guides/installation/armbian-debian.md) или [Ubuntu 26.04 Resolute](docs/guides/installation/armbian-ubuntu.md). На microSD настраиваете пользователя и сеть, затем переносите систему вместе с настройками на eMMC. Удобно для экспериментов с GPIO. Интерфейсы можно включать по отдельности с помощью файлов наложений.
 - **FriendlyElec Core** — [Debian 13 Trixie](docs/guides/installation/friendlyelec-debian.md) или [Ubuntu 24.04 Noble](docs/guides/installation/friendlyelec-ubuntu.md). Образы производителя используют его ядро и загрузчик. Для установки на eMMC служит отдельный образ eFlasher. Настройки с рабочей карты остаются на карте. Конфигурация устройств хранится в разделе `resource`.
 
+Для [записи с Mac по USB-C](docs/development/clean-images/usb.md) карта не нужна. Сначала сверьте исходную систему на eMMC. Для первого входа подключите отдельный USB–UART.
+
 В [матрице ОС](docs/reference/os-matrix.md) собраны версии ядра, ссылки на образы, инструкции и результаты испытаний. Если нужен только Linux, установку можно закончить, когда плата загрузилась без карты и вы вошли по SSH.
 
 <a name="инструменты"></a>

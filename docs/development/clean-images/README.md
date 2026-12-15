@@ -13,7 +13,7 @@
 Особенности повторной проверки зависят от образа. Откройте дополнение для
 [Armbian Debian](armbian-debian.md), [Armbian Ubuntu](armbian-ubuntu.md),
 [FriendlyElec Debian](friendlyelec-debian.md) или [FriendlyElec Ubuntu](friendlyelec-ubuntu.md).
-[Прямую запись по USB-C](usb.md) проверяем отдельно в [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
+[Прямую запись по USB-C](usb.md) проверили отдельно в [№31](https://github.com/pOmelchenko/nanopi_zero2/issues/31).
 
 ## 1. Подготовить стенд
 

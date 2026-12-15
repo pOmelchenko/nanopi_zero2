@@ -6,6 +6,10 @@
 
 ## Первый запуск
 
+**Без microSD с Mac.** Для [прямой записи по USB-C](development/clean-images/usb.md) сверьте исходную ОС на eMMC, выберите подходящую инструкцию и приготовьте отдельный USB–UART. [Результаты четырёх установок](reference/validation/README.md#usb).
+
+**С картой microSD.**
+
 1. Выберите **[систему и образ в матрице ОС](reference/os-matrix.md)**. В строке «Установка с нуля» откройте инструкцию для своей сборки. В ней указаны имена файлов и контрольные суммы для выбранного выпуска.
 2. [Запишите рабочую microSD](guides/installation/card.md), загрузите с неё плату и [найдите её в сети](guides/installation/access.md#address). Если хотите работать с карты, на этом можно закончить.
 3. Для запуска без карты перенесите настроенную [Armbian](guides/installation/armbian.md) или установите чистую [FriendlyElec через eFlasher](guides/installation/eflasher.md). В последнем случае заново настройте доступ уже на eMMC.
