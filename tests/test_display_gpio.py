@@ -20,7 +20,44 @@ class DisplayGpioTests(unittest.TestCase):
         self.addCleanup(drivers.stop)
         self.spi = modules["spidev"].SpiDev
         self.request = modules["gpiod"].request_lines
-        self.display = runpy.run_path(str(TARGET / "test_ili9341.py"))["ILI9341"]
+        self.module = runpy.run_path(str(TARGET / "test_ili9341.py"))
+        self.display = self.module["ILI9341"]
+
+    def test_dc_contact_selection(self):
+        dc_line = self.module["display_dc_line"]
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / "ili9341-dc-fpc"
+            self.assertEqual(dc_line(config), 22)
+            for contact, line in (("25", 22), ("8", 12)):
+                config.write_text(contact + "\n")
+                self.assertEqual(dc_line(config), line)
+            for invalid in ("", "12", "24", "FPC8"):
+                config.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    dc_line(config)
+
+    def test_fpc8_uses_gpio4_offset_12_and_leaves_pwm3_alone(self):
+        with patch.object(Path, "read_text", return_value="8\n"):
+            lcd = runpy.run_path(str(TARGET / "test_ili9341.py"))
+        with patch.object(sys, "argv", ["test_ili9341.py"]):
+            args = lcd["parse_args"]()
+        panel = lcd["ILI9341"](args.gpiochip, args.dc, args.reset, 0, 0, 500_000, 0)
+        self.assertEqual(self.request.call_args.args[0], "/dev/gpiochip4")
+        self.assertEqual(set(self.request.call_args.kwargs["config"]), {0, 12})
+        panel.close()
+        with patch.object(sys, "argv", ["test_ili9341.py", "--dc", "22"]):
+            self.assertEqual(lcd["parse_args"]().dc, 22)
+
+    def test_guided_touch_uses_board_contact_unless_overridden(self):
+        guided = runpy.run_path(str(TARGET / "test_xpt2046.py"))
+        for extra, line in (([], 12), (["--dc", "22"], 22)):
+            argv = ["test_xpt2046.py", "--event", "unused", *extra]
+            with self.subTest(extra=extra), patch.object(sys, "argv", argv), \
+                    patch.object(Path, "read_text", return_value="8\n"), \
+                    patch("os.open", side_effect=OSError("simulated event device")):
+                with self.assertRaisesRegex(OSError, "simulated event device"):
+                    guided["main"]()
+                self.assertEqual(set(self.request.call_args.kwargs["config"]), {0, line})
 
     def assert_blocked(self, chip, dc, reset, line):
         with self.assertRaisesRegex(ValueError, rf"GPIO4.*{line}.*питани"):

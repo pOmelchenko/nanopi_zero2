@@ -104,7 +104,7 @@ that PWM0 has no other consumer.
 | 22 | GPIO1_C2 | 18 | `PWM7_M1`, `SPI1_CSN1` |
 | 23 | GPIO4_A0 | 0 | `I2C0_SDA_M1`, `PMU_DEBUG`, `SPDIF_TX_M0` |
 | 24 | GPIO4_C3 | 19 | `GPU_AVS`, `I2C0_SDA_M0`, `PWM0_M0` · [Power restrictions](#критическое-предупреждение) |
-| 25 | GPIO4_C6 | 22 | `I2C1_SDA_M1`, `PWM3_M0`, `UART1_RX_M1` |
+| 25 | GPIO4_C6 | 22 | `I2C1_SDA_M1`, `PWM3_M0`, `UART1_RX_M1` · [PWM3 bench result](validation/armbian-fpc8-pwm3-2026-12-15.md) |
 | 26 | GND | — | Земля |
 | 27 | AOL | — | Левый аналоговый аудиовыход |
 | 28 | GND | — | Земля |

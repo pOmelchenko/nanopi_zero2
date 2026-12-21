@@ -34,7 +34,8 @@
 ### Плата зависает сразу после запуска скрипта
 
 1. Отключите питание.
-2. Убедитесь, что `DC` подключён к FPC25, а `RESET` — к FPC23.
+2. Match `DC` to the [board setting](../reference/display-and-touch.md#wiring)
+   for FPC25 or FPC8. Keep `RESET` on FPC23.
 3. Никогда не передавайте скрипту `--dc 19`, `--dc 20`, `--dc 21`,
    `--reset 19`, `--reset 20` или `--reset 21` для `/dev/gpiochip4`.
 4. Для каждой из четырёх ОС начните с [таблицы на 500 кГц](peripherals/display.md#test).

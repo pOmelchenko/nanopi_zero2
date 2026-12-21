@@ -15,11 +15,24 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 DEFAULT_GPIOCHIP = "/dev/gpiochip4"
-# Safe GPIOs routed to the NanoPi Zero2 30-pin FPC connector.
-# DC: FPC pin 25 / GPIO4_C6; RESET: FPC pin 23 / GPIO4_A0.
-DEFAULT_DC = 22
-DEFAULT_RESET = 0
+DEFAULT_RESET = 0  # FPC23, GPIO4_A0
 POWER_LINES = {19, 20, 21}
+
+
+def display_dc_line(config: Path = Path("/etc/nanopi-zero2/ili9341-dc-fpc")) -> int:
+    """Translate the board's physical DC contact into a GPIO4 line offset."""
+    try:
+        contact = config.read_text(encoding="ascii").strip()
+    except FileNotFoundError:
+        return 22  # Original harness, FPC25
+    if contact == "8":
+        return 12  # GPIO4_B4, leaves FPC25 available for PWM3
+    if contact == "25":
+        return 22  # GPIO4_C6
+    raise ValueError(f"{config} must contain the FPC contact number 8 or 25")
+
+
+DEFAULT_DC = display_dc_line()
 
 
 def is_gpio4(gpiochip: str) -> bool:
@@ -48,7 +61,7 @@ def check_display_lines(gpiochip: str, dc: int, reset: int) -> None:
         if reserved:
             raise ValueError(
                 f"GPIO4, линия {line} управляет питанием платы. "
-                f"Использовать её для {role} нельзя. Проверьте DC=22 и RESET=0."
+                f"Использовать её для {role} нельзя. Проверьте DC={DEFAULT_DC} и RESET=0."
             )
 
 

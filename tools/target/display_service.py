@@ -64,13 +64,13 @@ def main():
     check_fixture()
     # -I omits the script directory. Import only from the root-owned installation.
     sys.path.insert(0, "/usr/local/lib/nanopi-display")
-    from test_ili9341 import ILI9341, make_test_pattern
+    from test_ili9341 import DEFAULT_DC, ILI9341, make_test_pattern
 
-    with closing(ILI9341("/dev/gpiochip4", 22, 0, 0, 0, 500_000, 0)) as display:
+    with closing(ILI9341("/dev/gpiochip4", DEFAULT_DC, 0, 0, 0, 500_000, 0)) as display:
         drop_privileges(uid)
         display.initialize()
         display.show(make_test_pattern(display.width, display.height))
-        print(f"ILI9341 OK uid={uid} bus=0 cs=0 hz=500000 dc=22 reset=0")
+        print(f"ILI9341 OK uid={uid} bus=0 cs=0 hz=500000 dc={display.dc} reset=0")
         with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
             address = "\0" + notify[1:] if notify.startswith("@") else notify
             sock.sendto(b"READY=1\nSTATUS=ILI9341 frame sent", address)
