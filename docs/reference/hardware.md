@@ -53,7 +53,7 @@ sudo gpioinfo
 
 **FriendlyElec** · Оставьте FPC24 свободным. Не запрашивайте линии 19, 20 и 21 банка GPIO4. В дереве устройств FriendlyElec GPIO4_C3, C4 и C5 управляют питанием GPU (`vdd_gpu`), процессора (`vdd_cpu`) и логики (`vdd_logic`). На стенде запрос линии 19 (FPC24) переключил вывод из PWM в GPIO и вызвал предупреждение ядра. При запросе линий 20 или 21 плата останавливалась, пропадали SSH и UART.
 
-**Armbian 6.18.68** · On the tested Zero2 configuration,
+**Armbian 6.18.68** · On the [tested configuration](validation/armbian-config-overlays-2026-12-15.md),
 GPIO4 lines 20 and 21 remain reserved for power. The GPU shares `vdd_logic`
 on PWM2. Keep FPC24 free unless you have verified this mapping and checked
 that PWM0 has no other consumer.

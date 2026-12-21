@@ -2,6 +2,11 @@
 
 [Debian 13](../installation/armbian-debian.md) · [Ubuntu 26.04](../installation/armbian-ubuntu.md) · [Контакты FPC](../../reference/hardware.md#fpc)
 
+> This procedure uses `user_overlays=`. On a board already configured through
+> [the Armbian overlay menu](../../reference/validation/armbian-config-overlays-2026-12-15.md),
+> check `overlays=` first. Loading the same overlay through both lists can
+> apply it twice.
+
 <a name="debian"></a>
 <a name="ubuntu"></a>
 
@@ -23,7 +28,7 @@ backup=$(mktemp -d "$HOME/zero2-boot.XXXXXXXX") &&
 
 ```bash
 uname -r
-grep -E '^(overlay_prefix|fdtfile|user_overlays)=' /boot/armbianEnv.txt
+grep -E '^(overlay_prefix|fdtfile|overlays|user_overlays)=' /boot/armbianEnv.txt
 deps=(device-tree-compiler gpiod python3 python3-libgpiod python3-pil python3-spidev fonts-dejavu-core spi-tools evtest)
 apt-get update && apt-get -s --no-install-recommends install "${deps[@]}"
 ```

@@ -101,6 +101,11 @@
 
 ## Дерево устройств
 
+> [Armbian overlay menu and reboot check](validation/armbian-config-overlays-2026-12-15.md) ·
+> On the tested Zero2, `armbian-config --cmd DTO001` lists six entries and
+> checks `spidev-touch`, `fpc14-button` and `tsadc` from `overlays=`.
+> It does not show the selection from `user_overlays=`. Avoid duplicates.
+
 - [Датчик температуры в Armbian](../../tools/target/overlays/rk3528-tsadc.dts) включается отдельно. [В обеих системах FriendlyElec](../guides/peripherals/temperature.md#friendlyelec) он доступен сразу.
 - [Кнопка FPC14 в Armbian](../../tools/target/overlays/rk3528-fpc14-button.dts) регистрирует то же устройство `KEY_PROG1` независимо от SPI.
 - [Только дисплей в Armbian](../../tools/target/overlays/rk3528-spidev.dts) использует SPI1 CS0.

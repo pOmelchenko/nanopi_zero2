@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+// NanoPi Zero2, Armbian with GPU on vdd_logic only. Never use on a PWM0 regulator.
+&pwm0 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pwm0m0_pins>;
+    status = "okay";
+};
