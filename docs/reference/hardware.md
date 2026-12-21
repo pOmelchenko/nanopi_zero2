@@ -32,7 +32,7 @@
 - **Цифровой вход** различает два состояния. Программа может отслеживать переходы между высоким и низким уровнями.
 - **Цифровой выход** задаёт логический уровень. Так можно передать сигнал управления внешнему контроллеру.
 - **SPI1** позволяет подключить два устройства с общими линиями тактирования и данных. Для каждого предусмотрен отдельный выбор, CS0 или CS1.
-- **I²C5, UART1, UART7, PWM3, I²S и S/PDIF** обозначены в схеме производителя. В этом репозитории их работа на FPC отдельно не проверялась.
+- **I²C5, UART1, UART7, I²S и S/PDIF** обозначены в схеме производителя. В этом репозитории их работа на FPC отдельно не проверялась.
 
 ### Почему у одного контакта три номера
 
@@ -51,7 +51,12 @@ sudo gpioinfo
 
 ### Ограничения питания
 
-**Оставьте FPC24 свободным. Не запрашивайте линии 19, 20 и 21 банка GPIO4.** В дереве устройств FriendlyElec GPIO4_C3, C4 и C5 управляют питанием GPU (`vdd_gpu`), процессора (`vdd_cpu`) и логики (`vdd_logic`). На стенде запрос линии 19 (FPC24) переключил вывод из PWM в GPIO и вызвал предупреждение ядра. При запросе линий 20 или 21 плата останавливалась, пропадали SSH и UART.
+**FriendlyElec** · Оставьте FPC24 свободным. Не запрашивайте линии 19, 20 и 21 банка GPIO4. В дереве устройств FriendlyElec GPIO4_C3, C4 и C5 управляют питанием GPU (`vdd_gpu`), процессора (`vdd_cpu`) и логики (`vdd_logic`). На стенде запрос линии 19 (FPC24) переключил вывод из PWM в GPIO и вызвал предупреждение ядра. При запросе линий 20 или 21 плата останавливалась, пропадали SSH и UART.
+
+**Armbian 6.18.68** · On the tested Zero2 configuration,
+GPIO4 lines 20 and 21 remain reserved for power. The GPU shares `vdd_logic`
+on PWM2. Keep FPC24 free unless you have verified this mapping and checked
+that PWM0 has no other consumer.
 
 **Контакты FPC19, FPC20 и FPC21** относятся к банку 1 и могут работать как сигналы SPI1.
 
@@ -62,46 +67,64 @@ sudo gpioinfo
 
 ## Полная распиновка 30-контактного разъёма FPC
 
+> [!WARNING]
+> **FPC3 is ground on CON29 in schematic 2407.** Only FPC1 and FPC2 carry
+> `VCC5V0_SYS`. Do not connect 5 V to FPC3.
+> [Schematic trace and source](../vendor/README.md#con29).
+
 Это распиновка самой платы. Если вы ищете соответствие контактов двух разъёмов, откройте нужную схему — [экран с сенсорной панелью](display-and-touch.md#wiring) или [внешняя кнопка](../guides/peripherals/button.md#wiring).
 
 Номера взяты с разъёма **CON29** на [листе 16 схемы 2407](https://wiki.friendlyelec.com/wiki/images/3/37/NanoPi_Zero2_2407_SCH.pdf#page=16). Найдите метку контакта 1 на переходнике и сверьте направление нумерации по схеме. Если маркировка неясна, проверьте переходник и шлейф при снятом питании. Ориентация контактов на другом конце шлейфа зависит от его исполнения.
 
-Из 30 контактов 17 имеют обозначения GPIO. В это число входит занятый FPC24. Остальные контакты служат для питания, земли и аналогового аудио. В столбце «Линия» указано смещение **внутри** соответствующего банка. В последнем столбце перечислены возможные функции вывода.
+Из 30 контактов 17 имеют обозначения GPIO. Остальные контакты служат для питания, земли и аналогового аудио. В столбце «Линия» указано смещение **внутри** соответствующего банка. В последнем столбце перечислены возможные функции вывода.
 
 | FPC | Сигнал | Линия | Назначение или альтернативные функции |
 | ---: | --- | ---: | --- |
 | 1 | 5 В | — | Питание внешней схемы |
 | 2 | 5 В | — | Та же шина, что и на FPC1 |
-| 3 | 5 В | — | Та же шина, что и на FPC1 |
-| 4 | GPIO4_A4 | 4 | UART1 CTS, I²S1 MCLK |
-| 5 | GPIO4_A5 | 5 | UART1 RTS, I²S1 SCLK |
-| 6 | GPIO4_A6 | 6 | UART1 TX, I²S1 LRCK |
-| 7 | GPIO4_A7 | 7 | UART1 RX, I²S1 SDO0 |
-| 8 | GPIO4_B4 | 12 | I²S1 SDI0 |
+| 3 | GND | — | Земля |
+| 4 | GPIO4_A4 | 4 | `I2S1_MCLK`, `PDM_CLK1`, `UART1_CTSN` |
+| 5 | GPIO4_A5 | 5 | `I2S1_SCLK`, `UART1_RTSN` |
+| 6 | GPIO4_A6 | 6 | `I2S1_LRCK`, `UART1_TX_M0` |
+| 7 | GPIO4_A7 | 7 | `I2S1_SDO0`, `UART1_RX_M0` |
+| 8 | GPIO4_B4 | 12 | `I2S1_SDI0`, `SPI0_CLK` |
 | 9 | GND | — | Земля |
 | 10 | 3,3 В | — | Питание внешней схемы |
 | 11 | 3,3 В | — | Та же шина, что и на FPC10 |
-| 12 | GPIO1_B2 | 10 | I²C5 SCL или UART7 TX |
-| 13 | GPIO1_B3 | 11 | I²C5 SDA или UART7 RX |
-| 14 | GPIO1_B4 | 12 | I²S0 MCLK |
-| 15 | GPIO1_B5 | 13 | I²S0 SCLK |
+| 12 | GPIO1_B2 | 10 | `I2C5_SCL_M0`, `UART2_RTSN_M1`, `UART7_TX_M1` |
+| 13 | GPIO1_B3 | 11 | `I2C5_SDA_M0`, `UART2_CTSN_M1`, `UART7_RX_M1` |
+| 14 | GPIO1_B4 | 12 | `I2S0_MCLK_M1` |
+| 15 | GPIO1_B5 | 13 | `I2S0_SCLK_M1` |
 | 16 | GND | — | Земля |
-| 17 | GPIO1_B6 | 14 | SPI1 CLK или I²S0 LRCK |
+| 17 | GPIO1_B6 | 14 | `I2S0_LRCK_M1`, `SPI1_CLK` |
 | 18 | GND | — | Земля |
-| 19 | GPIO1_B7 | 15 | SPI1 MOSI или I²S0 SDI |
-| 20 | GPIO1_C0 | 16 | SPI1 MISO или I²S0 SDO |
-| 21 | GPIO1_C1 | 17 | SPI1 CS0 |
-| 22 | GPIO1_C2 | 18 | SPI1 CS1 |
-| 23 | GPIO4_A0 | 0 | S/PDIF TX |
-| 24 | GPIO4_C3 | 19 | **Занят регулятором питания GPU, PWM0. Не подключать** |
-| 25 | GPIO4_C6 | 22 | PWM3 |
+| 19 | GPIO1_B7 | 15 | `I2S0_SDI_M1`, `SPI1_MOSI` |
+| 20 | GPIO1_C0 | 16 | `I2S0_SDO_M1`, `SPI1_MISO` |
+| 21 | GPIO1_C1 | 17 | `SPI1_CSN0` |
+| 22 | GPIO1_C2 | 18 | `PWM7_M1`, `SPI1_CSN1` |
+| 23 | GPIO4_A0 | 0 | `I2C0_SDA_M1`, `PMU_DEBUG`, `SPDIF_TX_M0` |
+| 24 | GPIO4_C3 | 19 | `GPU_AVS`, `I2C0_SDA_M0`, `PWM0_M0` · [Power restrictions](#критическое-предупреждение) |
+| 25 | GPIO4_C6 | 22 | `I2C1_SDA_M1`, `PWM3_M0`, `UART1_RX_M1` |
 | 26 | GND | — | Земля |
 | 27 | AOL | — | Левый аналоговый аудиовыход |
 | 28 | GND | — | Земля |
 | 29 | AOR | — | Правый аналоговый аудиовыход |
 | 30 | GND | — | Земля |
 
-Для I²C5 на FPC12 и FPC13 в схеме указаны внешние подтягивающие резисторы 2,2 кОм. Учитывайте подтяжки, которые уже могут стоять на подключаемом модуле.
+The alternate functions include all 37 signals listed for these 17 pads on
+[sheet 9](https://wiki.friendlyelec.com/wiki/images/3/37/NanoPi_Zero2_2407_SCH.pdf#page=9)
+and [sheet 10](https://wiki.friendlyelec.com/wiki/images/3/37/NanoPi_Zero2_2407_SCH.pdf#page=10).
+Sheet 16 gives the connector order and a shorter list of alternatives. Each
+name refers to the board end of a wire. M0 and M1 identify different routes
+of a controller. Actual availability depends on the active device tree and wiring.
+
+- SPI0, PDM and UART2 only expose part of their signal set on CON29.
+- The other pin of I²C0 M1 controls microSD power. I²C0 M0, I²C1 M1 and UART1 M1
+  would involve GPIO4_C4 or GPIO4_C5, which control supply rails. Leave these
+  routes and the PMU debug and GPU AVS functions unused.
+- FPC22 can carry PWM7 M1 or SPI1 CS1. The touch controller uses CS1.
+- The schematic requires external 2.2 kΩ pull-ups for I²C5 on FPC12 and
+  FPC13. Check the attached module and wiring before adding resistors.
 
 ## UART
 
