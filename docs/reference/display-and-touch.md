@@ -25,6 +25,17 @@ flowchart LR
 
 ## Соединения модуля с платой
 
+> **Armbian with PWM3 on FPC25** · [Tested wiring and results](validation/armbian-fpc8-pwm3-2026-12-15.md).
+> Move DC to FPC8 (GPIO4_B4, `--dc 12`) with power disconnected.
+> Skip the FPC25 row below. RESET stays on FPC23.
+>
+> To keep this wiring across launches, put the physical contact number
+> `8` in the root-owned file `/etc/nanopi-zero2/ili9341-dc-fpc`.
+> The display test, touchscreen test, button demo and display service share
+> this setting. With no file or a value of `25`, they use the original FPC25
+> wiring. The `--dc` option on the display and touchscreen tests takes a GPIO4
+> **line offset** and overrides the file. Do not pass `--dc 22` with PWM3 active.
+
 Выключите NanoPi и снимите питание. Сверьте контакт 1 на переходнике с [распиновкой FPC](hardware.md#fpc). На сигнальных линиях допустимы 3,3 В. **Оставьте FPC24 свободным.** При выборе линий управления учитывайте [ограничения банка GPIO4](hardware.md#критическое-предупреждение).
 
 Для одного дисплея используйте столбец ILI9341. Для сенсорного ввода подключите также столбец XPT2046. Там, где в строке указаны оба контроллера, провод от NanoPi разветвляется на два контакта модуля.

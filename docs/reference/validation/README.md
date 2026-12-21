@@ -13,6 +13,17 @@
 
 В [итогах серии №26](https://github.com/pOmelchenko/nanopi_zero2/issues/26#issuecomment-7716580733) зафиксировали по одной установке каждой системы на одной плате. После настройки периферии все четыре системы прошли холодный старт с eMMC без карты. [Независимый повтор по опубликованным инструкциям](../../development/clean-images/README.md) не проводили.
 
+## Armbian overlay menu · 2026-12-15
+
+[The DTO001 menu and the eMMC reboot test](armbian-config-overlays-2026-12-15.md)
+cover six catalog entries and three active overlays for SPI with touch, the
+FPC14 button and the temperature sensor.
+
+## FPC8 and FPC25 · 2026-12-15
+
+[ILI9341 DC on FPC8 with PWM3 on FPC25](armbian-fpc8-pwm3-2026-12-15.md)
+records the simultaneous display and oscilloscope check on Armbian 6.18.68.
+
 <a name="touch-replay"></a>
 
 ## Частичная перерисовка мишеней XPT2046 · 15.12.2026

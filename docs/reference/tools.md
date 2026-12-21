@@ -15,6 +15,10 @@
 
 ## Как выбрать параметры экрана
 
+> **DC selection** · The [board wiring setting](display-and-touch.md#wiring)
+> selects FPC8 (GPIO4 offset 12) or the original FPC25 (offset 22).
+> The defaults described below assume the original harness.
+
 [Перенесите инструменты](../guides/peripherals/tools.md) и установите зависимости своей системы. Для работы с экраном нужны Python 3, libgpiod v2, spidev, Pillow и шрифт DejaVu Sans.
 
 - [Armbian Debian и Ubuntu](../guides/peripherals/armbian.md) — системный Python, `/dev/spidev0.0`, параметры `--bus 0 --speed 500000`.
@@ -96,6 +100,11 @@
 <a name="device-tree"></a>
 
 ## Дерево устройств
+
+> [Armbian overlay menu and reboot check](validation/armbian-config-overlays-2026-12-15.md) ·
+> On the tested Zero2, `armbian-config --cmd DTO001` lists six entries and
+> checks `spidev-touch`, `fpc14-button` and `tsadc` from `overlays=`.
+> It does not show the selection from `user_overlays=`. Avoid duplicates.
 
 - [Датчик температуры в Armbian](../../tools/target/overlays/rk3528-tsadc.dts) включается отдельно. [В обеих системах FriendlyElec](../guides/peripherals/temperature.md#friendlyelec) он доступен сразу.
 - [Кнопка FPC14 в Armbian](../../tools/target/overlays/rk3528-fpc14-button.dts) регистрирует то же устройство `KEY_PROG1` независимо от SPI.

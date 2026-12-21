@@ -56,7 +56,7 @@ def parse_args() -> argparse.Namespace:
         help="seconds to wait for each highlighted target",
     )
     parser.add_argument("--gpiochip", default="/dev/gpiochip4")
-    parser.add_argument("--dc", type=int, default=22)
+    parser.add_argument("--dc", type=int, help="Override the display DC line offset")
     parser.add_argument("--reset", type=int, default=0)
     parser.add_argument(
         "--output",
@@ -373,7 +373,8 @@ def main() -> None:
     args = parse_args()
     event_device = args.event or find_event_device()
     lcd = load_display_module()
-    with closing(lcd.ILI9341(args.gpiochip, args.dc, args.reset, args.bus,
+    dc = lcd.DEFAULT_DC if args.dc is None else args.dc
+    with closing(lcd.ILI9341(args.gpiochip, dc, args.reset, args.bus,
                              args.device, args.speed, 0)) as display:
         fd = os.open(event_device, os.O_RDONLY | os.O_NONBLOCK)
         try:

@@ -13,6 +13,11 @@
 
 ## Разграничение доступа
 
+> The service test below used FPC25. The current service reads the
+> [DC contact setting](../reference/display-and-touch.md#wiring) at startup.
+> With FPC8 selected it requests GPIO4 line 12. The alternate wiring was
+> tested manually, without the boot service.
+
 | Этап | Необходимый доступ |
 | --- | --- |
 | Настройка дисплея | systemd запускает доверенный скрипт Python, принадлежащий root, с UID 0. Скрипт настраивает `/dev/spidev0.0` для CS0 на 500 кГц и запрашивает линии DC 22 и RESET 0 у `/dev/gpiochip4`. Для работы проверенных библиотек обоим устройствам нужен режим `rw`. Предельный набор полномочий содержит только `CAP_SETGID` и `CAP_SETUID` для сброса групп и смены пользователя. |

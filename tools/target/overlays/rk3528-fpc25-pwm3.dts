@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+// Armbian on NanoPi Zero2. Move ILI9341 DC to FPC8 before using FPC25.
+&pwm3 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&pwm3m0_pins>;
+    status = "okay";
+};
