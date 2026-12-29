@@ -1,12 +1,15 @@
 # NanoPi Zero2 2407 mechanical model
 
 Use the [colour STEP](step/NanoPi_Zero2_2407.step) for enclosure layout.
+For a lighter Fusion import, use the [compact STEP](step/NanoPi_Zero2_2407_Compact.step).
+It has a single board solid, finished holes and the same 379 placements.
+The full version also models the pads, mask and silkscreen.
 Open the [KiCad 10 project](kicad/NanoPi_Zero2_2407.kicad_pro) to move
 components or change the [board](kicad/NanoPi_Zero2_2407.kicad_pcb).
 The [FreeCAD model](freecad/PCB.FCStd) lets you hide either populated side,
 the pads, the mask or the legend.
-See [issue #59](https://github.com/pOmelchenko/nanopi_zero2/issues/59)
-for the mechanical acceptance criteria.
+See the [mechanical acceptance criteria](https://github.com/pOmelchenko/nanopi_zero2/issues/59)
+and [footprint check](https://github.com/pOmelchenko/nanopi_zero2/issues/61).
 
 | Component side | Card side |
 | --- | --- |
@@ -44,6 +47,32 @@ the opening in the photographs. Most body heights, drill sizes, shell
 details, pin lengths, markings and small component identities are estimates.
 The 0.015 thick lettering on each side is display geometry.
 
+## KiCad footprints
+
+TP1 uses `TestPoint:TestPoint_Pad_D1.0mm` from the standard KiCad 10
+footprints. Its exposed circular pad matches the DXF at (27.435, 10.058).
+The white ring is the library footprint's silkscreen. For library updates
+and DRC, `KICAD10_FOOTPRINT_DIR` must contain `TestPoint.pretty`.
+
+The other 383 placements use 47 [local footprints](kicad/Zero2.pretty).
+Keep these and the [library table](kicad/fp-lib-table) with the board.
+Matching a package body or pin pitch alone can change the copper. The
+comparison used the DXF pad centres and sizes to 0.001 mm, pad shape and
+mounting type. Keep the assumed drill sizes where the DXF omits them.
+
+| Example | FriendlyElec 2407 DXF | Standard KiCad 10 footprint |
+| --- | --- | --- |
+| 209 chip resistors and capacitors, 0201 | 0.560 pitch, 0.360 × 0.320 lands | 0.640 pitch, 0.460 × 0.400 lands |
+| X1, X9 | 0.889 × 0.787 rectangular lands | 0.900 × 0.800 rounded lands |
+| CON28 | 2.54 pitch, Ø1.50 lands with square pin 1 | 2.54 pitch, Ø1.70 lands with square pin 1 |
+
+For 33 other 0201 capacitors, the DXF uses a semicircular end on each
+land. Include the arc when measuring the bounds in the local footprint
+axes, especially for C115 at 45°. The vertices alone span 0.144 mm.
+The [local footprint](kicad/Zero2.pretty/MLCC_0201_P0_495.kicad_mod)
+approximates the full extents with 0.294 × 0.300 mm rectangles on
+0.4946 mm centres. Use the original DXF for detailed pad contours.
+
 ## KiCad models
 
 The STEP files and FreeCAD document contain the complete assembly. To edit
@@ -60,11 +89,7 @@ holes and TP1 have no component body. Generic packages approximate body
 size, contact layout and height. They do not identify the fitted parts
 or establish their pinouts.
 
-Keep the [local footprints](kicad/Zero2.pretty) and [library table](kicad/fp-lib-table)
-with the board. The DXF lands differ from the standard footprints even
-when the body fits. For instance, the UART header uses Ø1.5 mm lands
-instead of the library's Ø1.7 mm. The footprints set any required model
-offset and rotation at 1:1 scale.
+The footprints set any required model offset and rotation at 1:1 scale.
 
 The remaining 18 positions use 13 [local models](step/components).
 
@@ -78,6 +103,21 @@ The remaining 18 positions use 13 [local models](step/components).
 | CON29, MICROSD1 | The 30-pin Hirose FH12 is 19.1 mm wide against 16.56 mm here. The Hirose DM3 sockets have different shell and contact positions from the A102. |
 | K1–K3 | The three side switches need the actuator position at the board edge and the seven-land pattern. |
 | T1–T4 | Each six-land Ethernet transformer occupies about 3.2 × 3.3 mm. The library's HALO transformer spans 10.92 × 14.22 mm. |
+
+## Body detail and markings
+
+The [front][front] and [rear][rear] photographs guide the blue mask and
+white lettering. The [2407 DXF][dxf] supplies the text, leader lines and
+polarity marks. Both faces use editable KiCad text. The model approximates
+the typeface, ink thickness and edges of the eMMC and M.2 outlines.
+The reverse artwork reads from the card side.
+
+The local models include USB spring tabs and shield openings, an RJ45
+latch window, a stamped microSD cover, eMMC side contacts and the FPC
+latch and contact comb. The switches have separate plungers, covers and
+retainers. Filter terminals follow the six local lands. The BGA covers
+and M.2 standoff have finished edges. Internal contact shapes, colours
+and button travel are estimates. Use the mechanical datums above for fit.
 
 ## Editing and export
 
@@ -103,11 +143,25 @@ kicad-cli pcb export step --grid-origin --no-extra-pad-thickness \
    turns the artwork into thin solids and checks the new module STEP by
    reading it back. The module uses the Z datums above.
 2. Inspect both sides and save the new document as `freecad/PCB.FCStd`.
-3. Run `python3 check_cad.py`. It runs DRC and makes a temporary component
-   export to check that KiCad resolves every reference. It also checks
-   footprint model paths, local files, the stored KiCad STEP digest,
-   module colours and 2,862 solid records. Revisit the counts and coating
-   planes after deliberate geometry or stackup changes.
+3. Run `python3 check_cad.py --rebuild-compact` to refresh the compact STEP.
+   The script adjusts the dielectric, model offsets and plated drill sizes
+   in a temporary board copy. It accounts for 0.025 mm of plating on
+   each wall and keeps the original unplated drill sizes.
+4. Run `python3 check_cad.py` to verify the stored files. The checker runs
+   DRC and checks mounting centres, connector origins, TP1, the 33 capacitor
+   pairs, model references, white ink, mirrored labels, the KiCad STEP digest,
+   module colours, solid counts and compact placements.
+5. Run [CheckFit.FCMacro](freecad/CheckFit.FCMacro) to verify the compact
+   assembly bounds, mounting bores and component intersections in FreeCAD.
+   Both exports use [step_values.py](step_values.py) to share repeated
+   numeric values without rounding them.
+
+On 2026-12-29 UTC KiCad reported zero DRC violations. FreeCAD read back
+3,045 closed solids in the full model. All 1,027 component solids matched
+the compact assembly by face count, bounds, centroid, surface area and volume.
+The compact check found no component intersections above 0.00001 mm³.
+All four mounting bores in both versions cleared a 1.599 mm radius probe
+and intercepted a 1.601 mm radius probe. These checks cover model geometry.
 
 ## Source record
 

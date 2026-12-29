@@ -2,6 +2,7 @@
 from collections import defaultdict
 from hashlib import sha256
 from pathlib import Path
+from runpy import run_path
 
 import FreeCAD as App
 import FreeCADGui as Gui
@@ -99,6 +100,7 @@ def rebuild(folder):
     Gui.getDocument(doc.Name).activeView().fitAll()
     candidate = output.with_suffix(".new.step")
     ImportGui.export(parts, str(candidate))
+    run_path(str(folder / "step_values.py"))["compact_step"](candidate)
     check = Part.read(str(candidate))
     if (len(check.Solids) != sum(len(obj.Shape.Solids) for obj in parts)
             or len(check.Faces) != sum(len(obj.Shape.Faces) for obj in parts)

@@ -1,7 +1,0 @@
-(footprint "eMMC_test"(version 20260206)(generator "pcbnew")(layer "F.Cu")
-(descr "Zero2 2407 mechanical reference. Pad numbers are placement indices unless documented.")
-(property "Reference" "REF**"(at 0 0 0)(layer "F.Fab")(hide yes)(effects(font(size .55 .55)(thickness .09))))
-(property "Value" "eMMC_test"(at 0 1 0)(layer "F.Fab")(hide yes)(effects(font(size .55 .55)(thickness .09))))
-(attr smd board_only exclude_from_pos_files exclude_from_bom)
-(pad "1" smd circle(at 0.0 0.0 0)(size 1.0 1.0)(layers "F.Cu" "F.Mask"))
-)
