@@ -8,6 +8,7 @@
 | Штатные образы Zero2 | [Загрузки FriendlyElec](https://download.friendlyelec.com/NanoPiZero2) | Комплекты для microSD, eFlasher и прямой записи eMMC по USB |
 | Сборки Armbian | [Каталог Zero2](https://armbian.com/boards/nanopi-zero2) · [Первый вход](https://docs.armbian.com/getting-started/first-boot-and-login/) | Варианты дистрибутивов, контрольные суммы, мастер первого запуска |
 | Электрическая схема `NanoPi_Zero2_2407_SCH.pdf` | [PDF FriendlyElec](https://wiki.friendlyelec.com/wiki/images/3/37/NanoPi_Zero2_2407_SCH.pdf) | разъём FPC на 30 контактов и сигналы платы |
+| PCB drawing `NanoPi_Zero2_2407.dxf` | [FriendlyElec ZIP](https://wiki.friendlyelec.com/wiki/images/7/75/NanoPi_Zero2_2407_DXF.zip) | Outline, pad positions and legends for the [KiCad and STEP model](../../cad/README.md#source-record) |
 
 <a name="con29"></a>
 
