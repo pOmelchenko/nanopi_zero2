@@ -10201,11 +10201,12 @@
 			)
 		)
 	)
-	(footprint "Zero2:eMMC_test"
+	(footprint "TestPoint:TestPoint_Pad_D1.0mm"
 		(layer "F.Cu")
 		(uuid "8f475ea8-a9c6-5f42-83f9-ad6b42f569a6")
 		(at 152.435 114.942)
-		(descr "Zero2 2407 mechanical reference. Pad numbers are placement indices unless documented.")
+		(descr "SMD pad as test Point, diameter 1.0mm")
+		(tags "test point SMD pad")
 		(property "Reference" "TP1"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -10252,8 +10253,41 @@
 				)
 			)
 		)
-		(attr smd board_only exclude_from_pos_files exclude_from_bom)
+		(attr board_only exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
+		(fp_circle
+			(center 0 0)
+			(end 0 0.7)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.SilkS")
+			(uuid "5275b9c8-2e20-5050-a2a7-4f8a385009f0")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 1 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "848bacef-e279-5a3f-866d-c1615f27682f")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 -1.45 0)
+			(layer "F.Fab")
+			(uuid "58b35ff6-621b-5181-860f-e681c4c893bf")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 1 1)
@@ -19042,7 +19076,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "02d94c75-a357-5010-94e5-a122e1861abf")
 		(at 148.955 89.948)
@@ -19060,7 +19094,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -19109,14 +19143,14 @@
 			(uuid "ab39f252-0d42-42fd-a87a-6d9fef4ceb3a")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "5bae764c-9c8a-4bc9-bb01-62e9d5d57157")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "219f40af-338c-4c0d-b045-688bbd209c33")
 		)
@@ -19770,7 +19804,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "0d32d2c5-d326-5562-ac86-cef3811ec689")
 		(at 143.748 96.171)
@@ -19788,7 +19822,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -19837,14 +19871,14 @@
 			(uuid "d86c4679-afca-437e-984f-2d21a948a830")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "78d8a7cf-5808-422e-9987-0ee79d1f0a7a")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "b87cb061-d4c8-4fb6-8cb3-3a10a9cd7496")
 		)
@@ -19861,7 +19895,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "0e390ec0-055b-5049-a663-a2b308dffc54")
 		(at 147.05 91.599)
@@ -19879,7 +19913,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -19928,14 +19962,14 @@
 			(uuid "d0b385c6-a37c-453e-911b-80863c8fd41b")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "565050dd-ce36-41fc-9215-b6dd143710e4")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "930cbf97-3498-4e37-9e2b-0ad28917a852")
 		)
@@ -20316,7 +20350,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "115c6c36-6029-5a8a-9493-e66bf64af54a")
 		(at 146.669 93.1485 90)
@@ -20334,7 +20368,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -20383,14 +20417,14 @@
 			(uuid "39100e0e-05a1-49af-9a67-78beef35d55a")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "fdc4dbe7-7451-47bc-8677-f07acf913759")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "bb5c2e26-b284-460b-bdfe-ed1c46f4a24d")
 		)
@@ -20680,7 +20714,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "191cddbd-db3f-54ed-a12e-08ffe564e478")
 		(at 143.748 95.536)
@@ -20698,7 +20732,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -20747,14 +20781,14 @@
 			(uuid "0f88adb5-c03a-424b-8c86-b05ea8ad6279")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "9a01d668-a374-404e-9c38-413f8f6dc9a5")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "0278741a-a6c3-491c-b9f0-7fd97eb8d696")
 		)
@@ -21074,7 +21108,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "1bf20b9a-0111-58fb-b2a9-b5fc9eef5ca3")
 		(at 147.558 90.964)
@@ -21092,7 +21126,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -21141,14 +21175,14 @@
 			(uuid "743e408e-da79-4efc-827a-c5c9d18921f6")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "9a235442-202f-4ef0-ae0e-847e53d1b1b8")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "4ee849f2-dc61-4ae3-92c1-39d0e4557713")
 		)
@@ -22354,7 +22388,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "2ccb56f2-37b4-57dc-9126-2e101b6dfd78")
 		(at 145.018 95.536)
@@ -22372,7 +22406,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -22421,14 +22455,14 @@
 			(uuid "a61d1657-2aa6-4866-97d3-42cb1bee2002")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "3b92e4da-69e5-4b09-9e26-a3d84c29da2b")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "67514577-9cd4-4acd-8648-3964ed08313c")
 		)
@@ -23401,7 +23435,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "354dbe75-edad-58d5-a409-e57e64da7a83")
 		(at 146.415 90.964)
@@ -23419,7 +23453,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -23468,14 +23502,14 @@
 			(uuid "b2d24b4f-d170-42d0-8bd9-b47637a52ee8")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "967edc1a-43a4-4f7a-abfa-d98c5bed4630")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "f3e18848-3e71-45a1-9328-e750c8ebe1de")
 		)
@@ -24311,7 +24345,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "3cf36da6-2bac-5387-be43-db41e166d1d6")
 		(at 142.478 90.964)
@@ -24329,7 +24363,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -24378,14 +24412,14 @@
 			(uuid "b213bff4-bd34-4008-abd8-a6dc63ce3c8b")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "0d22a661-74e8-4941-a03a-d9e7ddfa62cc")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "5237e0dc-a773-4745-bf32-31477cbd73f2")
 		)
@@ -25479,7 +25513,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "46fe1853-d4f8-54fd-b4c4-b7eff99b7c50")
 		(at 150.606 92.488 90)
@@ -25497,7 +25531,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -25546,14 +25580,14 @@
 			(uuid "95dbfab9-88a7-44cf-81ca-75f8cb86dade")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "edde60cf-fd06-4b54-a2dc-e5b3390b62f3")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "d73d7fbb-4079-4154-8b98-2462d81349c5")
 		)
@@ -25752,7 +25786,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "4b088e2e-2d61-534a-8d83-ce73678a2225")
 		(at 148.193 97.568)
@@ -25770,7 +25804,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -25819,14 +25853,14 @@
 			(uuid "e6092de6-4fcc-41dc-ba2b-c1a73b198973")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "bb899c9d-6ef7-4c6b-90a1-13cb2655a2e9")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "95a21687-903b-49a9-aab1-50f55d8b8f06")
 		)
@@ -25934,7 +25968,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "4dec480c-c5af-5004-b0e2-973b0ad643b5")
 		(at 147.939 95.79 90)
@@ -25952,7 +25986,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -26001,14 +26035,14 @@
 			(uuid "207ef41b-8f32-4784-85d8-73ec7745a72f")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "4db41a11-1f7c-44ad-87f9-ca8d797ab271")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "6f6fbb9c-7a4c-4745-a237-e75c70309802")
 		)
@@ -27985,7 +28019,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "6513c819-5bf2-5c3d-ade1-fdaa4f08610e")
 		(at 145.018 96.171)
@@ -28003,7 +28037,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -28052,14 +28086,14 @@
 			(uuid "018a04f5-9d5c-475a-980c-35bd071198c4")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "a988d17b-b242-41c4-b04e-22f285aa59e9")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "d2bf5ed5-dc64-449b-bae4-5968515bc313")
 		)
@@ -28349,7 +28383,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "6a32714e-efcf-59df-b848-e03c92db0943")
 		(at 151.114 95.155 90)
@@ -28367,7 +28401,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -28416,14 +28450,14 @@
 			(uuid "5e04463b-b7d5-490c-91db-20ed587cb398")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "64ef94ec-cef9-479a-b384-626c93a447ef")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "0c0ba2c0-90fe-4307-9adb-13087cbea9b2")
 		)
@@ -28440,7 +28474,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "6b5f1a2c-a3ec-5d96-b4c7-766b1e0d51ee")
 		(at 150.225 96.171)
@@ -28458,7 +28492,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -28507,14 +28541,14 @@
 			(uuid "c58b5f0d-36e4-48fb-bbd4-72ee3be842d0")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "cb92837f-ab5a-47fb-ad9a-109ce85ca343")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "8377f647-b800-4cfa-add7-bcf1c204bd24")
 		)
@@ -28713,7 +28747,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "6e2e202f-51be-5cd3-a269-28c9068b852e")
 		(at 148.955 98.965)
@@ -28731,7 +28765,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -28780,14 +28814,14 @@
 			(uuid "db6fe400-3800-43a0-804d-9523e60074cf")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "9be930e6-206d-44ce-b36c-948ecbca79d5")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "bc37f0b6-cfb1-4ca6-86a9-77659c345f6f")
 		)
@@ -29648,7 +29682,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "7eff259f-266d-5fce-870b-ce7609610264")
 		(at 151.876 107.982)
@@ -29666,7 +29700,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -29715,14 +29749,14 @@
 			(uuid "a27c314b-eb58-4f1b-acde-ac9a2463ce74")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "520caf09-a0ae-4f15-8e77-7fb96448698e")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "e471a001-9dc8-46fe-9767-6174ea2c2abb")
 		)
@@ -29830,7 +29864,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "7f69010a-abe6-535d-bd5c-642c2bd24a81")
 		(at 148.955 98.33)
@@ -29848,7 +29882,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -29897,14 +29931,14 @@
 			(uuid "55dfe1c9-25a9-4d10-ae38-74eeef793b99")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "85423d84-e083-45ab-92e0-a884713bb210")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "18672576-7616-4387-8c31-40cc6255023c")
 		)
@@ -30236,7 +30270,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "828ed69e-cfb4-5f96-9778-4d9401fb2ed5")
 		(at 147.304 95.917 90)
@@ -30254,7 +30288,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -30303,14 +30337,14 @@
 			(uuid "c366be44-6b27-4997-9d19-9fa688628f27")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "70954034-772c-404e-a86a-76a7e7b829de")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "6ae7cbd7-6fe7-4a39-b27e-0429e7c96f31")
 		)
@@ -33879,7 +33913,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "acca0642-18c3-519e-9bfc-1dfdce67e139")
 		(at 145.018 94.774)
@@ -33897,7 +33931,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -33946,14 +33980,14 @@
 			(uuid "220a569e-4ef9-4111-b7cb-3cbbe0cc502d")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "436781f5-9c65-4578-bf8b-b5c4c25e4056")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "1df749c3-4a74-4412-ba62-a0250a114b57")
 		)
@@ -34061,7 +34095,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "b025bf5c-7224-5f48-9ec7-fb44875dd093")
 		(at 145.018 92.234)
@@ -34079,7 +34113,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -34128,14 +34162,14 @@
 			(uuid "563f73ca-d6ec-446c-970e-033845ff2184")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "3573b70a-46e5-46c8-9479-344d4a43ed1e")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "0f336b45-25b2-4f82-85e8-9f1ca0689783")
 		)
@@ -35110,7 +35144,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "bcddeec3-359c-588c-8334-bf8f3edb5c5c")
 		(at 144.764 93.25 90)
@@ -35128,7 +35162,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -35177,14 +35211,14 @@
 			(uuid "b5d94321-5d35-4d18-bf97-bd0c049e5341")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "6f3561a2-1a30-4c17-b62c-9158f974a022")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "e9292d63-9d1b-4e5e-929b-0a0961f1bce8")
 		)
@@ -35929,7 +35963,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "c5d18ab6-d098-5152-9c08-28ec4aaf114d")
 		(at 147.558 99.854 45)
@@ -35947,7 +35981,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 45)
 			(layer "B.Fab")
 			(hide yes)
@@ -35997,14 +36031,14 @@
 			(uuid "74ae9ff4-07ec-4beb-9551-2ab38a690c59")
 		)
 		(pad "1" smd rect
-			(at 0.321999 0 45)
-			(size 0.144 0.3)
+			(at 0.2473 0 45)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "0bb155fa-fbdb-457a-94a5-5d1378cfa42e")
 		)
 		(pad "2" smd rect
-			(at -0.321999 0 45)
-			(size 0.144 0.3)
+			(at -0.2473 0 45)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "8a4c9fdc-5523-4c6b-afc3-b32d06b39329")
 		)
@@ -36021,7 +36055,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "c69c1a06-622a-5241-a37d-303316eb216c")
 		(at 150.225 91.599)
@@ -36039,7 +36073,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -36088,14 +36122,14 @@
 			(uuid "c2147800-2e30-427a-b51c-96b781d292ad")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "157b12de-b09a-407a-865e-59f05de57e37")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "d897dd96-e0a1-4b95-acbd-e3f77cdc2e43")
 		)
@@ -36294,7 +36328,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "ca3920d2-a6e3-579e-a705-243171a6bafd")
 		(at 151.241 91.853 90)
@@ -36312,7 +36346,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -36361,14 +36395,14 @@
 			(uuid "574ca5ac-7998-41c1-bb69-5e8863be5ae7")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "965f15a9-e538-4b8c-9b53-d1b7196af298")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "4796a306-c9ff-4af6-84e0-2e200aaf2dbb")
 		)
@@ -36955,7 +36989,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "d4e92296-a353-5469-9172-9d9ac747a42e")
 		(at 147.304 93.885 90)
@@ -36973,7 +37007,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -37022,14 +37056,14 @@
 			(uuid "412c14df-c1f1-4667-bbb6-d71305f81226")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "84d6cf14-7af2-4cb3-b0df-82061c988af3")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "c45be89c-2051-4352-94cc-081e51029246")
 		)
@@ -37980,7 +38014,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "ddf5481b-4d0c-580b-8cb0-262003911361")
 		(at 148.193 96.806)
@@ -37998,7 +38032,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -38047,14 +38081,14 @@
 			(uuid "2df4c5e8-4697-496e-8de6-cb1bf898e8c9")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "8b53020c-2562-48c5-9fb3-d0fa5db30e32")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "a329a53f-41b4-456c-87b8-9029c5d37e4a")
 		)
@@ -38617,7 +38651,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "e298cf1e-79c4-533e-8674-7ec643385cad")
 		(at 147.558 98.787)
@@ -38635,7 +38669,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -38684,14 +38718,14 @@
 			(uuid "8766d71e-a5e0-4c64-92d2-389edcc86143")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "f0fdf982-533e-4d90-9cde-dbd0e1efefb7")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "3e46fab6-f4b5-490e-9865-07c501159c59")
 		)
@@ -38708,7 +38742,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "e546660b-9402-5651-9383-726165fd6db4")
 		(at 145.018 96.806)
@@ -38726,7 +38760,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -38775,14 +38809,14 @@
 			(uuid "295f770b-2c8e-4e75-8118-340b9e7b12a4")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "867c66d5-4102-41a7-a4d4-cd5d6899fdf8")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "c3a3f0f4-e76d-4d51-bc2d-f78dffcb13f9")
 		)
@@ -39254,7 +39288,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "ece78417-9ee6-52eb-982b-484b5a5dd706")
 		(at 145.399 98.457 90)
@@ -39272,7 +39306,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -39321,14 +39355,14 @@
 			(uuid "e7fcf943-0268-4382-a670-f566e8741ec6")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "cf1dc46e-dd83-460f-8152-33d46bc93548")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "14345eed-d430-4869-9ab6-48552b8cd9b5")
 		)
@@ -39527,7 +39561,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "f1ee03d8-75ba-525c-9f54-2380d38a7710")
 		(at 151.876 91.726 90)
@@ -39545,7 +39579,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -39594,14 +39628,14 @@
 			(uuid "234da780-6c4b-4f34-83db-ea39a0e5a501")
 		)
 		(pad "1" smd rect
-			(at 0.322 0 90)
-			(size 0.144 0.3)
+			(at 0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "00790c1e-35e1-4879-85d9-6fad3b3b8ce6")
 		)
 		(pad "2" smd rect
-			(at -0.322 0 90)
-			(size 0.144 0.3)
+			(at -0.2473 0 90)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "242e9883-1fa3-4d25-b01c-e1488ee5da89")
 		)
@@ -39800,7 +39834,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "f55f1ace-2b34-507a-9c22-7887c8ee0ecd")
 		(at 146.288 92.234)
@@ -39818,7 +39852,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -39867,14 +39901,14 @@
 			(uuid "3a5c61df-8a0e-44fb-9289-74c586120474")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "dd400ba0-ae8c-4ba8-8cca-7a2a06f541e2")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "13b58479-8834-48d8-ba83-bcb14af124d5")
 		)
@@ -40346,7 +40380,7 @@
 			)
 		)
 	)
-	(footprint "Zero2:MLCC_0201_P0_64"
+	(footprint "Zero2:MLCC_0201_P0_495"
 		(layer "B.Cu")
 		(uuid "fdc2b14b-d0fa-5c09-b1be-6f699a855057")
 		(at 148.955 89.313)
@@ -40364,7 +40398,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "MLCC_0201_P0_64"
+		(property "Value" "MLCC_0201_P0_495"
 			(at 0 -1 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -40413,14 +40447,14 @@
 			(uuid "a7bc3320-0996-45cd-a5e9-67a4130c4402")
 		)
 		(pad "1" smd rect
-			(at 0.322 0)
-			(size 0.144 0.3)
+			(at 0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "233fc6c5-605c-4e6d-b4f0-ca1b99af2c6c")
 		)
 		(pad "2" smd rect
-			(at -0.322 0)
-			(size 0.144 0.3)
+			(at -0.2473 0)
+			(size 0.294 0.3)
 			(layers "B.Cu" "B.Mask")
 			(uuid "e6ef0649-37e0-4c7e-b618-13a947210817")
 		)

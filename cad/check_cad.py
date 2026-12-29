@@ -14,30 +14,71 @@ BOARD = ROOT / "kicad" / "NanoPi_Zero2_2407.kicad_pcb"
 STOCK = "${KICAD10_3DMODEL_DIR}/"
 LOCAL = "${KIPRJMOD}/../step/components/"
 MODEL = re.compile(r'\(model\s+"([^"]+)"')
+TEST_POINT = "TestPoint:TestPoint_Pad_D1.0mm"
+# Footprint origins in mm from the lower left, viewed from the processor side.
+DATUMS = {
+    "H1": ("F", 42.025, 42.025), "H2": ("F", 3.025, 42.025),
+    "H3": ("F", 3.025, 3.025), "H4": ("F", 42.025, 3.025),
+    "TP1": ("F", 27.435, 10.058), "CON28": ("F", 33.125, 41.825),
+    "CON29": ("B", 23.500, 2.350), "CON5": ("B", 17.325, 11.625),
+    "G1": ("B", 17.326, 41.453), "MICROSD1": ("B", 37.975, 30.325),
+    "USB2": ("F", 5.122, 13.225), "USB-C1": ("F", 42.669, 32.225),
+    "LAN1": ("F", 40.005, 14.225),
+}
 # Substrate, pad and barrel solids, mask, legend, front and rear components.
-SOLIDS = 1 + 1800 + 2 + 206 + 471 + 382
+SOLIDS = 1 + 1800 + 2 + 207 + 471 + 382
 
 
 def board_models():
-    """Compare embedded model paths with the local land pattern library."""
+    """Check all footprint identifiers and their embedded model paths."""
     source = BOARD.read_text(encoding="utf-8")
-    library = {path.stem: MODEL.findall(path.read_text(encoding="utf-8"))
+    library = {"Zero2:" + path.stem: MODEL.findall(path.read_text(encoding="utf-8"))
                for path in (BOARD.parent / "Zero2.pretty").glob("*.kicad_mod")}
-    fields = re.split(r'\(footprint\s+"Zero2:([^"]+)"', source)[1:]
+    library[TEST_POINT] = []
+    fields = re.split(r'\(footprint\s+"([^"]+)"', source)[1:]
     if len(fields) != 2 * 384 or set(fields[::2]) != set(library):
-        raise ValueError("Check the 2407 placements and Zero2.pretty footprints.")
-    models = {}
+        raise ValueError("Check the 2407 placements and footprint libraries.")
+    if "(grid_origin 125 125)" not in source or "(thickness 1.2)" not in source:
+        raise ValueError("Check board thickness and STEP grid origin.")
+    models, seen = {}, set()
+    curved_pairs = 0
     for name, body in zip(fields[::2], fields[1::2]):
         ref = re.search(r'\(property\s+"Reference"\s+"([^"]+)"', body)[1]
+        if ref in seen:
+            raise ValueError(f"Duplicate reference {ref}")
+        seen.add(ref)
+        if ref in DATUMS:
+            side = re.search(r'\(layer "([FB])\.Cu"\)', body)[1]
+            at = re.search(r"\(at ([^)]*)\)", body)[1].split()
+            x, y = map(float, at[:2])
+            if len(at) != 2 or (side, round(x - 125, 6), round(125 - y, 6)) != DATUMS[ref]:
+                raise ValueError(f"Check the 2407 drawing position of {ref}.")
         paths = MODEL.findall(body)
+        if (ref == "TP1") != (name == TEST_POINT):
+            raise ValueError(f"Only TP1 should use {TEST_POINT}.")
+        if ref == "TP1" and not re.search(
+                r'\(pad "1" smd circle\s+\(at 0 0\)\s+\(size 1 1\)\s+\(layers "F.Cu" "F.Mask"\)', body):
+            raise ValueError("TP1 requires an exposed 1 mm front pad.")
+        if name == "Zero2:MLCC_0201_P0_495":
+            curved_pairs += 1
+            offsets = re.findall(r'\(pad "\d" smd rect\s+\(at ([-\d.]+) 0\b', body)
+            if sorted(offsets) != ["-0.2473", "0.2473"] or body.count("(size 0.294 0.3)") != 2:
+                raise ValueError(f"Check the curved DXF pad extents at {ref}.")
+        if ref in {"H1", "H2", "H3", "H4"} and (
+                name != "Zero2:Mount_D3.2" or "(drill 3.25)" not in body):
+            raise ValueError(f"Check the mounting bore at {ref}.")
         if paths != library[name]:
-            raise ValueError(f"{ref} disagrees with Zero2:{name}")
+            raise ValueError(f"{ref} disagrees with {name}")
         if ref in {"H1", "H2", "H3", "H4", "TP1"} and not paths:
             continue
-        if len(paths) != 1 or ref in models or not paths[0].startswith((STOCK, LOCAL)):
+        if len(paths) != 1 or not paths[0].startswith((STOCK, LOCAL)):
             raise ValueError(f"Check the model for {ref}")
         models[ref] = paths[0]
 
+    if not DATUMS.keys() <= seen:
+        raise ValueError(f"Missing 2407 references {sorted(DATUMS.keys() - seen)}")
+    if curved_pairs != 33:
+        raise ValueError("Expected 33 small-pitch 0201 capacitor pairs.")
     stock = [p for p in models.values() if p.startswith(STOCK)]
     local = {p[len(LOCAL):] for p in models.values() if p.startswith(LOCAL)}
     if (len(models), len(stock), len(set(stock)), len(local)) != (379, 361, 22, 13):

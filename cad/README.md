@@ -5,8 +5,8 @@ Open the [KiCad 10 project](kicad/NanoPi_Zero2_2407.kicad_pro) to move
 components or change the [board](kicad/NanoPi_Zero2_2407.kicad_pcb).
 The [FreeCAD model](freecad/PCB.FCStd) lets you hide either populated side,
 the pads, the mask or the legend.
-See [issue #59](https://github.com/pOmelchenko/nanopi_zero2/issues/59)
-for the mechanical acceptance criteria.
+See the [mechanical acceptance criteria](https://github.com/pOmelchenko/nanopi_zero2/issues/59)
+and [footprint check](https://github.com/pOmelchenko/nanopi_zero2/issues/61).
 
 | Component side | Card side |
 | --- | --- |
@@ -44,6 +44,32 @@ the opening in the photographs. Most body heights, drill sizes, shell
 details, pin lengths, markings and small component identities are estimates.
 The 0.015 thick lettering on each side is display geometry.
 
+## KiCad footprints
+
+TP1 uses `TestPoint:TestPoint_Pad_D1.0mm` from the standard KiCad 10
+footprints. Its exposed circular pad matches the DXF at (27.435, 10.058).
+The white ring is the library footprint's silkscreen. For library updates
+and DRC, `KICAD10_FOOTPRINT_DIR` must contain `TestPoint.pretty`.
+
+The other 383 placements use 47 [local footprints](kicad/Zero2.pretty).
+Keep these and the [library table](kicad/fp-lib-table) with the board.
+Matching a package body or pin pitch alone can change the copper. The
+comparison used the DXF pad centres and sizes to 0.001 mm, pad shape and
+mounting type. Keep the assumed drill sizes where the DXF omits them.
+
+| Example | FriendlyElec 2407 DXF | Standard KiCad 10 footprint |
+| --- | --- | --- |
+| 209 chip resistors and capacitors, 0201 | 0.560 pitch, 0.360 × 0.320 lands | 0.640 pitch, 0.460 × 0.400 lands |
+| X1, X9 | 0.889 × 0.787 rectangular lands | 0.900 × 0.800 rounded lands |
+| CON28 | 2.54 pitch, Ø1.50 lands with square pin 1 | 2.54 pitch, Ø1.70 lands with square pin 1 |
+
+For 33 other 0201 capacitors, the DXF uses a semicircular end on each
+land. Include the arc when measuring the bounds in the local footprint
+axes, especially for C115 at 45°. The vertices alone span 0.144 mm.
+The [local footprint](kicad/Zero2.pretty/MLCC_0201_P0_495.kicad_mod)
+approximates the full extents with 0.294 × 0.300 mm rectangles on
+0.4946 mm centres. Use the original DXF for detailed pad contours.
+
 ## KiCad models
 
 The STEP files and FreeCAD document contain the complete assembly. To edit
@@ -60,11 +86,7 @@ holes and TP1 have no component body. Generic packages approximate body
 size, contact layout and height. They do not identify the fitted parts
 or establish their pinouts.
 
-Keep the [local footprints](kicad/Zero2.pretty) and [library table](kicad/fp-lib-table)
-with the board. The DXF lands differ from the standard footprints even
-when the body fits. For instance, the UART header uses Ø1.5 mm lands
-instead of the library's Ø1.7 mm. The footprints set any required model
-offset and rotation at 1:1 scale.
+The footprints set any required model offset and rotation at 1:1 scale.
 
 The remaining 18 positions use 13 [local models](step/components).
 
@@ -105,9 +127,15 @@ kicad-cli pcb export step --grid-origin --no-extra-pad-thickness \
 2. Inspect both sides and save the new document as `freecad/PCB.FCStd`.
 3. Run `python3 check_cad.py`. It runs DRC and makes a temporary component
    export to check that KiCad resolves every reference. It also checks
+   mounting centres, connector origins, TP1, the 33 capacitor pairs,
    footprint model paths, local files, the stored KiCad STEP digest,
-   module colours and 2,862 solid records. Revisit the counts and coating
+   module colours and 2,863 solid records. Revisit the counts and coating
    planes after deliberate geometry or stackup changes.
+
+On 2026-12-29 KiCad reported zero DRC violations. FreeCAD read back
+2,863 closed solids. At all four mounting centres a cylinder of radius
+1.599 mm cleared the entire model and one of radius 1.601 mm intersected
+the plated wall. These checks verify the assumed bore in the model.
 
 ## Source record
 
