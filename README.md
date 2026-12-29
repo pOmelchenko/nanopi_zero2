@@ -2,7 +2,7 @@
 
 **NanoPi Zero2** — одноплатный компьютер FriendlyElec размером 45 × 45 мм. Он загружает Linux с карты microSD или модуля eMMC. Для работы без экрана и клавиатуры подключите плату к сети через Ethernet и [войдите по SSH со своего компьютера](docs/guides/installation/access.md#address).
 
-[Плата и разъёмы](docs/reference/hardware.md) · [Выбор и установка ОС](docs/reference/os-matrix.md) · [Оглавление](docs/README.md)
+[Плата и разъёмы](docs/reference/hardware.md) · [KiCad & STEP](cad/README.md) · [Выбор и установка ОС](docs/reference/os-matrix.md) · [Оглавление](docs/README.md)
 
 <a name="проверенная-конфигурация"></a>
 

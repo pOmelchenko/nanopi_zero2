@@ -1,0 +1,7 @@
+(footprint "Mount_D3.2"(version 20260206)(generator "pcbnew")(layer "F.Cu")
+(descr "Zero2 2407 mechanical reference. Pad numbers are placement indices unless documented.")
+(property "Reference" "REF**"(at 0 0 0)(layer "F.Fab")(hide yes)(effects(font(size .55 .55)(thickness .09))))
+(property "Value" "Mount_D3.2"(at 0 1 0)(layer "F.Fab")(hide yes)(effects(font(size .55 .55)(thickness .09))))
+(attr through_hole board_only exclude_from_pos_files exclude_from_bom)
+(pad "1" thru_hole circle(at 0.0 0.0 0)(size 5.65 5.65)(drill 3.25)(layers "*.Cu" "*.Mask"))
+)
