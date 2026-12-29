@@ -1,5 +1,7 @@
 """Check the NanoPi Zero2 2407 project with the installed KiCad 10 libraries."""
 
+from argparse import ArgumentParser
+from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -8,9 +10,12 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+from step_values import compact_step
+
 
 ROOT = Path(__file__).resolve().parent
 BOARD = ROOT / "kicad" / "NanoPi_Zero2_2407.kicad_pcb"
+COMPACT = ROOT / "step" / "NanoPi_Zero2_2407_Compact.step"
 STOCK = "${KICAD10_3DMODEL_DIR}/"
 LOCAL = "${KIPRJMOD}/../step/components/"
 MODEL = re.compile(r'\(model\s+"([^"]+)"')
@@ -26,12 +31,32 @@ DATUMS = {
     "LAN1": ("F", 40.005, 14.225),
 }
 # Substrate, pad and barrel solids, mask, legend, front and rear components.
-SOLIDS = 1 + 1800 + 2 + 207 + 471 + 382
+SOLIDS = 1 + 1800 + 2 + 215 + 554 + 473
+
+
+def check_artwork(source):
+    """Check white inks, visible labels and the orientation of the reverse side."""
+    expected = {
+        "F": (19, {"NanoPi", "Zero2", "2407", "USB2.0", "RTC", "eMMC", "U3803"}),
+        "B": (22, {"NanoPi", "Zero2", "2407", "microSD", "M.2 KEY-E 2230", "GPIO"}),
+    }
+    texts = re.findall(r'\(gr_text\s+"([^"]+)"([^"]*?\(layer "([FB])\.SilkS"\).*?)\n\t\)',
+                       source, re.S)
+    for side, (count, labels) in expected.items():
+        if not re.search(rf'\(layer "{side}\.SilkS"\s+\(type "[^"]+"\)\s+\(color "White"\)', source):
+            raise ValueError(f"Check the {side} silkscreen colour.")
+        found = [name for name, body, layer in texts if layer == side]
+        if len(found) != count or not labels.issubset(found):
+            raise ValueError(f"Check the {side} silkscreen labels.")
+    for name, body, side in texts:
+        if ("(justify mirror)" in body) != (side == "B"):
+            raise ValueError(f"Check the orientation of {name}.")
 
 
 def board_models():
     """Check all footprint identifiers and their embedded model paths."""
     source = BOARD.read_text(encoding="utf-8")
+    check_artwork(source)
     library = {"Zero2:" + path.stem: MODEL.findall(path.read_text(encoding="utf-8"))
                for path in (BOARD.parent / "Zero2.pretty").glob("*.kicad_mod")}
     library[TEST_POINT] = []
@@ -91,26 +116,86 @@ def board_models():
 def check_components(path, models):
     """KiCad can export an assembly even when a model cannot be loaded."""
     step = path.read_text(encoding="utf-8")
-    refs = set(re.findall(r"NEXT_ASSEMBLY_USAGE_OCCURRENCE\(\s*'\d+',\s*'([^']+)'", step))
+    refs = Counter(re.findall(r"NEXT_ASSEMBLY_USAGE_OCCURRENCE\(\s*'\d+',\s*'([^']+)'", step))
     products = set(re.findall(r"PRODUCT\(\s*'([^']+)'", step))
-    missing = {model for ref, model in models.items()
-               if ref not in refs or Path(model).stem not in products}
+    missing = {ref for ref, model in models.items()
+               if refs[ref] != 1 or Path(model).stem not in products}
     if missing:
         raise ValueError(f"Missing STEP components in {path.name}: {sorted(missing)}")
 
 
-def check_board():
+def export_compact(work):
+    """Use one board solid with all fitted models at the module's actual Z planes."""
+    # The raw export omits the physical thickness of coatings. Put their
+    # thickness into the dielectric of a temporary copy. KiCad 10 still
+    # lifts each model by 0.050 mm. Leave the 0.015 mm legend allowance.
+    source = BOARD.read_text(encoding="utf-8")
+    for thickness, value, count in (("1.11", "1.2", 1), ("0.035", "0", 2), ("0.01", "0", 2)):
+        field = f"(thickness {thickness})"
+        if source.count(field) != count:
+            raise ValueError("Check the two-layer mechanical stackup.")
+        source = source.replace(field, f"(thickness {value})")
+
+    # Without the pad layer KiCad cuts the drill diameters directly.
+    # Account for the 25 um barrel on both walls of each plated hole.
+    def finished_hole(match):
+        prefix, oval, dims = match.groups()
+        values = " ".join(f"{float(d) - 0.05:g}" for d in dims.split())
+        return prefix + (oval or "") + values + ")"
+
+    drill = (r'(\(pad "[^"]*" thru_hole \w+\s+\(at [^)]*\)\s+'
+             r'\(size [^)]*\)\s+\(drill )(oval )?([\d. ]+)\)')
+    source, holes = re.subn(drill, finished_hole, source)
+    if holes != 39:
+        raise ValueError("Check plated holes and slots in the compact STEP.")
+    source, changed = re.subn(
+        r"(\(offset\s+\(xyz [-.0-9]+ [-.0-9]+ )0\)", r"\g<1>-0.035)", source)
+    if changed != 379:
+        raise ValueError("Recheck model offsets before exporting the compact assembly.")
+    board = work / BOARD.name
+    board.write_text(source.replace(LOCAL, (ROOT / "step/components").as_posix() + "/"),
+                     encoding="utf-8")
+    probe = work / COMPACT.name
+    probe.touch()
+    subprocess.run(["kicad-cli", "pcb", "export", "step", "--grid-origin", "--no-dnp",
+                    "--no-extra-pad-thickness", "--force", "-o", probe, board], check=True)
+    compact_step(probe)
+    return probe
+
+
+def placements(path):
+    """Read the root assembly placement points of a KiCad 10 OCCT STEP file."""
+    step = path.read_text(encoding="utf-8")
+    axes = re.search(r"=\s*SHAPE_REPRESENTATION\('[^']*',\(([^)]+)\)", step)[1]
+    ids = set(re.findall(r"#\d+", axes))
+    # Each axis references a point. Multiple axes can now share the origin.
+    axes_to_points = re.findall(r"(#\d+)\s*=\s*AXIS2_PLACEMENT_3D\('',(#\d+),", step)
+    points = [p for i, p in axes_to_points if i in ids]
+    point_ids = set(points)
+    records = re.findall(r"(#\d+)\s*=\s*CARTESIAN_POINT\('',\(([^)]*)\)", step)
+    positions = {i: tuple(map(float, s.split(","))) for i, s in records if i in point_ids}
+    coords = [positions[p] for p in points]
+    if Counter(z for x, y, z in coords) != {0: 2, 1.215: 153, -0.015: 226}:
+        raise ValueError(f"Check the component planes in {path.name}.")
+    if "OPEN_SHELL(" in step or step.count("ADVANCED_FACE(") != 7076:
+        raise ValueError(f"Check the solid geometry in {path.name}.")
+    return Counter(coords)
+
+
+def check_board(rebuild_compact):
     models = board_models()
     check_components(ROOT / "step/pcb.step", models)
     with TemporaryDirectory() as work:
         subprocess.run(["kicad-cli", "pcb", "drc", "--exit-code-violations",
                         "-o", Path(work) / "drc.txt", BOARD], check=True)
-        probe = Path(work) / "components.step"
-        # KiCad on macOS reads the destination's file attributes before writing.
-        probe.touch()
-        subprocess.run(["kicad-cli", "pcb", "export", "step", "--no-board-body",
-                        "--force", "-o", probe, BOARD], check=True)
+        probe = export_compact(Path(work))
         check_components(probe, models)
+        current = placements(probe)
+        if rebuild_compact:
+            COMPACT.write_bytes(probe.read_bytes())
+        check_components(COMPACT, models)
+        if current != placements(COMPACT):
+            raise ValueError("Rebuild the compact STEP after moving components.")
 
 
 def check_snapshot():
@@ -131,7 +216,10 @@ def check_snapshot():
 
 
 if __name__ == "__main__":
-    check_board()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--rebuild-compact", action="store_true",
+                        help="replace the compact STEP after checking the new export")
+    check_board(parser.parse_args().rebuild_compact)
     check_snapshot()
     print("Zero2 DRC, 361 stock and 18 local placements, KiCad STEP digest, "
-          f"colours and {SOLIDS} STEP solids verified.")
+          f"colours and {SOLIDS} STEP solids and compact placements verified.")

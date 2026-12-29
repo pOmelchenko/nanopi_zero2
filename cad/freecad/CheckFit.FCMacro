@@ -1,0 +1,67 @@
+"""Check the NanoPi Zero2 compact STEP against the mechanical reference."""
+
+from pathlib import Path
+
+import FreeCAD as App
+import Part
+
+
+def close(actual, expected, label):
+    """Allow one micron for exchange and numerical rounding."""
+    if abs(actual - expected) > 0.001:
+        raise ValueError(f"{label} measured {actual:.5f} mm, expected {expected:.5f} mm")
+
+
+def verify_bores(board, components, bounds):
+    for x in (3.025, 42.025):
+        for y in (3.025, 42.025):
+            start = App.Vector(x, y, -5)
+            probe = Part.makeCylinder(1.599, 26, start)
+            for part, box in zip(components, bounds):
+                if box.intersect(probe.BoundBox) and part.common(probe).Volume > 1e-5:
+                    raise ValueError(f"Mounting path obstructed at ({x}, {y})")
+            if board.common(probe).Volume > 1e-5:
+                raise ValueError(f"Undersized mounting hole at ({x}, {y})")
+            if board.common(Part.makeCylinder(1.601, 26, start)).Volume < 1e-5:
+                raise ValueError(f"Oversized mounting hole at ({x}, {y})")
+
+
+def verify_intersections(board, components, bounds):
+    """Include pairs of solids inside one connector. Tolerate face contact."""
+    active = []
+    for i, b in sorted(enumerate(bounds), key=lambda row: row[1].XMin):
+        part = components[i]
+        if b.ZMin < 1.19999 and b.ZMax > 0.00001 and board.common(part).Volume > 1e-5:
+            raise ValueError(f"Part intersects board at {b}")
+        active = [j for j in active if bounds[j].XMax > b.XMin + 1e-5]
+        for j in active:
+            a = bounds[j]
+            if (min(a.YMax, b.YMax) - max(a.YMin, b.YMin) <= 1e-5 or
+                    min(a.ZMax, b.ZMax) - max(a.ZMin, b.ZMin) <= 1e-5):
+                continue
+            if part.common(components[j]).Volume > 1e-5:
+                raise ValueError(f"Overlapping solids at {a} and {b}")
+        active.append(i)
+
+
+def verify(path):
+    model = Part.read(str(path))
+    if not model.isValid() or not all(shell.isClosed() for shell in model.Shells):
+        raise ValueError("Invalid geometry or open shells in the compact STEP.")
+    components = model.Solids
+    board = components.pop(max(range(len(components)), key=lambda i: components[i].BoundBox.XLength))
+    box = board.optimalBoundingBox(False)
+    close(box.XLength, 45, "PCB length")
+    close(box.YLength, 45, "PCB width")
+    close(box.ZLength, 1.20, "PCB thickness")
+    bounds = [part.optimalBoundingBox(False) for part in components]
+    verify_bores(board, components, bounds)
+    for axis, value in zip(("XMin", "XMax", "YMin", "YMax", "ZMin", "ZMax"),
+                           (0, 47.5, -0.015, 45, -3.215, 14.615)):
+        extreme = min if axis.endswith("Min") else max
+        close(extreme(getattr(b, axis) for b in [box, *bounds]), value, axis)
+    verify_intersections(board, components, bounds)
+    App.Console.PrintMessage(f"Zero2 datums, holes and {len(components)} component solids verified.\n")
+
+
+verify(Path(__file__).resolve().parents[1] / "step" / "NanoPi_Zero2_2407_Compact.step")

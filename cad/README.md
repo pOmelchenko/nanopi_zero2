@@ -1,6 +1,9 @@
 # NanoPi Zero2 2407 mechanical model
 
 Use the [colour STEP](step/NanoPi_Zero2_2407.step) for enclosure layout.
+For a lighter Fusion import, use the [compact STEP](step/NanoPi_Zero2_2407_Compact.step).
+It has a single board solid, finished holes and the same 379 placements.
+The full version also models the pads, mask and silkscreen.
 Open the [KiCad 10 project](kicad/NanoPi_Zero2_2407.kicad_pro) to move
 components or change the [board](kicad/NanoPi_Zero2_2407.kicad_pcb).
 The [FreeCAD model](freecad/PCB.FCStd) lets you hide either populated side,
@@ -101,6 +104,21 @@ The remaining 18 positions use 13 [local models](step/components).
 | K1–K3 | The three side switches need the actuator position at the board edge and the seven-land pattern. |
 | T1–T4 | Each six-land Ethernet transformer occupies about 3.2 × 3.3 mm. The library's HALO transformer spans 10.92 × 14.22 mm. |
 
+## Body detail and markings
+
+The [front][front] and [rear][rear] photographs guide the blue mask and
+white lettering. The [2407 DXF][dxf] supplies the text, leader lines and
+polarity marks. Both faces use editable KiCad text. The model approximates
+the typeface, ink thickness and edges of the eMMC and M.2 outlines.
+The reverse artwork reads from the card side.
+
+The local models include USB spring tabs and shield openings, an RJ45
+latch window, a stamped microSD cover, eMMC side contacts and the FPC
+latch and contact comb. The switches have separate plungers, covers and
+retainers. Filter terminals follow the six local lands. The BGA covers
+and M.2 standoff have finished edges. Internal contact shapes, colours
+and button travel are estimates. Use the mechanical datums above for fit.
+
 ## Editing and export
 
 Keep the directory structure intact. Enable **Use board stackup colors** in
@@ -125,17 +143,25 @@ kicad-cli pcb export step --grid-origin --no-extra-pad-thickness \
    turns the artwork into thin solids and checks the new module STEP by
    reading it back. The module uses the Z datums above.
 2. Inspect both sides and save the new document as `freecad/PCB.FCStd`.
-3. Run `python3 check_cad.py`. It runs DRC and makes a temporary component
-   export to check that KiCad resolves every reference. It also checks
-   mounting centres, connector origins, TP1, the 33 capacitor pairs,
-   footprint model paths, local files, the stored KiCad STEP digest,
-   module colours and 2,863 solid records. Revisit the counts and coating
-   planes after deliberate geometry or stackup changes.
+3. Run `python3 check_cad.py --rebuild-compact` to refresh the compact STEP.
+   The script adjusts the dielectric, model offsets and plated drill sizes
+   in a temporary board copy. It accounts for 0.025 mm of plating on
+   each wall and keeps the original unplated drill sizes.
+4. Run `python3 check_cad.py` to verify the stored files. The checker runs
+   DRC and checks mounting centres, connector origins, TP1, the 33 capacitor
+   pairs, model references, white ink, mirrored labels, the KiCad STEP digest,
+   module colours, solid counts and compact placements.
+5. Run [CheckFit.FCMacro](freecad/CheckFit.FCMacro) to verify the compact
+   assembly bounds, mounting bores and component intersections in FreeCAD.
+   Both exports use [step_values.py](step_values.py) to share repeated
+   numeric values without rounding them.
 
-On 2026-12-29 KiCad reported zero DRC violations. FreeCAD read back
-2,863 closed solids. At all four mounting centres a cylinder of radius
-1.599 mm cleared the entire model and one of radius 1.601 mm intersected
-the plated wall. These checks verify the assumed bore in the model.
+On 2026-12-29 UTC KiCad reported zero DRC violations. FreeCAD read back
+3,045 closed solids in the full model. All 1,027 component solids matched
+the compact assembly by face count, bounds, centroid, surface area and volume.
+The compact check found no component intersections above 0.00001 mm³.
+All four mounting bores in both versions cleared a 1.599 mm radius probe
+and intercepted a 1.601 mm radius probe. These checks cover model geometry.
 
 ## Source record
 
