@@ -44,11 +44,44 @@ the opening in the photographs. Most body heights, drill sizes, shell
 details, pin lengths, markings and small component identities are estimates.
 The 0.015 thick lettering on each side is display geometry.
 
+## KiCad models
+
+The STEP files and FreeCAD document contain the complete assembly. To edit
+the board in 3D or rebuild it, install the **KiCad 10 standard 3D model
+libraries**. In **Preferences → Configure Paths**, `KICAD10_3DMODEL_DIR`
+should point to the directory containing `Capacitor_SMD.3dshapes` and
+the other model directories.
+
+Of the 379 populated positions, 361 reference 22 standard STEP models
+directly. These cover all 329 chip capacitors and resistors, the LEDs,
+crystals, inductors, common-mode chokes, small semiconductors, Ethernet
+PHY, 2 × 4 UART header and Molex 53398-0271 RTC connector. The four mounting
+holes and TP1 have no component body. Generic packages approximate body
+size, contact layout and height. They do not identify the fitted parts
+or establish their pinouts.
+
+Keep the [local footprints](kicad/Zero2.pretty) and [library table](kicad/fp-lib-table)
+with the board. The DXF lands differ from the standard footprints even
+when the body fits. For instance, the UART header uses Ø1.5 mm lands
+instead of the library's Ø1.7 mm. The footprints set any required model
+offset and rotation at 1:1 scale.
+
+The remaining 18 positions use 13 [local models](step/components).
+
+| Positions | Why the local geometry matters |
+| --- | --- |
+| U1000, U3000 | The RK3528A and LPDDR4X need the 401- and 200-land BGA patterns and their respective body outlines. |
+| LAN1, USB2 | The short Ethernet and USB-A shells have specific overhangs, mounting tabs and contact rows. |
+| USB-C1 | The GCT USB4105 model has similar locating pins, but its 1.10 and 0.80 mm shell tabs exceed the modelled 0.77 and 0.40 mm slots. |
+| CON26, CON27 | The two eMMC sockets use 34 and 30 contacts at 0.4 mm pitch with a low mating height. |
+| CON5, G1 | The rear M.2 Key E socket and standoff set the card plane and underside clearance. |
+| CON29, MICROSD1 | The 30-pin Hirose FH12 is 19.1 mm wide against 16.56 mm here. The Hirose DM3 sockets have different shell and contact positions from the A102. |
+| K1–K3 | The three side switches need the actuator position at the board edge and the seven-land pattern. |
+| T1–T4 | Each six-land Ethernet transformer occupies about 3.2 × 3.3 mm. The library's HALO transformer spans 10.92 × 14.22 mm. |
+
 ## Editing and export
 
-Keep [Zero2.pretty](kicad/Zero2.pretty), [fp-lib-table](kicad/fp-lib-table)
-and [step/components](step/components) together in this directory structure.
-All 35 component models are local. Enable **Use board stackup colors** in
+Keep the directory structure intact. Enable **Use board stackup colors** in
 the 3D Viewer for the blue mask. **User.Drawings** shows the board and
 mounting dimensions. **F.Fab** and **B.Fab** show package outlines.
 
@@ -70,10 +103,11 @@ kicad-cli pcb export step --grid-origin --no-extra-pad-thickness \
    turns the artwork into thin solids and checks the new module STEP by
    reading it back. The module uses the Z datums above.
 2. Inspect both sides and save the new document as `freecad/PCB.FCStd`.
-3. Run `python3 check_cad.py`. It runs DRC and checks library paths,
-   placement counts, the stored KiCad STEP digest, module colours and
-   the 3,644 solid records. Revisit the counts and coating planes after
-   deliberate geometry or stackup changes.
+3. Run `python3 check_cad.py`. It runs DRC and makes a temporary component
+   export to check that KiCad resolves every reference. It also checks
+   footprint model paths, local files, the stored KiCad STEP digest,
+   module colours and 2,862 solid records. Revisit the counts and coating
+   planes after deliberate geometry or stackup changes.
 
 ## Source record
 

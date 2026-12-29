@@ -11,5 +11,5 @@
 (pad "5" smd rect(at -0.9 -0.65 0)(size 0.457 0.254)(layers "F.Cu" "F.Mask"))
 (pad "6" smd rect(at -0.9 0.0 0)(size 0.457 0.254)(layers "F.Cu" "F.Mask"))
 (pad "7" smd rect(at -0.9 0.65 0)(size 0.457 0.254)(layers "F.Cu" "F.Mask"))
-(model "${KIPRJMOD}/../step/components/QFN8.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
+(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/DFN-6-1EP_2x2mm_P0.65mm_EP1x1.6mm.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
 )

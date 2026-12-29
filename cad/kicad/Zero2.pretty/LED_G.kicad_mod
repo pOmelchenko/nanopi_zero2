@@ -6,5 +6,5 @@
 (fp_rect(start -0.8 -0.4)(end 0.8 0.4)(stroke(width .06)(type solid))(fill no)(layer "F.Fab"))
 (pad "1" smd rect(at 0.75 0.0 0)(size 0.686 0.787)(layers "F.Cu" "F.Mask"))
 (pad "2" smd rect(at -0.75 0.0 0)(size 0.686 0.787)(layers "F.Cu" "F.Mask"))
-(model "${KIPRJMOD}/../step/components/LED_G.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
+(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0603_1608Metric.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
 )

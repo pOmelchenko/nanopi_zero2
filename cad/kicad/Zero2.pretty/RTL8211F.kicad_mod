@@ -45,5 +45,5 @@
 (pad "39" smd rect(at -2.5 1.399 0)(size 0.533 0.203)(layers "F.Cu" "F.Mask"))
 (pad "40" smd rect(at -2.5 1.801 0)(size 0.533 0.203)(layers "F.Cu" "F.Mask"))
 (pad "41" smd rect(at 0.0 0.0 0)(size 3.556 3.556)(layers "F.Cu" "F.Mask"))
-(model "${KIPRJMOD}/../step/components/RTL8211F.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
+(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
 )

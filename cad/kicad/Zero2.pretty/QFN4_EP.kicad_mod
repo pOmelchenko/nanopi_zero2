@@ -9,5 +9,5 @@
 (pad "3" smd roundrect(at -0.325 0.4 0)(size 0.26 0.39)(layers "F.Cu" "F.Mask")(roundrect_rratio 0)(chamfer_ratio .47)(chamfer top_right))
 (pad "4" smd roundrect(at -0.325 -0.4 0)(size 0.26 0.39)(layers "F.Cu" "F.Mask")(roundrect_rratio 0)(chamfer_ratio .47)(chamfer bottom_right))
 (pad "5" smd roundrect(at 0.325 -0.4 0)(size 0.26 0.39)(layers "F.Cu" "F.Mask")(roundrect_rratio 0)(chamfer_ratio .47)(chamfer bottom_left))
-(model "${KIPRJMOD}/../step/components/QFN4.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
+(model "${KICAD10_3DMODEL_DIR}/Package_DFN_QFN.3dshapes/UDFN-4-1EP_1x1mm_P0.65mm_EP0.48x0.48mm.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 -90)))
 )

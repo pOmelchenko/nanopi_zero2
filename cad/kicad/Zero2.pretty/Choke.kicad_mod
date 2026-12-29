@@ -8,5 +8,5 @@
 (pad "2" smd rect(at -0.925 -0.4 0)(size 0.762 0.406)(layers "F.Cu" "F.Mask"))
 (pad "3" smd rect(at 0.925 -0.4 0)(size 0.762 0.406)(layers "F.Cu" "F.Mask"))
 (pad "4" smd rect(at 0.925 0.4 0)(size 0.762 0.406)(layers "F.Cu" "F.Mask"))
-(model "${KIPRJMOD}/../step/components/Choke.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
+(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_CommonModeChoke_Coilank_ACM2012.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
 )

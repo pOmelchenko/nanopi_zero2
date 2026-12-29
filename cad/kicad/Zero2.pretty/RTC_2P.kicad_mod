@@ -8,5 +8,5 @@
 (pad "2" smd rect(at -3.283 0.391 0)(size 1.499 2.388)(layers "F.Cu" "F.Mask"))
 (pad "3" smd rect(at 0.625 -2.154 0)(size 0.686 1.295)(layers "F.Cu" "F.Mask"))
 (pad "4" smd rect(at -0.625 -2.154 0)(size 0.686 1.295)(layers "F.Cu" "F.Mask"))
-(model "${KIPRJMOD}/../step/components/RTC_2P.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
+(model "${KICAD10_3DMODEL_DIR}/Connector_Molex.3dshapes/Molex_PicoBlade_53398-0271_1x02-1MP_P1.25mm_Vertical.step"(offset(xyz 0 1 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
 )

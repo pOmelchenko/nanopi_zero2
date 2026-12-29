@@ -6,5 +6,5 @@
 (fp_rect(start -0.8 -0.4)(end 0.8 0.4)(stroke(width .06)(type solid))(fill no)(layer "F.Fab"))
 (pad "1" smd rect(at -0.662 0.0 0)(size 0.889 0.787)(layers "F.Cu" "F.Mask"))
 (pad "2" smd rect(at 0.662 0.0 0)(size 0.889 0.787)(layers "F.Cu" "F.Mask"))
-(model "${KIPRJMOD}/../step/components/MLCC_0603.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
+(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"(offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0)))
 )
